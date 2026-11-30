@@ -1241,6 +1241,21 @@ function admMem(){const M=adm.members||[],rows=M.map(m=>({m,p:profiles[m.id]||{}
 function memOpen(id){const m=(adm.members||[]).find(x=>x.id===id);if(!m)return;const p=profiles[id]||{};memEd=id;memPh=undefined;
  $("#mmTitle").textContent="멤버 정보 · "+(m.email||"");$("#mmName").value=p.name||memName(m);$("#mmRank").value=p.rank||"";$("#mmDept").value=p.dept||"";$("#mmJoin").value=p.joined||"";$("#mmLeave").value=p.leave!=null?p.leave:"";$("#mmErr").textContent="";memPv();$("#dlgMem").showModal()}
 function memPv(){const p=profiles[memEd]||{},ph=memPh===undefined?p.photo:memPh,nm=($("#mmName").value||"?");$("#mmAv").innerHTML=avHtml({name:nm,photo:ph});$("#mmPhDel").hidden=!ph}
+/* profile photos live in Storage (profiles/<uid>-<ts>.jpg); doc keeps photoPath, memory keeps resolved url in .photo */
+const phStrip=d=>{if(d&&d.photoPath&&!(typeof d.photo==="string"&&d.photo.startsWith("data:")))delete d.photo;return d};
+async function phUpload(uid,dataUrl){const blob=await(await fetch(dataUrl)).blob(),path=`profiles/${uid}-${Date.now()}.jpg`;await db.storage.upload(path,blob);return path}
+async function phApply(d,uid,pick){/* pick: undefined keep, null remove, dataURL new */
+ const old=d.photoPath;if(pick===undefined&&typeof d.photo==="string"&&d.photo.startsWith("data:")&&!d.photoPath)pick=d.photo;
+ if(pick===null){delete d.photo;delete d.photoPath}
+ else if(pick&&db&&db.storage){d.photoPath=await phUpload(uid,pick);delete d.photo}
+ else if(pick)d.photo=pick;
+ phStrip(d);if(old&&old!==d.photoPath&&db&&db.storage){try{db.storage.remove([old])}catch(_){}}return d}
+function phResolve(){const ps=Object.values(profiles).map(p=>p.photoPath).filter(Boolean);if(!ps.length)return;
+ imgUrls([...new Set(ps)]).then(()=>{let ch=false;Object.values(profiles).forEach(p=>{if(p.photoPath){const u=imgSrc(p.photoPath);if(u&&p.photo!==u){p.photo=u;ch=true}}});if(ch)phRerender()})}
+function phRerender(){const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName),dOpen=[...document.querySelectorAll("dialog")].some(d=>d.open);if(view==="admin"&&adm.tab==="mem"&&!$("#dlgMem").open)render();else if(view!=="projects"&&view!=="admin"&&!busy&&!dOpen)render();if(!$("#dlgM").open){if(mbrPid)mbrDraw();else if(view==="projects"&&!busy)render()}else mbrDraw()}
+const phMig=new Set();
+async function phMigrate(){if(!db||!db.storage||!window.__sb)return;const me=myUid();for(const[id,p]of Object.entries(profiles)){if(!p||p.photoPath||typeof p.photo!=="string"||!p.photo.startsWith("data:")||phMig.has(id))continue;if(id!==me&&!isAdm)continue;phMig.add(id);
+  try{const d={...p};await phApply(d,id,p.photo);await db.collection("profiles").doc(id).set(d)}catch(e){phMig.delete(id)}}}
 function memResize(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const S=160,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),r=Math.min(i.width,i.height),sx=(i.width-r)/2,sy=(i.height-r)/2;x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(i,sx,sy,r,r,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-memedit],#mmSave,#mmCancel,#mmPhDel");if(!b)return;
  if(b.dataset.memedit){memOpen(b.dataset.memedit);return}
@@ -1249,10 +1264,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(b.id==="mmSave"){const lv=$("#mmLeave").value.trim(),n=lv===""?"":Math.round(parseFloat(lv)*2)/2;if(lv!==""&&(isNaN(n)||n<0||n>99)){$("#mmErr").textContent="연차 일수를 0~99 사이 숫자로 입력하세요.";return}
   const name=$("#mmName").value.trim();if(!name){$("#mmErr").textContent="이름을 입력하세요.";return}
   const old=profiles[memEd]||{},m=(adm.members||[]).find(x=>x.id===memEd)||{},d={...old,email:m.email||old.email||"",name,rank:$("#mmRank").value.trim(),dept:$("#mmDept").value.trim(),joined:$("#mmJoin").value,leave:n,updatedAt:Date.now()};
-  if(memPh===null)delete d.photo;else if(memPh)d.photo=memPh;
-  try{if(!db)throw 0;await db.collection("profiles").doc(memEd).set(d);profiles[memEd]=d;$("#dlgMem").close();toast("멤버 정보가 저장되었습니다")}catch(x){$("#mmErr").textContent="저장하지 못했습니다."}render()}});
+  try{if(!db)throw 0;await phApply(d,memEd,memPh);await db.collection("profiles").doc(memEd).set(d);if(d.photoPath){const u=memPh?memPh:old.photo;d.photo=u}profiles[memEd]=d;$("#dlgMem").close();toast("멤버 정보가 저장되었습니다")}catch(x){$("#mmErr").textContent="저장하지 못했습니다."}render()}});
 async function memDelete(id){const m=(adm.members||[]).find(x=>x.id===id);if(!m)return;
  try{await db.rpc("pms_delete_member",{target:id})}catch(x){const msg=String((x&&x.message)||"");toast(/forbidden/.test(msg)?"관리자 권한이 필요합니다.":/본인|마지막/.test(msg)?msg:/function|schema|Could not find/i.test(msg)?"삭제 기능이 설치되지 않았습니다. supabase-admin.sql을 다시 실행해 주세요.":"멤버를 삭제하지 못했습니다.");return}
+ try{const pp=(profiles[id]||{}).photoPath;if(pp&&db.storage)db.storage.remove([pp])}catch(_){}
  adm.members=adm.members.filter(x=>x.id!==id);delete profiles[id];
  try{await db.collection("profiles").doc(id).delete()}catch(_){}
  for(const [pid,a] of Object.entries(acls)){const mb=(a&&a.members)||{};if(mb[id]!==undefined){const n={...mb};delete n[id];acls[pid]={members:n};try{await db.collection("acl").doc(pid).set({members:n,updatedAt:Date.now()})}catch(_){}}}
@@ -1280,8 +1295,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(b.id==="spPhDel"){spPh=null;render();return}
  const u=myUid(),name=$("#spName").value.trim();if(!name){$("#spErr").textContent="이름을 입력하세요.";return}
  const old=profiles[u]||{},me=getSession()||{},d={...old,email:old.email||me.email||"",name,updatedAt:Date.now()};
- if(spPh===null)delete d.photo;else if(spPh)d.photo=spPh;
- try{if(!db)throw 0;await db.collection("profiles").doc(u).set(d);profiles[u]=d;spPh=undefined;toast("프로필이 저장되었습니다")}catch(x){toast("프로필을 저장하지 못했습니다.")}render()});
+ try{if(!db)throw 0;await phApply(d,u,spPh);await db.collection("profiles").doc(u).set(d);if(d.photoPath)d.photo=spPh?spPh:old.photo;profiles[u]=d;spPh=undefined;toast("프로필이 저장되었습니다")}catch(x){toast("프로필을 저장하지 못했습니다.")}render()});
 document.addEventListener("change",async e=>{if(e.target.id==="spFile"){const f=e.target.files[0];e.target.value="";if(!f)return;if(!/^image\//.test(f.type)){$("#spErr").textContent="이미지 파일을 선택하세요.";return}try{const keep=$("#spName").value;spPh=await memResize(f);render();$("#spName").value=keep}catch(_){$("#spErr").textContent="이미지를 읽지 못했습니다."}}});
 let isAdm=false;
 function barParts(x){if(x.kind!=="work")return"";const ids=(x.parts||[]).filter(i=>profiles[i]);if(!ids.length)return"";const sh=ids.slice(0,3);return `<span class="bpa">${sh.map(i=>{const p=profiles[i]||{},n=pNm(i);return `<i title="${esc(n)}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(n.trim().charAt(0).toUpperCase())}</i>`}).join("")}${ids.length>3?`<i class="mo" title="${ids.slice(3).map(pNm).map(esc).join(", ")}">+${ids.length-3}</i>`:""}</span>`}
@@ -1628,9 +1642,22 @@ function makeSupabase(cfg){
  const watchers={},err=async r=>{if(r.status===401){logout();throw new Error("세션이 만료되었습니다.")}if(!r.ok){let m="";try{m=(await r.json()).message}catch(x){}throw Object.assign(new Error(m||r.statusText),{code:r.status})}};
  const refresh=col=>(watchers[col]||[]).forEach(w=>w.run());
  function watch(col,cb,fail,single){
-  let last=null,dead=false;
-  const w={run:async()=>{if(dead)return;try{const r=await fetch(`${T}?col=eq.${encodeURIComponent(col)}&select=id,data`,{headers:await hdr()});await err(r);const rows=await r.json(),sig=JSON.stringify(rows);if(sig===last)return;last=sig;
-    if(single){const row=rows.find(x=>x.id===single);cb({exists:!!row,data:()=>row?row.data:undefined})}else cb({docs:rows.map(x=>({id:x.id,data:()=>x.data}))})}catch(e){fail&&fail(e)}}};
+  let dead=false,busy=false,again=false,rows=null,ver=new Map();
+  const q=(sel,extra="")=>`${T}?col=eq.${encodeURIComponent(col)}${single?"&id=eq."+encodeURIComponent(single):""}${extra}&select=${sel}`;
+  const emit=()=>{if(single){const r=rows.get(single);cb({exists:!!r,data:()=>r?r.data:undefined})}else cb({docs:[...rows.values()].map(x=>({id:x.id,data:()=>x.data}))})};
+  const full=async()=>{const r=await fetch(q("id,data,updated_at"),{headers:await hdr()});await err(r);const a=await r.json();rows=new Map(a.map(x=>[x.id,x]));ver=new Map(a.map(x=>[x.id,x.updated_at]));emit()};
+  const w={run:async()=>{if(dead)return;if(busy){again=true;return}busy=true;
+   try{
+    if(!rows){await full();return}
+    if(document.hidden)return;
+    const r=await fetch(q("id,updated_at"),{headers:await hdr()});await err(r);const a=await r.json(),seen=new Set(),ch=[];
+    a.forEach(x=>{seen.add(x.id);if(ver.get(x.id)!==x.updated_at)ch.push(x.id)});
+    const gone=[...rows.keys()].filter(i=>!seen.has(i));
+    if(!ch.length&&!gone.length)return;
+    if(single||ch.length>40){await full();return}
+    if(ch.length){const r2=await fetch(q("id,data,updated_at","&id=in.("+ch.map(i=>encodeURIComponent('"'+i+'"')).join(",")+")"),{headers:await hdr()});await err(r2);(await r2.json()).forEach(x=>{rows.set(x.id,x);ver.set(x.id,x.updated_at)})}
+    gone.forEach(i=>{rows.delete(i);ver.delete(i)});emit();
+   }catch(e){fail&&fail(e)}finally{busy=false;if(again){again=false;setTimeout(w.run,0)}}}};
   (watchers[col]=watchers[col]||[]).push(w);w.run();w.t=setInterval(w.run,4000);
   return()=>{dead=true;clearInterval(w.t)};
  }
@@ -1701,9 +1728,9 @@ async function startCloud(){
  db.collection("insight").onSnapshot(s=>{insights=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="projects"&&detailId&&cur()&&isK(cur())&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
  db.collection("requests").onSnapshot(s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()}));reqRender()},()=>{});
  db.collection("reqlikes").onSnapshot(s=>{rlikes=s.docs.map(d=>({id:d.id,...d.data()}));reqRender()},()=>{});
- db.collection("profiles").onSnapshot(s=>{profiles={};s.docs.forEach(d=>profiles[d.id]=d.data());if(!profWrote){profWrote=true;try{const me=getSession(),uid=myUid();if(cfg&&me&&uid&&me.email){const c=profiles[uid]||{};db.collection("profiles").doc(uid).set({...c,email:me.email,name:c.name||me.email.split("@")[0],at:Date.now()}).catch(()=>{})}}catch(_){}}const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName),dOpen=[...document.querySelectorAll("dialog")].some(d=>d.open);if(view==="admin"&&adm.tab==="mem"&&!$("#dlgMem").open)render();else if(view!=="projects"&&view!=="admin"&&!busy&&!dOpen)render();if(!$("#dlgM").open){if(mbrPid)mbrDraw();else if(view==="projects"&&!busy)render()}else mbrDraw()},fail);
+ db.collection("profiles").onSnapshot(s=>{profiles={};s.docs.forEach(d=>{profiles[d.id]=d.data();const p=profiles[d.id],u=p&&p.photoPath&&IMGC[p.photoPath]&&imgSrc(p.photoPath);if(u)p.photo=u});if(!profWrote){profWrote=true;try{const me=getSession(),uid=myUid();if(cfg&&me&&uid&&me.email){const c=phStrip({...(profiles[uid]||{})});db.collection("profiles").doc(uid).set({...c,email:me.email,name:c.name||me.email.split("@")[0],at:Date.now()}).catch(()=>{})}}catch(_){}}phRerender();phResolve();phMigrate()},fail);
  db.collection("acl").onSnapshot(s=>{acls={};s.docs.forEach(d=>acls[d.id]=d.data());if(!$("#dlgM").open&&view==="projects"&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();if(view==="admin"&&adm.st==="ready"&&adm.tab==="perm"&&!(document.activeElement&&document.activeElement.tagName==="SELECT"))render()},fail);
- if(db.rpc)db.rpc("pms_admin_check").then(r=>{isAdm=r===true;rq.adm=isAdm}).catch(()=>{});
+ if(db.rpc)db.rpc("pms_admin_check").then(r=>{isAdm=r===true;rq.adm=isAdm;phMigrate()}).catch(()=>{});
  db.collection("notes").onSnapshot(s=>{const incoming=s.docs.map(d=>({id:d.id,...d.data()}));notes=nk.nb?incoming.map(n=>n.id===nk.nb&&nkNb()?nkNb():n):incoming;if(nk.nb&&!incoming.some(n=>n.id===nk.nb)&&!nkNb())nk.nb=null;if(view==="note"&&!nk.nb&&!$("#dlgNb").open&&!(document.activeElement&&document.activeElement.id==="nkQ"))render()},()=>{});
  db.collection("planreads").onSnapshot(s=>{const m=s.docs.find(d=>d.id===rUid());if(m&&!preadBusy){preads={};pdel={};((m.data().ids)||[]).forEach(i=>preads[i]=true);((m.data().del)||[]).forEach(i=>pdel[i]=true)}badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!reqBusy())render()},()=>{});
  db.collection("plans").onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
