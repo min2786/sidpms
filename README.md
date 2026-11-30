@@ -45,6 +45,11 @@ Claude 안에서 열면 연결된 카카오톡 도구로 "나에게 보내기"�
 4. Database → Webhooks → Create: 테이블 `pms_docs`, 이벤트 Insert+Update, 타입 Supabase Edge Function → `notify`, HTTP Headers에 `x-webhook-secret` = 3번의 WEBHOOK_SECRET 값
 5. 앱 설정 → 알림에서 종류별로 켜고 끌 수 있습니다. 내가 올린 변경은 내 기기로는 오지 않습니다.
 
+## 간편 로그인(Google) 연결 — Settings
+- Settings → "간편 로그인 연결"에서 이미 가입한 계정에 Google 계정을 연결/해제합니다. 연결하면 Google로 로그인해도 같은 계정·같은 데이터로 들어옵니다.
+- **필수 설정:** Supabase → Authentication → Sign In / Providers → **Allow manual linking** 을 켜야 합니다. (Google 로그인 자체는 위 "Google 로그인" 설정이 되어 있어야 합니다.)
+- 로그인 방법이 하나뿐이면 연결 해제 버튼이 비활성화됩니다.
+
 ## 회원가입 관리자 승인제
 1. Supabase SQL Editor에서 `supabase-approval.sql` 실행 (이미 가입한 회원은 자동 승인되어 그대로 접속됩니다)
 2. 이후 새로 가입한 계정은 "관리자 승인 대기 중" 화면만 보이고, 데이터에는 접근할 수 없습니다 (DB 정책으로 차단)
