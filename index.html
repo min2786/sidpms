@@ -1025,10 +1025,10 @@ function admSeries(field){ // 기간별 마지막 값
 const sumSt=s=>Object.values(s||{}).reduce((a,o)=>a+(+o.bytes||0),0);
 const gauge=(v,l,label)=>{const r=Math.round(v/l*100);return `<div class="pbar wide" title="${r}%" style="margin-top:8px"><i style="width:${Math.min(100,r)}%;${r>=90?"background:#d23a40":r>=70?"background:#f5a524":""}"></i></div><small class="ikm">${label} · ${r}% 사용</small>`};
 function adminView(){
- const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["perm","권한 관리"],["mem","멤버 관리"],["sys","시스템 설정"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}${A.tab==="sys"||A.tab==="mem"?"":`<button class="btn sec sm" data-admreload>새로고침</button>`}</div>`;
+ const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["mem","멤버 관리"],["sys","시스템 설정"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}${A.tab==="sys"||A.tab==="mem"?"":`<button class="btn sec sm" data-admreload>새로고침</button>`}</div>`;
  if(A.st==="idle"||A.st==="loading")return `<div id="admwrap">${tabs}<div class="empty">불러오는 중…</div></div>`;
  if(A.st==="error")return `<div id="admwrap">${tabs}<section class="card"><h3>관리자 페이지를 열 수 없습니다</h3><p class="ikm" style="font-size:14px;line-height:1.6">${esc(A.err)}</p></section></div>`;
- return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():A.tab==="sys"?admSys():A.tab==="mem"?admMem():admPerm()}</div>`;
+ return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():A.tab==="sys"?admSys():admMem()}</div>`;
 }
 function admUsage(){
  const u=adm.usage,st=sumSt(u.storage),cols=Object.entries(u.cols||{}).sort((a,b)=>b[1].bytes-a[1].bytes),bks=Object.entries(u.storage||{});
@@ -1044,10 +1044,6 @@ function admUsage(){
  <section class="card"><h3>파일 저장소(버킷)별 사용량</h3><table class="ikT"><tr><th>구분</th><th>파일 수</th><th>용량</th></tr>${bks.map(([k,o])=>`<tr><td>${BKN[k]||esc(k)}</td><td>${o.n}개</td><td>${mb(o.bytes)}</td></tr>`).join("")||`<tr><td colspan="3">없음</td></tr>`}</table></section></div>
  <div class="agrid2"><section class="card"><h3>호스팅 (GitHub Pages)</h3>${adm.gh?`<table class="ikT"><tr><td>저장소 크기</td><td>${mb(adm.gh.size*1024)}</td></tr><tr><td>마지막 업데이트</td><td>${new Date(adm.gh.pushed_at).toLocaleString("ko-KR")}</td></tr></table>`:`<small class="ikm">저장소 정보를 불러오지 못했습니다.</small>`}<small class="ikm" style="display:block;line-height:1.6">GitHub Pages는 방문자 수·전송량 통계를 제공하지 않습니다. GitHub 문서 기준 권장 한도는 사이트 용량 1GB, 월 전송량 100GB(소프트 한도)입니다. 이 앱은 단일 파일이라 한도에 닿을 가능성이 매우 낮습니다.</small></section>
  <section class="card"><h3>전송량 (Supabase)</h3><small class="ikm" style="display:block;line-height:1.6">API 요청 수와 전송량(egress)은 Supabase가 대시보드에서만 제공해서 이 화면에 그래프로 가져올 수 없습니다. 아래에서 확인하세요.</small><p style="margin:10px 0 0"><a class="btn sec sm" href="${dash}" target="_blank" rel="noopener noreferrer">Supabase 사용량 열기</a></p></section></div>`;
-}
-function admPerm(){
- const M=(adm.members||[]).filter(m=>apSt(m)==="approved"),P=[...projects].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
- return `<section class="card"><h3>프로젝트별 공유</h3><div class="mterr" style="margin:0 0 10px;display:block;background:var(--gt);color:var(--ink)">프로젝트별 공유 설정은 <b>기록만 되고 아직 접근을 막지 않습니다.</b> 회원의 역할은 <b>멤버 관리</b> 탭에서 지정합니다.</div>${P.length?P.map(p=>{const a=(acls[p.id]||{}).members||{},n=Object.values(a).filter(v=>v&&v!=="none").length;return `<details class="mtd"><summary>${esc(p.name)} <small class="ikm" style="display:inline">· ${n?`공유 ${n}명`:"공유 없음"}</small></summary><table class="ikT">${M.map(m=>`<tr><td>${esc(m.email||m.id)}</td><td><select class="in" data-admacl="${esc(p.id)}|${esc(m.id)}" aria-label="접근 권한">${[["none","접근 없음"],["viewer","보기"],["editor","편집"]].map(([k,l])=>`<option value="${k}" ${(a[m.id]||"none")===k?"selected":""}>${l}</option>`).join("")}</select></td></tr>`).join("")}</table></details>`}).join(""):`<div class="empty">프로젝트가 없습니다.</div>`}</section>`;
 }
 async function admLoad(force){
  if(adm.st==="loading"||(adm.st==="ready"&&!force))return;
@@ -1072,7 +1068,6 @@ async function admClick(b){
 document.addEventListener("change",async e=>{
  const t=e.target;if(!t.dataset)return;
  if(t.dataset.admrole){try{await db.rpc("pms_set_role",{target:t.dataset.admrole,new_role:t.value});const m=adm.members.find(x=>x.id===t.dataset.admrole);if(m)m.role=t.value==="none"?null:t.value;toast("역할이 저장되었습니다")}catch(x){toast(/마지막 관리자/.test(String(x.message))?"마지막 관리자는 변경할 수 없습니다.":"저장하지 못했습니다: "+(x.message||x));try{adm.members=await db.rpc("pms_members")}catch(_){}render()}return}
- if(t.dataset.admacl){const[pid,uid]=t.dataset.admacl.split("|"),cur_=(acls[pid]||{}).members||{},m={...cur_,[uid]:t.value};if(t.value==="none")delete m[uid];acls[pid]={members:m};try{await db.collection("acl").doc(pid).set({members:m,updatedAt:Date.now()});toast("공유 설정이 저장되었습니다")}catch(x){toast("저장하지 못했습니다.")}render()}
 });
 /* notice popup */
 let notice={on:false,title:"",body:"",hours:24,at:0},noticeLoaded=false,nDraft=null;
@@ -1171,7 +1166,7 @@ const KB=[
 ["테마 색상·시작 요일 설정","설정 테마 색 색상 시작 요일 워크스페이스 이름 settings","Settings 페이지에서 테마 색상, 한 주의 시작 요일(일/월), 워크스페이스 이름을 바꾸고 **변경사항 저장**을 누르세요.","#settings"],
 ["알림(푸시)을 받으려면?","푸시 알림 구독 브라우저 알림 휴대폰 받기","Settings 페이지의 알림 영역에서 이 기기의 알림을 켤 수 있습니다. 브라우저가 알림 허용을 물으면 허용해 주세요.","#settings"],
 ["기능 추가나 오류를 알리려면?","기능추가 요청 오류 버그 건의 제안 문의 공감 추천 따봉 전구","왼쪽 아래 **전구 아이콘**을 누르면 요청 게시판이 열립니다. 글쓰기에서 '기능추가' 또는 '오류발견'을 골라 작성하세요. 기능추가 글에는 👍 공감을 눌러 투표할 수 있고 공감이 많은 글이 위에 옵니다. 관리자가 답변과 상태를 남깁니다.","#req"],
-["관리자 페이지에는 무엇이 있나요?","관리자 admin 사용량 권한 회원 역할 용량 방패","왼쪽 아래 **방패 아이콘**으로 들어갑니다. 사용량(DB·파일 용량), 권한 관리(회원 역할, 프로젝트별 공유), 시스템 설정(공지사항)이 있고 관리자만 열 수 있습니다.","#admin"],
+["관리자 페이지에는 무엇이 있나요?","관리자 admin 사용량 권한 회원 역할 승인 연차 용량 방패","왼쪽 아래 **방패 아이콘**으로 들어갑니다. 사용량(DB·파일 용량), 멤버 관리(가입 승인, 회원 역할·정보, 연차 현황), 시스템 설정(공지사항)이 있고 관리자만 열 수 있습니다.","#admin"],
 ["공지사항 팝업은 어떻게 설정하나요?","공지 공지사항 팝업 닫기 시간 시스템 설정 24시간","관리자 페이지 → **시스템 설정** 탭 → 공지사항에서 내용을 쓰고 저장하세요. 접속 시 팝업으로 뜨며, '○○ 동안 닫기'로 닫으면 설정한 시간(1시간~7일) 동안 다시 뜨지 않습니다. 내용을 수정하면 다시 표시됩니다.","#admin"],
 ["삭제한 것을 복구할 수 있나요?","삭제 복구 되돌리기 지움 실수 휴지통","삭제한 프로젝트·일정·글은 복구할 수 없습니다. 3개 이상 노드 삭제처럼 중요한 삭제는 확인 창이 한 번 더 뜹니다.",""],
 ["'데이터베이스 연결됨' 표시는 뭔가요?","데이터베이스 연결 초록 점 서버 저장 오프라인 끊김 상태","왼쪽 맨 아래 초록 점은 서버에 연결되어 내용이 자동 저장되고 있다는 뜻입니다. 연결이 끊기면 상태가 바뀌고, 저장이 안 될 수 있으니 새로고침 후 다시 시도하세요.",""],
