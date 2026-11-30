@@ -354,6 +354,8 @@ input[type=range]::-moz-range-track{background:transparent}
 .lcard .in{border-radius:12px;height:46px;background:#fff}.lcard .btn{height:46px;border-radius:12px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
 .split .half{min-width:0}.split .half+.half{border-left:1px solid var(--line);padding-left:18px;margin-left:18px;display:flex;flex-direction:column}
+.split3{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)}.jcol .jform textarea{min-height:90px}.jscr{max-height:420px;overflow:auto;min-width:0}.split3 .half{min-width:0}
+.dgrid>.kbn{margin-top:0}
 .split .sg{grid-template-columns:1fr}.split .evl{max-height:240px}
 .paper{flex:1;width:100%;min-height:320px;margin-top:10px;border:1px solid #e6e2c8;border-radius:12px;background-color:#fffef6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#d8dbc6 31px,#d8dbc6 32px);background-attachment:local;line-height:32px;padding:0 14px;font:inherit;font-size:14px;line-height:32px;resize:vertical;color:var(--ink)}
 .paper:focus{outline:1px solid #7a808a;outline-offset:0}
@@ -589,15 +591,15 @@ document.addEventListener("click",e=>{const t=e.target,r=t.closest&&t.closest(".
 ["pointerdown","dblclick","keydown","paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.closest&&t.closest(".ro #mm,.ro .mmcard #mm,.ro [data-nid]")){e.stopPropagation();if(ev!=="pointerdown")e.preventDefault()}},true));
 let dateEdit=null,dcal=null,evDay=null,evEdit=null,jEdit=null,vEdit=null;
 const wk=["일","월","화","수","목","금","토"];
-function schedCard(p){
+function schedCard(p,extra){
  const b=dcal||(dcal=new Date(new Date().getFullYear(),new Date().getMonth(),1)),Y=b.getFullYear(),M=b.getMonth(),E=p.events||[],t=dayKey(0);
  const off=new Date(Y,M,1).getDay(),n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7)*7;
  let cells="";for(let i=0;i<n;i++){const d=new Date(Y,M,1-off+i),k=iso(d),has=E.some(x=>x.day===k);cells+=`<button class="mc ${d.getMonth()!==M?"o":""} ${k===t?"t":""} ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}" data-ed="${k}"><span>${d.getDate()}</span>${has?"<i></i>":""}</button>`}
  const L=[...E].sort((a,b)=>b.day.localeCompare(a.day)||b.at-a.at);
- return `<section class="card split"><div class="half"><div class="mh"><h3>일정</h3><div><button class="ib sm" data-dm="-1" aria-label="이전 달">‹</button><button class="ib sm" data-dm="1" aria-label="다음 달">›</button></div></div>
+ return `<section class="card split${extra?" split3":""}"><div class="half"><div class="mh"><h3>일정</h3><div><button class="ib sm" data-dm="-1" aria-label="이전 달">‹</button><button class="ib sm" data-dm="1" aria-label="다음 달">›</button></div></div>
  <div class="sg"><div class="mini"><div class="mt">${Y}년 ${M+1}월</div><div class="mw">${wk.map((w,i)=>`<b class="${i===0?"sun":i===6?"sat":""}">${w}</b>`).join("")}</div><div class="mg">${cells}</div></div>
  <div class="evl"><div class="mt">일정 목록 <small>최신순</small></div>${L.length?L.map(x=>{const[a,m,d]=x.day.split("-").map(Number);return `<div class="ev2"><div class="dt"><strong>${d}</strong><small>${m}월</small></div><div class="tx"><b>${esc(x.t)}</b><small>${a}.${String(m).padStart(2,"0")}.${String(d).padStart(2,"0")} (${wk[new Date(a,m-1,d).getDay()]})</small></div><button class="x ed" data-eedit="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-ex="${x.id}" aria-label="삭제" title="삭제">×</button></div>`}).join(""):'<div class="empty" style="padding:24px 0">날짜를 눌러 일정을 추가하세요.</div>'}</div></div></div>
- <div class="half"><div class="mh"><h3>메모</h3><span class="msv" id="memoSt"></span></div><textarea class="paper" id="memo" maxlength="5000" placeholder="자유롭게 메모하세요" aria-label="메모" ${hasUrl(p.memo)?"hidden":""}>${esc(p.memo||"")}</textarea><div class="paper mview" id="memoView" tabindex="0" role="textbox" aria-label="메모 (링크는 클릭하면 새 창으로 열립니다. 본문을 누르면 편집)" ${hasUrl(p.memo)?"":"hidden"}>${linkify(p.memo)}</div></div></section>`;
+ <div class="half"><div class="mh"><h3>메모</h3><span class="msv" id="memoSt"></span></div><textarea class="paper" id="memo" maxlength="5000" placeholder="자유롭게 메모하세요" aria-label="메모" ${hasUrl(p.memo)?"hidden":""}>${esc(p.memo||"")}</textarea><div class="paper mview" id="memoView" tabindex="0" role="textbox" aria-label="메모 (링크는 클릭하면 새 창으로 열립니다. 본문을 누르면 편집)" ${hasUrl(p.memo)?"":"hidden"}>${linkify(p.memo)}</div></div>${extra?`<div class="half jcol">${extra}</div>`:""}</section>`;
 }
 function ddOf(p){if(isO(p))return["","ok"];const l=pd(p.end)-dn(new Date());return l>0?[`D-${l}`,l<=7?"soon":"ok"]:l===0?["D-DAY","soon"]:[`D+${-l}`,"late"]}
 const GR={L:["#e5484d","시간이 가장 오래 걸리는 업데이트"],M:["#f5a524","보통의 업데이트"],S:["#30a46c","간단한 업데이트"]},US=["긴급","진행","대기","취소","완료"],USC=["제작중","대기","완료"],MS=["진행중","일시멈춤","완료"];
@@ -751,11 +753,11 @@ function detailView(p){
    <div class="pbar wide"><i id="pgB" style="width:${P}%"></i></div>
    <input type="range" id="pgR" min="0" max="100" step="5" value="${P}" style="--v:${P}%" aria-label="진행도">
    <div class="kvs">${row("유형",M?"관리형":"일반")}${row("멤버",mbrRow(p))}${row("시작일",dtv("start",p.start))}${M?"":row("마감일",dtv("end",p.end))+row("전체 기간",`${e-s+1}일`)+row("남은 기간",dd)}${row("진행 일지",`${J.length}건`)}</div></section>
-  ${schedCard(p)}`}
-  </div>${M?nodeCard(p)+(C?"":versionCard(p))+`<div class="sch" style="margin-top:16px">${schedCard(p)}</div>`:`${kbBoard(p)}<section class="card jcard"><h3>일일 진행일지</h3>
+  ${kbBoard(p)}`}
+  </div>${M?nodeCard(p)+(C?"":versionCard(p))+`<div class="sch" style="margin-top:16px">${schedCard(p)}</div>`:schedCard(p,`<div class="mh"><h3>일일 진행일지</h3></div>
    <div class="jform"><input class="in" id="jDay" type="date" value="${t}" aria-label="날짜"><textarea class="in" id="jText" rows="3" maxlength="1000" placeholder="이날 진행한 내용을 기록하세요 (Ctrl+Enter로 저장)"></textarea><button class="btn" id="jAdd">기록 추가</button></div>
-   ${days.length?days.map(k=>`<div class="jday"><h4>${lab(k)}<button class="kk" data-kk="${k}" title="카카오톡 나에게 보내기">카톡 전송</button></h4>${J.filter(x=>x.day===k).map(x=>x.id===jEdit?`<div class="jitem edit"><input class="in" id="jEditD" type="date" value="${x.day}"><textarea class="in" id="jEditT" rows="3" maxlength="1000">${esc(x.t)}</textarea><div class="jeb"><button class="btn sec sm" data-jcancel>취소</button><button class="btn sm" data-jsave="${x.id}">저장</button></div></div>`:`<div class="jitem"><p>${esc(x.t)}</p><button class="x ed" data-je="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-jd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join("")}</div>`).join(""):'<div class="empty">아직 기록이 없습니다. 오늘의 진행 상황을 남겨 보세요.</div>'}
-  </section>`}`;
+   <div class="jscr">${days.length?days.map(k=>`<div class="jday"><h4>${lab(k)}<button class="kk" data-kk="${k}" title="카카오톡 나에게 보내기">카톡 전송</button></h4>${J.filter(x=>x.day===k).map(x=>x.id===jEdit?`<div class="jitem edit"><input class="in" id="jEditD" type="date" value="${x.day}"><textarea class="in" id="jEditT" rows="3" maxlength="1000">${esc(x.t)}</textarea><div class="jeb"><button class="btn sec sm" data-jcancel>취소</button><button class="btn sm" data-jsave="${x.id}">저장</button></div></div>`:`<div class="jitem"><p>${esc(x.t)}</p><button class="x ed" data-je="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-jd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join("")}</div>`).join(""):'<div class="empty">아직 기록이 없습니다. 오늘의 진행 상황을 남겨 보세요.</div>'}</div>
+  `)}`;
 }
 function settingsView(){
  const prof=profCard()||`<section class="card sset"><h3>내 프로필</h3><div class="fgrid" style="max-width:none"><label>사용자 이름<input class="in" id="sWs" value="${esc(userName())}"></label><small class="ikm">로그인하면 사진, 직급, 부서 등 프로필을 등록할 수 있습니다. 이름은 아래 시스템 옵션의 저장 버튼으로 저장됩니다.</small></div></section>`;
