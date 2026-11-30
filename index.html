@@ -142,8 +142,9 @@ dialog h2{margin:0 0 16px}
 .dctl h2{margin:0 6px;font-size:18px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.dctl .ib{flex:none}.dctl .pill{flex:none;white-space:nowrap}
 .dctl .seg button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}.dctl .lic,.dctl .sa{display:none}
 @container (max-width:700px){.dctl .sf{display:none}.dctl .sa{display:inline}.dctl .seg button{padding:8px 11px}}
-@container (max-width:560px){.dctl .lic{display:block}.dctl .ltx{display:none}.dctl .seg button[data-ly]{padding:7px 11px}.dctl h2{font-size:16px;margin:0 2px}.dctl .ys{display:inline}.dctl .yl{display:none}.dctl .ib{width:28px;height:28px;padding:0;border-radius:9px}.dctl .pill{padding:5px 9px;font-size:13px}.dctl{gap:4px}.dctl .dn{gap:3px}}
-@container (max-width:400px){.dctl{gap:2px}.dctl .seg button,.dctl .seg button[data-ly]{padding:7px 7px}.dctl h2{font-size:14px;margin:0}.dctl .pill{padding:4px 6px;font-size:12px}.dctl .ib{width:22px;height:22px;font-size:14px}.dctl .dn{gap:2px}}
+@container (max-width:560px){.dctl .lic{display:block}.dctl .ltx{display:none}.dctl h2{font-size:16px;margin:0 6px}.dctl .ys{display:inline}.dctl .yl{display:none}.dctl .ib{width:30px;height:30px;padding:0;border-radius:10px}.dctl .pill{height:30px;padding:0 10px;font-size:13px}.dctl .seg button{height:30px;padding:0 10px;font-size:13px}.dctl{gap:6px}.dctl .dn{gap:6px}}
+@container (max-width:400px){.dctl{gap:4px}.dctl .seg button{padding:0 8px}.dctl h2{font-size:14.5px;margin:0 4px}.dctl .pill{padding:0 8px;font-size:12.5px}.dctl .dn{gap:5px}}
+@container (max-width:350px){.dctl .seg button{padding:0 6px}.dctl .ib{width:28px;height:28px}.dctl h2{font-size:13.5px;margin:0 2px}.dctl .dn{gap:4px}.dctl .pill{padding:0 6px}}
 .card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surf)}
 .card h3{margin:0;font-size:15px}
 .dgrid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:stretch}
@@ -500,11 +501,11 @@ const head=t=>`<div class="top"><div style="display:flex;align-items:center;gap:
 const KN=["일","월","화","수","목","금","토"],dcls=k=>k===0?"sun":k===6?"sat":"";
 const ws0=()=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-(mon.getDay()-settings.weekStart+7)%7);
 function ctl(){
- const Y=mon.getFullYear(),M=mon.getMonth()+1;let t;
+ const Y=mon.getFullYear(),M=mon.getMonth()+1,P2=n=>String(n).padStart(2,"0");let t;
  const yr=y=>`<span class="yl">${y}</span><span class="ys">${String(y).slice(2)}</span>`;
- if(scope==="month")t=`${yr(Y)}년 ${M}월`;
- else if(scope==="week"){const a=ws0(),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);t=`${yr(a.getFullYear())}년 ${a.getMonth()+1}월 ${a.getDate()}일 – ${b.getMonth()+1}월 ${b.getDate()}일`}
- else t=`${yr(Y)}년 ${M}월 ${mon.getDate()}일 (${KN[mon.getDay()]})`;
+ if(scope==="month")t=`${yr(Y)}년 ${P2(M)}월`;
+ else if(scope==="week"){const a=ws0(),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);t=`${yr(a.getFullYear())}년 ${P2(a.getMonth()+1)}월 ${a.getDate()}일 – ${P2(b.getMonth()+1)}월 ${b.getDate()}일`}
+ else t=`${yr(Y)}년 ${P2(M)}월 ${mon.getDate()}일 (${KN[mon.getDay()]})`;
  const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,l])=>`<button data-${a}="${v}" aria-pressed="${cur===v}">${l}</button>`).join("")}</div>`;
  const lab=[["month","월간","M"],["week","주간","W"],["day","일간","D"]].map(([v,l,a])=>`<button data-sc="${v}" aria-pressed="${scope===v}" title="${l}" aria-label="${l}"><span class="sf">${l}</span><span class="sa">${a}</span></button>`).join("");
  const lyI={tl:'<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9"/><path d="M8 12h12"/><path d="M6 18h8"/></svg>',grid:'<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'};
