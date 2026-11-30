@@ -373,6 +373,23 @@ input[type=range]::-moz-range-track{background:transparent}
  .fab{display:block;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:21;width:52px;height:52px;border-radius:50%;border:0;background:var(--gd);color:#fff;font-size:28px;box-shadow:0 8px 20px rgba(79,125,12,.45)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.kbn{margin-top:16px}.kbh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.kbh h3{margin:0}.kbsp{flex:1}.kbh [aria-pressed=true]{background:var(--gd);color:#fff;border-color:var(--gd)}
+.kbcols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:820px){.kbcols{grid-template-columns:1fr}}
+.kbcol{background:var(--bg);border-radius:14px;padding:10px;min-height:150px;transition:background .15s}.kbcol.over{background:var(--gt);outline:2px dashed var(--g)}
+.kbct{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-weight:700}.kbct i{width:9px;height:9px;border-radius:50%}.kbn2{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink2);background:var(--surf);border-radius:99px;padding:0 8px}
+.kbc{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer}.kbc[draggable=true]{cursor:grab}.kbc:hover,.kbc:focus-visible{border-color:var(--g);outline:0}.kbc.drag{opacity:.4}.kbc b{display:block;font-weight:600;margin-bottom:8px;word-break:break-all}
+.kbm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--ink2);font-size:12px}.kbm .late{color:#c0392b;font-weight:600}.kbp{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}.kbp.h{background:#fde8e8;color:#c0392b}.kbp.m{background:#fff3d6;color:#a86b00}.kbp.l{background:#e8f0ff;color:#2f5fb3}
+.kbav{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--gt);color:var(--gd);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.kbadd{width:100%;border:1px dashed #cfd6c2;background:transparent;border-radius:10px;padding:7px;color:var(--ink2);cursor:pointer;font:inherit}.kbadd:hover{border-color:var(--g);color:var(--gd)}
+#dlgKb{margin:0 0 0 auto;padding:0;height:100dvh;max-height:none;width:min(480px,100vw);border-radius:16px 0 0 16px}#dlgKb[open]{display:flex;flex-direction:column}
+.kbdh{display:flex;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.kbdh input{flex:1;border:0;outline:0;font:700 17px inherit;background:transparent;color:var(--ink);padding:2px 0;min-width:0}.kbdh .x{font-size:22px}
+.kbdb{flex:1;overflow:auto;padding:14px 18px}.kbr{display:grid;grid-template-columns:72px 1fr;gap:6px;align-items:center;margin-bottom:10px}.kbr label{font-size:12.5px;color:var(--ink2)}
+.kbdb h4{margin:18px 0 8px;font-size:13px}.kbdb h4 em{font-style:normal;color:var(--ink2);font-weight:500;margin-left:4px}.kbdb textarea{width:100%;resize:vertical}
+.kbf{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px}.kbfi{width:34px;height:34px;border-radius:8px;background:var(--gt);color:var(--gd);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex:none}
+.kbfa{flex:1;min-width:0;text-decoration:none;color:inherit}.kbfa b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kbfa small{color:var(--ink2)}
+.kbdrop{display:block;border:1.5px dashed #cfd6c2;border-radius:10px;padding:12px;text-align:center;color:var(--ink2);font-size:12.5px;cursor:pointer}.kbdrop.over{border-color:var(--g);background:var(--gt)}.kbdrop u{color:var(--gd)}.kbdrop small{display:block;margin-top:2px}
+.kbcm{display:flex;gap:10px;margin-bottom:10px}.kbcm .av{flex:none;margin:0}.kbcb{flex:1;min-width:0;background:var(--bg);border-radius:4px 12px 12px 12px;padding:8px 12px;position:relative}.kbcb small{color:var(--ink2);margin-left:6px}.kbcb p{margin:2px 0 0;word-break:break-all;white-space:pre-wrap}.kbcb .x{position:absolute;top:4px;right:6px;font-size:16px}
+.kbci{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}.kbci .in{flex:1}.kbdel{padding:0 18px 12px;text-align:right}
 </style>
 </head>
 <body>
@@ -429,6 +446,7 @@ input[type=range]::-moz-range-track{background:transparent}
 <dialog id="dlgNb"><h2 id="nbTitleH">새 노트</h2><div class="fgrid" style="max-width:none"><label>제목<input class="in" id="nbName" maxlength="60" placeholder="예: 회의 메모"></label><div><small class="ikm" style="display:block;margin-bottom:6px">표지 색</small><div id="nbCov" class="nbcov"></div></div><label id="nbTplW">종이 양식<select class="in" id="nbTpl"></select></label></div><div class="acts"><button class="btn sec" id="nbNo" type="button">취소</button><button class="btn" id="nbYes" type="button">만들기</button></div></dialog>
 <dialog id="dlgN"><h2 id="nTitle">공지사항</h2><div id="nBody" class="nbody"></div><div class="acts"><button class="btn sec" id="nSnooze" type="button"></button><button class="btn" id="nClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgH"><h2>노드 사용 설명서</h2><ul class="mmhl"><li><b>글 입력</b> 노드를 더블클릭하면 입력할 수 있어요. Esc 또는 다른 곳을 누르면 끝나요.</li><li><b>단독 노드</b> 상단 "+ 단독 노드" 버튼이나 빈 곳 더블클릭으로 어디에도 연결되지 않은 노드를 만들어요. 나중에 네모를 끌어 연결할 수 있어요.</li><li><b>노드 추가</b> Enter = 같은 단계, Tab = 하위 노드 (입력 중이 아니어도 선택한 노드에서 동작).</li><li><b>선택·삭제</b> 빈 곳을 끌어 반투명 사각형으로 여러 노드를 선택(Shift/Ctrl = 추가), Del 키 또는 상단 삭제 버튼으로 삭제.</li><li><b>이동</b> 노드를 끌어 옮겨요. 여러 개를 선택했다면 함께 움직여요.</li><li><b>연결</b> 노드 양쪽 작은 네모를 다른 노드의 앞/끝으로 끌어 연결해요. 뒤쪽 네모를 빈 곳에 놓으면 새 하위 노드가 생겨요. 하위 노드는 여러 상위에 연결할 수 있고, 연결선을 누르면 해제돼요.</li><li><b>색상</b> 중심에서 갈라진 가지(A, B, C…)마다 색이 달라요. A와 그 하위(A-1, A-2…)는 같은 색이며, 색 버튼은 선택한 노드의 가지 전체에 적용돼요.</li><li><b>이미지</b> 노드에 끌어다 놓거나 선택 후 Ctrl+V.</li><li><b>미리보기</b> 유튜브/웹 주소를 쓰면 120px 미리보기가 나와요.</li><li><b>내보내기</b> 인쇄, 공유(메일·이미지 다운로드).</li></ul><div class="acts"><button class="btn" id="hClose" type="button">닫기</button></div></dialog>
+<dialog id="dlgKb" aria-label="작업 상세"></dialog>
 <dialog id="dlgM"><h2 id="mTitle">멤버 관리</h2><div id="mBody"></div><div class="acts"><button class="btn sec" id="mClose" type="button">취소</button><button class="btn" id="mSaveBtn" type="button">저장</button></div></dialog>
 <dialog id="dlgC"><h2 id="cTitle">삭제할까요?</h2><p id="cMsg" style="margin:0;color:var(--ink2)"></p><div class="acts"><button class="btn sec" id="cNo">취소</button><button class="btn" id="cYes" style="background:#b3402a">삭제</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -509,7 +527,7 @@ function projectsView(){
  const sec=(t,arr,hint,k)=>`<section class="psec"><div class="psh"><h3>${t}</h3><span>${arr.length}</span></div><div class="plist">${arr.map(cardOf).join("")}${NEWC(k)}</div></section>`;
  return L.length?sec("일반 프로젝트",L.filter(p=>!isM(p)&&!isK(p)),"",'general')+sec("관리형 프로젝트",L.filter(isM),"",'maintenance')+sec("마케팅 프로젝트",L.filter(isK),"",'marketing'):`<div class="empty">아직 프로젝트가 없습니다. 왼쪽의 Create new project 버튼으로 추가해 보세요.</div>`;
 }
-const RO_OK=".fold,.fold *,[data-kk],[data-kv],[data-uf],[data-upg],[data-dm],[data-instab],[data-insper],[data-usort],[data-mma=print],[data-mma=help],[data-mma=share],[data-mma=mail],[data-mma=dl],a,summary";
+const RO_OK="[data-kb],#kbMine,.fold,.fold *,[data-kk],[data-kv],[data-uf],[data-upg],[data-dm],[data-instab],[data-insper],[data-usort],[data-mma=print],[data-mma=help],[data-mma=share],[data-mma=mail],[data-mma=dl],a,summary";
 function roInit(){const r=$("#main .ro");if(!r)return;r.querySelectorAll("input,textarea,select").forEach(e=>{e.disabled=true});r.querySelectorAll("textarea.mni").forEach(e=>{e.readOnly=true})}
 document.addEventListener("click",e=>{const t=e.target,r=t.closest&&t.closest(".ro");if(!r)return;const b=t.closest("button,[data-dedit],[data-lk],.mp,#memoView,label");if(!b||!r.contains(b))return;if(b.matches(RO_OK)||b.closest(RO_OK))return;e.preventDefault();e.stopPropagation();roBlock()},true);
 ["pointerdown","dblclick","keydown","paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.closest&&t.closest(".ro #mm,.ro .mmcard #mm,.ro [data-nid]")){e.stopPropagation();if(ev!=="pointerdown")e.preventDefault()}},true));
@@ -679,7 +697,7 @@ function detailView(p){
    <input type="range" id="pgR" min="0" max="100" step="5" value="${P}" style="--v:${P}%" aria-label="진행도">
    <div class="kvs">${row("유형",M?"관리형":"일반")}${row("멤버",mbrRow(p))}${row("시작일",dtv("start",p.start))}${M?"":row("마감일",dtv("end",p.end))+row("전체 기간",`${e-s+1}일`)+row("남은 기간",dd)}${row("진행 일지",`${J.length}건`)}</div></section>
   ${schedCard(p)}`}
-  </div>${M?nodeCard(p)+(C?"":versionCard(p))+`<div class="sch" style="margin-top:16px">${schedCard(p)}</div>`:`<section class="card jcard"><h3>일일 진행일지</h3>
+  </div>${M?nodeCard(p)+(C?"":versionCard(p))+`<div class="sch" style="margin-top:16px">${schedCard(p)}</div>`:`${kbBoard(p)}<section class="card jcard"><h3>일일 진행일지</h3>
    <div class="jform"><input class="in" id="jDay" type="date" value="${t}" aria-label="날짜"><textarea class="in" id="jText" rows="3" maxlength="1000" placeholder="이날 진행한 내용을 기록하세요 (Ctrl+Enter로 저장)"></textarea><button class="btn" id="jAdd">기록 추가</button></div>
    ${days.length?days.map(k=>`<div class="jday"><h4>${lab(k)}<button class="kk" data-kk="${k}" title="카카오톡 나에게 보내기">카톡 전송</button></h4>${J.filter(x=>x.day===k).map(x=>x.id===jEdit?`<div class="jitem edit"><input class="in" id="jEditD" type="date" value="${x.day}"><textarea class="in" id="jEditT" rows="3" maxlength="1000">${esc(x.t)}</textarea><div class="jeb"><button class="btn sec sm" data-jcancel>취소</button><button class="btn sm" data-jsave="${x.id}">저장</button></div></div>`:`<div class="jitem"><p>${esc(x.t)}</p><button class="x ed" data-je="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-jd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join("")}</div>`).join(""):'<div class="empty">아직 기록이 없습니다. 오늘의 진행 상황을 남겨 보세요.</div>'}
   </section>`}`;
@@ -1161,6 +1179,7 @@ const KB=[
 ["프로젝트 만들기","만들기 만들어 새 프로젝트 생성 create","왼쪽 메뉴의 **Create new project** 버튼이나 Projects 페이지의 각 구분(일반/관리형/마케팅) 첫 번째 점선 카드를 누르세요. 카드를 누르면 그 구분이 미리 선택된 만들기 창이 열립니다. 이름, 유형, 기간을 정하고 저장하면 됩니다.","#projects"],
 ["프로젝트 상태(진행중/일시멈춤/완료) 바꾸기","상태 진행중 일시멈춤 완료 멈춤 끝 종료 변경 알약","프로젝트 페이지 왼쪽 **프로젝트 상태** 카드에 진행중 / 일시멈춤 / 완료 버튼이 있습니다. 누르면 Projects 목록 카드의 상태 알약에도 바로 반영됩니다.","#projects"],
 ["D-day는 어디서 보나요?","디데이 d-day 남은 날 마감 기한 종료일","Projects 카드의 제목 아래에 종료일까지 남은 날이 D-day로 표시됩니다.","#projects"],
+["작업 보드(칸반)는 어떻게 쓰나요?","작업 보드 칸반 태스크 할일 댓글 파일 첨부 담당자 마감일 우선순위 끌어서","일반 프로젝트의 상세 화면(일일 진행일지 위)에 **작업 보드**가 있습니다. **+ 작업 추가**로 카드를 만들고, 카드를 끌어서 할 일 / 진행 중 / 완료로 옮깁니다. 카드를 누르면 오른쪽에 상세 패널이 열려 담당자·마감일·우선순위·설명을 수정하고, 파일을 끌어놓아 첨부하고(파일당 10MB, 작업당 10개, 이미지는 자동 압축), 댓글을 남길 수 있습니다. **내 작업만**을 누르면 내게 지정된 카드만 보입니다. 프로젝트 멤버가 아닌 회원은 읽기 전용으로 볼 수만 있습니다.","#projects"],
 ["프로젝트에 멤버를 공유하려면?","멤버 멤버추가 공유 열람 권한 초대 관리 아바타 프로필 사람","프로젝트 페이지 **프로젝트 상태** 카드의 '멤버' 줄에서 **관리** 버튼을 누르면 전체 회원이 이름 칩으로 나열되고, 눌러서 선택·해제하거나 전체 선택/전체 취소 후 저장할 수 있습니다. 멤버는 동그란 아이콘(이름 첫 글자)으로 보이고, 회원이 한 번 로그인해야 목록에 나타납니다. 모든 회원은 모든 프로젝트를 읽기 전용으로 볼 수 있고, 선택한 멤버(와 만든 사람, 관리자)만 글을 추가·수정·삭제할 수 있습니다. 선택되지 않은 회원에게는 '읽기 전용' 안내가 표시됩니다.","#projects"],
 ["섹션을 접고 펴려면?","접기 펴기 접고 + - 플러스 마이너스 섹션 숨기기 토글","프로젝트 페이지의 각 섹션 제목 앞 **+ / −** 아이콘을 누르면 접고 펼 수 있고, 상태는 기억됩니다. 프로젝트 상태 섹션은 해당되지 않습니다.","#projects"],
 ["세부 프로젝트(게시판) 사용법","세부 프로젝트 게시판 행 항목 완료 회색 컨텐츠 셀 내용","세부 프로젝트 행에서 진행/대기/취소/완료 버튼으로 상태를 바꿉니다. 완료된 행은 연한 회색으로 바뀌어 남은 항목이 더 잘 보입니다(컨텐츠형 프로젝트는 회색이 되지 않습니다). 긴 내용은 줄임표(...)로 보이고, 누르면 전체가 펼쳐집니다.","#projects"],
@@ -1525,6 +1544,84 @@ document.addEventListener("keydown",e=>{if(view!=="note"||!nk.nb)return;const tg
 $("#nbYes").onclick=nkSaveDlg;$("#nbNo").onclick=()=>$("#dlgNb").close();$("#nbName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nkSaveDlg()}});
 addEventListener("pagehide",()=>{try{nkFlush()}catch(_){}});document.addEventListener("visibilitychange",()=>{if(document.hidden)nkFlush()});
 
+/* ===== 작업 보드 (일반 프로젝트: 칸반 + 댓글 + 파일 첨부) ===== */
+const KB_ST=[["todo","할 일","#9aa3ad"],["doing","진행 중","#e0a100"],["done","완료","#7cb518"]],KB_PR={h:"높음",m:"보통",l:"낮음"},KB_MAX=10*1024*1024,KB_FILES=10;
+let kbMine=false,kbId=null,kbDrag=null;
+const kbList=p=>Array.isArray(p&&p.tasks)?p.tasks:[];
+const kbToday=()=>new Date().toLocaleDateString("sv");
+const kbAt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const kbSize=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
+const kbExt=n=>((n.split(".").pop()||"").slice(0,4)||"FILE").toUpperCase();
+function kbBoard(p){
+ const L=kbList(p),ed=pEdit(p),me=myUid(),V=L.filter(x=>!kbMine||x.who===me),td=kbToday();
+ return `<section class="card kbn"><div class="kbh"><h3>작업 보드</h3><small class="ikm">· 전체 ${L.length}건 · 완료 ${L.filter(x=>x.s==="done").length}건</small><span class="kbsp"></span>${me?`<button class="btn sec sm" id="kbMine" type="button" aria-pressed="${kbMine}">내 작업만</button>`:""}${ed?`<button class="btn sm" id="kbNew" type="button">+ 작업 추가</button>`:""}</div>
+ <div class="kbcols">${KB_ST.map(([k,l,c])=>{const it=V.filter(x=>x.s===k);return `<div class="kbcol" data-kbs="${k}"><div class="kbct"><i style="background:${c}"></i>${l}<span class="kbn2">${it.length}</span></div>${it.map(x=>`<div class="kbc" ${ed?'draggable="true"':""} data-kb="${x.id}" tabindex="0" role="button" aria-label="${esc(x.t)}"><b>${esc(x.t)}</b><div class="kbm">${x.pr&&KB_PR[x.pr]?`<span class="kbp ${x.pr}">${KB_PR[x.pr]}</span>`:""}${x.due?`<span class="${x.due<td&&x.s!=="done"?"late":""}">📅 ${esc(x.due.slice(5).replace("-","/"))}</span>`:""}${(x.cm||[]).length?`<span>💬 ${x.cm.length}</span>`:""}${(x.files||[]).length?`<span>📎 ${x.files.length}</span>`:""}${x.who?`<span class="kbav" title="${esc(pNm(x.who))}">${esc((pNm(x.who)||"?").charAt(0).toUpperCase())}</span>`:""}</div></div>`).join("")}${ed?`<button class="kbadd" data-kbadd="${k}" type="button">+ 추가</button>`:""}</div>`}).join("")}</div></section>`
+}
+function kbTask(){const p=cur();return p?kbList(p).find(x=>x.id===kbId):null}
+async function kbSave(fn){const p=cur();if(!p)return false;if(!pEditId(p.id)){roBlock();return false}const L=kbList(p).slice(),i=L.findIndex(x=>x.id===kbId);if(i<0)return false;const t={...L[i]};const r=fn(t,L);if(!r)L[i]=t;p.tasks=r||L;const ok=await persist(p);render();return ok}
+function kbOpen(id){kbId=id;const t=kbTask();if(!t)return;kbDraw();const d=$("#dlgKb");if(!d.open)d.showModal()}
+function kbDraw(){
+ const p=cur(),t=kbTask(),d=$("#dlgKb");if(!p||!t){if(d.open)d.close();return}
+ const ed=pEdit(p),dis=ed?"":"disabled",ids=[...new Set([...Object.keys(profiles),...(t.who?[t.who]:[])])].sort((a,b)=>pNm(a).localeCompare(pNm(b)));
+ d.innerHTML=`<div class="kbdh"><input id="kbT" value="${esc(t.t)}" maxlength="80" aria-label="작업 제목" ${dis}><button class="x" id="kbX" type="button" aria-label="닫기">×</button></div><div class="kbdb">${ed?"":`<div style="margin:0 0 12px;background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;border-radius:12px;padding:8px 12px;font-size:13px">읽기 전용 · 멤버로 지정된 사람만 수정할 수 있어요</div>`}
+ <div class="kbr"><label for="kbS">상태</label><select class="in" id="kbS" ${dis}>${KB_ST.map(([k,l])=>`<option value="${k}" ${t.s===k?"selected":""}>${l}</option>`).join("")}</select></div>
+ <div class="kbr"><label for="kbW">담당자</label><select class="in" id="kbW" ${dis}><option value="">미지정</option>${ids.map(u=>`<option value="${esc(u)}" ${t.who===u?"selected":""}>${esc(pNm(u))}</option>`).join("")}</select></div>
+ <div class="kbr"><label for="kbD">마감일</label><input class="in" type="date" id="kbD" value="${esc(t.due||"")}" ${dis}></div>
+ <div class="kbr"><label for="kbP">우선순위</label><select class="in" id="kbP" ${dis}>${Object.entries(KB_PR).map(([k,l])=>`<option value="${k}" ${(t.pr||"m")===k?"selected":""}>${l}</option>`).join("")}</select></div>
+ <h4>설명</h4><textarea class="in" id="kbDe" rows="3" maxlength="2000" placeholder="작업 내용을 적어 주세요" ${dis}>${esc(t.d||"")}</textarea>
+ <h4>📎 첨부파일 <em id="kbFc"></em></h4><div id="kbFl"></div>${ed?`<label class="kbdrop" id="kbDp">파일을 끌어놓거나 <u>선택</u> <small>(파일당 10MB, 최대 ${KB_FILES}개 · 이미지는 자동 압축)</small><input type="file" id="kbFi" multiple hidden></label>`:""}
+ <h4>💬 댓글 <em id="kbCc"></em></h4><div id="kbCl"></div></div>
+ ${ed?`<div class="kbci"><input class="in" id="kbCi" maxlength="500" placeholder="댓글을 입력하고 Enter" aria-label="댓글"><button class="btn sm" id="kbCs" type="button">등록</button></div>`:""}
+ ${ed?`<div class="kbdel"><button class="btn sec sm dg" id="kbDel" type="button">작업 삭제</button></div>`:""}`;
+ kbLists()
+}
+function kbLists(){
+ const p=cur(),t=kbTask();if(!p||!t||!$("#kbFl"))return;const ed=pEdit(p),me=myUid(),F=t.files||[],C=t.cm||[];
+ $("#kbFc").textContent=F.length?F.length+"개":"";$("#kbCc").textContent=C.length?C.length+"개":"";
+ $("#kbFl").innerHTML=F.map(f=>`<div class="kbf"><span class="kbfi">${esc(kbExt(f.n))}</span><a class="kbfa" data-kbp="${esc(f.path)}" ${imgSrc(f.path)?`href="${esc(imgSrc(f.path))}"`:""} target="_blank" rel="noopener noreferrer"><b>${esc(f.n)}</b><small>${kbSize(f.z||0)}</small></a>${ed?`<button class="x" data-kbfd="${esc(f.id)}" type="button" aria-label="파일 삭제">×</button>`:""}</div>`).join("");
+ imgUrls(F.map(f=>f.path)).then(()=>document.querySelectorAll("#kbFl [data-kbp]").forEach(a=>{const u=imgSrc(a.dataset.kbp);if(u)a.href=u}));
+ $("#kbCl").innerHTML=C.map(c=>`<div class="kbcm">${avHtml({name:pNm(c.u),photo:(profiles[c.u]||{}).photo})}<div class="kbcb"><b>${esc(pNm(c.u))}</b><small>${kbAt(c.at)}</small>${ed&&(c.u===me||isAdm)?`<button class="x" data-kbcd="${esc(c.id)}" type="button" aria-label="댓글 삭제">×</button>`:""}<p>${linkify(c.m)}</p></div></div>`).join("")||`<small class="ikm">아직 댓글이 없습니다.</small>`
+}
+async function kbImg(file){const bm=await createImageBitmap(file),r=Math.min(1,1600/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*r)),h=Math.max(1,Math.round(bm.height*r)),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);if(bm.close)bm.close();return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("변환 실패")),"image/jpeg",.8))}
+async function kbAddFiles(files){
+ const p=cur(),t=kbTask();if(!p||!t)return;if(!pEditId(p.id)){roBlock();return}if(!db||!db.storage){toast("클라우드에 연결되지 않아 파일을 올릴 수 없습니다.");return}
+ const out=[];let room=KB_FILES-(t.files||[]).length;
+ for(const f of [...files]){
+  if(room<=0){toast("첨부파일은 작업당 최대 "+KB_FILES+"개입니다.");break}
+  try{let blob=f,name=f.name;const isImg=/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(f.name);
+   if(isImg&&!/gif$/i.test(f.name)){try{blob=await kbImg(f);name=f.name.replace(/\.[^.]+$/,"")+".jpg"}catch(_){blob=f}}
+   if(blob.size>KB_MAX){toast(`10MB를 넘는 파일은 올릴 수 없습니다: ${f.name}`);continue}
+   const id=rid(),ext=((name.match(/\.([A-Za-z0-9]{1,8})$/)||[])[1]||"bin").toLowerCase(),path=`tasks/${p.id}/${t.id}/${id}.${ext}`;
+   toast("파일을 올리는 중… "+name);await db.storage.upload(path,new Blob([blob],{type:blob.type||"application/octet-stream"}));
+   out.push({id,n:name,z:blob.size,path});room--}
+  catch(e){toast("업로드하지 못했습니다: "+f.name)}
+ }
+ if(!out.length)return;await kbSave(t=>{t.files=[...(t.files||[]),...out]});kbLists();toast(out.length+"개 파일을 첨부했습니다")
+}
+document.addEventListener("click",e=>{
+ const t=e.target;if(!t.closest)return;
+ if(t.closest("#kbMine")){kbMine=!kbMine;render();return}
+ const nb=t.closest("#kbNew,[data-kbadd]");if(nb){const p=cur();if(!p)return;if(!pEditId(p.id)){roBlock();return}const id=rid();p.tasks=[...kbList(p),{id,t:"새 작업",s:nb.dataset.kbadd||"todo",who:myUid()||"",due:"",pr:"m",d:"",files:[],cm:[],at:Date.now()}];persist(p);render();kbOpen(id);const i=$("#kbT");if(i){i.focus();i.select()}return}
+ const c=t.closest("[data-kb]");if(c&&!t.closest("#dlgKb")){kbOpen(c.dataset.kb);return}
+ if(!t.closest("#dlgKb")){if(t.id==="dlgKb")$("#dlgKb").close();return}
+ if(t.closest("#kbX")){$("#dlgKb").close();return}
+ const fd=t.closest("[data-kbfd]");if(fd){const f=(kbTask().files||[]).find(x=>x.id===fd.dataset.kbfd);if(!f)return;confirmDel("첨부파일을 삭제할까요?",`“${f.n}” 파일이 삭제됩니다.`,async()=>{await kbSave(t=>{t.files=(t.files||[]).filter(x=>x.id!==f.id)});kbLists();if(db&&db.storage)db.storage.remove([f.path]).catch(()=>{})});return}
+ const cd=t.closest("[data-kbcd]");if(cd){kbSave(t=>{t.cm=(t.cm||[]).filter(x=>x.id!==cd.dataset.kbcd)}).then(kbLists);return}
+ if(t.closest("#kbCs")){kbComment();return}
+ if(t.closest("#kbDel")){const tk=kbTask();if(!tk)return;confirmDel("작업을 삭제할까요?",`“${tk.t}” 작업과 첨부파일·댓글이 모두 삭제됩니다.`,async()=>{const ps=(tk.files||[]).map(f=>f.path);await kbSave((t,L)=>L.filter(x=>x.id!==tk.id));$("#dlgKb").close();kbId=null;if(ps.length&&db&&db.storage)db.storage.remove(ps).catch(()=>{})})}
+});
+function kbComment(){const i=$("#kbCi"),v=i&&i.value.trim();if(!v)return;i.value="";kbSave(t=>{t.cm=[...(t.cm||[]),{id:rid(),u:myUid(),m:v.slice(0,500),at:Date.now()}]}).then(()=>{kbLists();const l=$("#kbCl");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"nearest"})})}
+document.addEventListener("keydown",e=>{const t=e.target;if(!t.closest)return;if(t.id==="kbCi"&&e.key==="Enter"&&!e.isComposing){e.preventDefault();kbComment()}else if(t.matches&&t.matches("[data-kb]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();kbOpen(t.dataset.kb)}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#dlgKb"))return;
+ if(t.id==="kbFi"){kbAddFiles(t.files);t.value="";return}
+ const m={kbT:["t",v=>v.trim()||"제목 없음"],kbS:["s",v=>v],kbW:["who",v=>v],kbD:["due",v=>v],kbP:["pr",v=>v],kbDe:["d",v=>v]}[t.id];
+ if(m)kbSave(tk=>{tk[m[0]]=m[1](t.value)})});
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".kbc");if(c){kbDrag=c.dataset.kb;c.classList.add("drag");try{e.dataTransfer.setData("text/plain",kbDrag);e.dataTransfer.effectAllowed="move"}catch(_){}}});
+document.addEventListener("dragend",()=>{kbDrag=null;document.querySelectorAll(".kbc.drag,.kbcol.over").forEach(n=>n.classList.remove("drag","over"))});
+document.addEventListener("dragover",e=>{const dp=e.target.closest&&e.target.closest("#kbDp");if(dp){e.preventDefault();dp.classList.add("over");return}const c=e.target.closest&&e.target.closest(".kbcol");if(c&&kbDrag){e.preventDefault();document.querySelectorAll(".kbcol.over").forEach(n=>n!==c&&n.classList.remove("over"));c.classList.add("over")}});
+document.addEventListener("dragleave",e=>{const dp=e.target.closest&&e.target.closest("#kbDp");if(dp)dp.classList.remove("over")});
+document.addEventListener("drop",e=>{const dp=e.target.closest&&e.target.closest("#kbDp");if(dp){e.preventDefault();dp.classList.remove("over");kbAddFiles(e.dataTransfer.files);return}
+ const c=e.target.closest&&e.target.closest(".kbcol");if(c&&kbDrag){e.preventDefault();const id=kbDrag,s=c.dataset.kbs;kbDrag=null;const p=cur();if(!p||!pEditId(p.id)){roBlock();return}const t=kbList(p).find(x=>x.id===id);if(t&&t.s!==s){p.tasks=kbList(p).map(x=>x.id===id?{...x,s}:x);persist(p);render();if(kbId===id&&$("#dlgKb").open)kbDraw()}}});
 function render(){
  badgeUpd();
  document.querySelectorAll("nav a,.admlink").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
