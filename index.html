@@ -173,6 +173,31 @@ dialog h2{margin:0 0 16px}
 .lvwrap{overflow-x:auto}.lvT{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}.lvT th{font-weight:600;color:#7b8190;padding:6px 2px;text-align:center}.lvT td{padding:5px 2px;border-top:1px solid #eef0f3}.lvrow{cursor:pointer}.lvrow:hover,.lvrow.on{background:#f8faf4}.lvnm{white-space:nowrap;padding-right:8px}.lvc{text-align:center}.lvh{display:inline-block;width:30px;height:26px;line-height:26px;border-radius:8px;background:#f3f4f6;font-weight:700;font-size:11px}.lvh.on{background:color-mix(in srgb,var(--g,#7ab317) calc(var(--a)*100%),#fff);color:#fff}
 .lvs{white-space:nowrap;min-width:150px;padding-left:10px}.lvs .lvb{display:block;height:8px;border-radius:99px;background:#eceef2;overflow:hidden;margin:4px 0 2px}.lvs .lvb i{display:block;height:100%;border-radius:99px;background:var(--g,#7ab317)}.lvs .lvb i.over{background:#e5484d}.lvs small{font-size:11px}
 .lvdet td{background:#fafbf8;padding:8px 14px}.lvdet ul{margin:0;padding-left:18px;font-size:13px;line-height:1.8}
+/* Note */
+.nklib{max-width:1100px}.nkbar{display:flex;gap:10px;margin-bottom:18px}.nkbar .in{flex:1;max-width:360px}
+.nkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 18px}.nkcard{position:relative;cursor:pointer}.nkcard[hidden]{display:none}
+.nkcov{aspect-ratio:3/4;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000) 0 9px,var(--c) 9px);box-shadow:0 8px 20px rgba(20,40,10,.18);display:flex;align-items:center;justify-content:center;padding:16px 16px 16px 24px;position:relative;transition:transform .15s}.nkcard:hover .nkcov{transform:translateY(-3px)}
+.nkcov i{position:absolute;inset:14px 14px 14px 22px;border:1.5px solid rgba(255,255,255,.55);border-radius:4px}.nkcov b{color:#fff;font-size:15px;text-align:center;word-break:break-word;text-shadow:0 1px 2px rgba(0,0,0,.25);position:relative;max-height:60%;overflow:hidden}
+.nkmt{margin-top:8px;display:flex;flex-direction:column}.nkmt span{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nkmt small{color:var(--ink2);font-size:12px}
+.nkact{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .15s}.nkcard:hover .nkact,.nkcard:focus-within .nkact{opacity:1}.nkact button{border:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:13px}
+@media(hover:none){.nkact{opacity:1}}
+.nbcov{display:flex;gap:8px;flex-wrap:wrap}
+.nked{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e7eaee;height:calc(100vh - 118px)}
+.nktb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:8px 10px;background:var(--surf);border-bottom:1px solid var(--line);flex:none}
+.nkb{border:0;background:transparent;border-radius:10px;min-width:36px;height:36px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);font-weight:700;font-size:13px;white-space:nowrap;flex:none}.nkb:hover{background:var(--gt)}.nkb[aria-pressed=true]{background:var(--gt);color:var(--gd);box-shadow:inset 0 0 0 1.5px var(--g)}.nkb:disabled{opacity:.3;pointer-events:none}
+.nkti{border:1px solid transparent;background:transparent;font-weight:800;font-size:15px;min-width:90px;width:150px;border-radius:8px;padding:6px 8px;flex:none}.nkti:hover,.nkti:focus{border-color:var(--line);background:#fff;outline:0}
+.nksep{width:1px;height:22px;background:var(--line);flex:none;margin:0 2px}.nkcols,.nkws{display:inline-flex;gap:5px;align-items:center;flex:none}
+.nkc{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);padding:0}.nkc[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--g)}
+.nkw{width:30px;height:30px;border:0;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}.nkw i{display:block;border-radius:50%;background:var(--ink2)}.nkw[aria-pressed=true]{background:var(--gt)}.nkw[aria-pressed=true] i{background:var(--gd)}
+.nksel{border:1px solid var(--line);border-radius:10px;height:34px;padding:0 8px;background:#fff;flex:none;font-size:13px}.nkzv{min-width:44px;text-align:center;font-size:12px;font-weight:700;color:var(--ink2);flex:none}.nksv{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap;flex:none;padding-left:8px}
+.nkbody{flex:1;min-height:0;display:flex}.nkside{width:150px;flex:none;overflow:auto;background:#f3f5f1;border-right:1px solid var(--line);padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}.nkside.off{display:none}
+.nkth{cursor:pointer;text-align:center;border-radius:8px;padding:4px}.nkth canvas{display:block;width:120px;height:auto;box-shadow:0 1px 5px rgba(0,0,0,.25);background:#fff}.nkth small{font-size:11px;color:var(--ink2)}.nkth.on{background:var(--g)}.nkth.on small{color:#fff;font-weight:700}
+.nkadd{border:1.5px dashed var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:12px;color:var(--gd);width:100%}.nkadd.dg{color:#b3402a}
+.nkscroll{flex:1;min-width:0;overflow:auto;padding:16px;background:#e7eaee}.nkpage{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 22px rgba(20,30,50,.22);line-height:0}
+.nkpage canvas{position:absolute;left:0;top:0;touch-action:none}#nkLive{cursor:crosshair}.nkpage[data-tool=er] #nkLive{cursor:cell}.nkpage[data-tool=tx] #nkLive{cursor:text}
+.nktx{position:absolute;border:1.5px dashed var(--g);background:rgba(255,255,255,.75);resize:none;overflow:hidden;padding:0;margin:0;outline:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;z-index:3}
+@media(max-width:820px){.nktb{flex-wrap:nowrap;overflow-x:auto}.nked{height:calc(100vh - 170px);min-height:460px}.nkside{width:92px;padding:8px 6px}.nkth canvas{width:70px}.nkscroll{padding:8px}.nkti{width:110px}}
+
 @media(max-width:820px){.lvtl{grid-template-columns:1fr 1fr}}
 @media(max-width:820px){.agrid{grid-template-columns:1fr 1fr}.agrid2,.achs{grid-template-columns:1fr}.admm .hm{display:none}.admm select.in{min-width:0;width:100%}}
 .kk{margin-left:10px;border:0;border-radius:10px;background:#fee500;color:#181600;font-size:11px;font-weight:700;padding:4px 10px;vertical-align:middle}.kk:disabled{opacity:.5}.prow .kk.kp{margin:0 8px 0 0;flex:none;white-space:nowrap}
@@ -359,6 +384,7 @@ input[type=range]::-moz-range-track{background:transparent}
    <a href="#dashboard" data-v="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
    <a href="#projects" data-v="projects"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2.5h6.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"/></svg>Projects</a>
    <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Plans<span class="nbadge" id="planBadge" hidden>0</span></a>
+   <a href="#note" data-v="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Note</a>
    <a href="#meeting" data-v="meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14h1.5a4 4 0 0 1 3.5 4v2"/></svg>Monday Meeting</a>
    <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</a>
   </nav>
@@ -402,6 +428,7 @@ input[type=range]::-moz-range-track{background:transparent}
 <datalist id="mmRanks"><option>사원</option><option>주임</option><option>대리</option><option>과장</option><option>차장</option><option>부장</option><option>이사</option><option>상무</option><option>전무</option><option>대표</option></datalist>
 <dialog id="dlgMem"><h2 id="mmTitle">멤버 정보</h2><div class="fgrid" style="max-width:none"><div class="mmph"><span id="mmAv"></span><label class="btn sec sm" for="mmFile" style="cursor:pointer">사진 변경</label><input type="file" id="mmFile" accept="image/*" hidden><button class="btn sec sm" id="mmPhDel" type="button">사진 삭제</button></div>
 <label>이름<input class="in" id="mmName" maxlength="30"></label><label>직급<input class="in" id="mmRank" maxlength="20" list="mmRanks" placeholder="예: 대리"></label><label>부서<input class="in" id="mmDept" maxlength="30"></label><label>입사일<input class="in" id="mmJoin" type="date"></label><label>연차 부여일수<input class="in" id="mmLeave" type="number" min="0" max="99" step="0.5" placeholder="예: 15"></label></div><p id="mmErr" class="err" style="color:#d23a40;font-size:13px;min-height:18px;margin:8px 0 0"></p><div class="acts"><button class="btn sec" id="mmCancel" type="button">취소</button><button class="btn" id="mmSave" type="button">저장</button></div></dialog>
+<dialog id="dlgNb"><h2 id="nbTitleH">새 노트</h2><div class="fgrid" style="max-width:none"><label>제목<input class="in" id="nbName" maxlength="60" placeholder="예: 회의 메모"></label><div><small class="ikm" style="display:block;margin-bottom:6px">표지 색</small><div id="nbCov" class="nbcov"></div></div><label id="nbTplW">종이 양식<select class="in" id="nbTpl"></select></label></div><div class="acts"><button class="btn sec" id="nbNo" type="button">취소</button><button class="btn" id="nbYes" type="button">만들기</button></div></dialog>
 <dialog id="dlgN"><h2 id="nTitle">공지사항</h2><div id="nBody" class="nbody"></div><div class="acts"><button class="btn sec" id="nSnooze" type="button"></button><button class="btn" id="nClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgH"><h2>노드 사용 설명서</h2><ul class="mmhl"><li><b>글 입력</b> 노드를 더블클릭하면 입력할 수 있어요. Esc 또는 다른 곳을 누르면 끝나요.</li><li><b>단독 노드</b> 상단 "+ 단독 노드" 버튼이나 빈 곳 더블클릭으로 어디에도 연결되지 않은 노드를 만들어요. 나중에 네모를 끌어 연결할 수 있어요.</li><li><b>노드 추가</b> Enter = 같은 단계, Tab = 하위 노드 (입력 중이 아니어도 선택한 노드에서 동작).</li><li><b>선택·삭제</b> 빈 곳을 끌어 반투명 사각형으로 여러 노드를 선택(Shift/Ctrl = 추가), Del 키 또는 상단 삭제 버튼으로 삭제.</li><li><b>이동</b> 노드를 끌어 옮겨요. 여러 개를 선택했다면 함께 움직여요.</li><li><b>연결</b> 노드 양쪽 작은 네모를 다른 노드의 앞/끝으로 끌어 연결해요. 뒤쪽 네모를 빈 곳에 놓으면 새 하위 노드가 생겨요. 하위 노드는 여러 상위에 연결할 수 있고, 연결선을 누르면 해제돼요.</li><li><b>색상</b> 중심에서 갈라진 가지(A, B, C…)마다 색이 달라요. A와 그 하위(A-1, A-2…)는 같은 색이며, 색 버튼은 선택한 노드의 가지 전체에 적용돼요.</li><li><b>이미지</b> 노드에 끌어다 놓거나 선택 후 Ctrl+V.</li><li><b>미리보기</b> 유튜브/웹 주소를 쓰면 120px 미리보기가 나와요.</li><li><b>내보내기</b> 인쇄, 공유(메일·이미지 다운로드).</li></ul><div class="acts"><button class="btn" id="hClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgM"><h2 id="mTitle">멤버 관리</h2><div id="mBody"></div><div class="acts"><button class="btn sec" id="mClose" type="button">취소</button><button class="btn" id="mSaveBtn" type="button">저장</button></div></dialog>
@@ -1274,6 +1301,7 @@ const KB=[
 ["일정(Plans)을 추가하려면?","일정 추가 플랜 plans 캘린더 달력 업무 휴가 연차 반차 등록","Plans 페이지 캘린더에서 **날짜 칸을 누르세요**. 회사 업무 스케줄/개인 휴가 스케줄 탭에 따라 유형(회의, 연차, 반차 등)을 고르고 기간과 제목을 입력합니다. 일정 막대를 누르면 수정·삭제할 수 있습니다.","#plan"],
 ["새 일정 알림은 무엇인가요?","알림 새 일정 알림 빨간 숫자 읽음 뱃지 배지","새로 등록된 일정이 Plans 오른쪽 **새 일정 알림** 칸에 쌓이고, 왼쪽 메뉴 Plans 옆에 안 읽은 개수가 빨간 숫자로 표시됩니다. **읽음**을 누르면 회색으로 바뀌고 숫자가 줄어듭니다. 알림은 등록 후 30일 동안 보입니다.","#plan"],
 ["Dashboard는 무엇인가요?","대시보드 dashboard 메인 홈 한눈 월간","Dashboard는 프로젝트와 일정을 월 단위로 한눈에 보는 첫 화면입니다. 날짜 이동은 상단 ‹ › 버튼, '오늘'로 돌아가기도 됩니다.","#dashboard"],
+["Note(노트)는 어떻게 쓰나요?","노트 note 굿노트 필기 펜 형광펜 지우개 텍스트 종이 양식 페이지 아이패드 애플펜슬 손글씨 메모","왼쪽 **Note** 메뉴에서 “+ 새 노트”로 노트북을 만들고 열면 필기 화면이 나옵니다. 위쪽 도구 모음에서 **펜·형광펜·지우개·텍스트**를 고르고 색과 굵기를 바꿔 쓸 수 있어요. 지우개는 닿은 획을 지우고, 텍스트는 원하는 곳을 눌러 입력한 뒤 끌어서 옮길 수 있어요. 종이 양식(빈 종이·줄·격자·점)은 페이지마다 바꿀 수 있고, 왼쪽 목록에서 페이지를 추가·삭제·이동합니다. 실행 취소는 Ctrl+Z, 자동 저장되며 PNG 버튼으로 현재 페이지를 이미지로 저장할 수 있어요. 아이패드에서는 애플펜슬로 쓰고 손가락은 화면 이동에 쓰며, ✋ 버튼을 켜면 손가락으로도 그릴 수 있어요. 노트는 본인 것만 목록에 보입니다."],
 ["Monday Meeting은 무엇인가요?","월요회의 monday meeting 회의 회의록 주간 녹음","Monday Meeting 페이지에서 지난 회의록을 열람할 수 있습니다. 회의 녹음·AI 정리와 회의록 작성은 관리자가 지정한 담당자만 할 수 있어요(관리자 페이지 → 시스템 설정 → 담당자 지정).","#meeting"],
 ["테마 색상·시작 요일 설정","설정 테마 색 색상 시작 요일 워크스페이스 이름 settings","Settings 페이지에서 테마 색상, 한 주의 시작 요일(일/월), 워크스페이스 이름을 바꾸고 **변경사항 저장**을 누르세요.","#settings"],
 ["알림(푸시)을 받으려면?","푸시 알림 구독 브라우저 알림 휴대폰 받기","Settings 페이지의 알림 영역에서 이 기기의 알림을 켤 수 있습니다. 브라우저가 알림 허용을 물으면 허용해 주세요.","#settings"],
@@ -1477,16 +1505,139 @@ $("#pYes").onclick=async()=>{
  if(await savePlan(item)){plans=plans.some(p=>p.id===item.id)?plans.map(p=>p.id===item.id?item:p):[...plans,item];$("#dlgP").close();pmon=new Date(+s.slice(0,4),+s.slice(5,7)-1,1);render();toast(old?"일정이 수정되었습니다":"일정이 등록되었습니다")}
 };
 
+/* ===== Note (GoodNotes-style) ===== */
+const NKW=794,NKH=1123,NCOL=["#1f2937","#e5484d","#2563eb","#16a34a","#f59e0b","#9333ea","#facc15"],NCOV=["#7cb518","#2e9e6b","#14a8a0","#3b82f6","#6366f1","#a855f7","#ec4899","#f97316","#64748b"];
+const NTPL=[["blank","빈 종이"],["lined","줄 노트"],["grid","격자"],["dots","점 노트"]],NPW={pen:[2,4,8],hl:[12,18,28],er:[8,16,28],tx:[16,22,34]};
+let notes=[],nk={nb:null,pi:0,tool:"pen",col:NCOL[0],wi:1,zoom:null,side:true,finger:false,pg:{},h:{},dirty:{},nbDirty:false,tm:null,ed:null,drag:null,cur:null,er:null,pan:null,q:"",edit:null,cov:NCOV[0],ntpl:"blank"};
+const nkMine=()=>notes.filter(n=>!n.uid||!myUid()||n.uid===myUid()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+const nkNb=()=>notes.find(n=>n.id===nk.nb),nkPg=()=>{const n=nkNb();return n&&n.pages[nk.pi]},nkData=()=>{const p=nkPg();return p&&nk.pg[p.id]};
+const nkIc={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',hl:'<path d="M9 15l6-7 3 3-7 6H9z"/><path d="M4 20h9"/>',er:'<path d="M9 20h10"/><path d="M5 14l8-8 5 5-6 6H8z"/>',tx:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',un:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',re:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'};
+const nkI=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${nkIc[k]}</svg>`;
+async function nkGet(id){const r=db.doc("notepg/"+id);if(r.get){const s=await r.get();return s.exists?s.data():null}return new Promise(res=>{let u;u=r.onSnapshot(s=>{setTimeout(()=>u&&u(),0);res(s.exists?s.data():null)},()=>res(null))})}
+function noteView(){return nk.nb&&nkNb()?nkEditor():nkLib()}
+function nkLib(){const L=nkMine();
+ return `<div class="nklib"><div class="nkbar"><input class="in" id="nkQ" placeholder="노트 검색" value="${esc(nk.q)}" aria-label="노트 검색"><button class="btn" data-nknew type="button">+ 새 노트</button></div>
+ <div class="nkgrid">${L.map(n=>`<div class="nkcard" data-nkopen="${esc(n.id)}" data-t="${esc((n.title||"").toLowerCase())}"><div class="nkcov" style="--c:${esc(n.color||NCOV[0])}"><i></i><b>${esc(n.title||"제목 없음")}</b></div><div class="nkmt"><span>${esc(n.title||"제목 없음")}</span><small>${(n.pages||[]).length}페이지 · ${new Date(n.updatedAt||n.at||Date.now()).toLocaleDateString("ko-KR")}</small></div><div class="nkact"><button data-nkedit="${esc(n.id)}" type="button" aria-label="이름·표지 수정">✎</button><button data-nkdel="${esc(n.id)}" type="button" aria-label="삭제">🗑</button></div></div>`).join("")}</div>
+ ${L.length?"":'<p class="ikm" style="margin-top:18px">아직 노트가 없습니다. “+ 새 노트”로 시작해 보세요.</p>'}</div>`}
+function nkEditor(){const n=nkNb(),p=nkPg();
+ return `<div class="nked"><div class="nktb"><button class="nkb" data-nkback type="button" title="노트 목록">‹ 목록</button><input class="nkti" id="nkTitle" value="${esc(n.title||"")}" maxlength="60" aria-label="노트 제목">
+ <span class="nksep"></span><button class="nkb" data-nkundo type="button" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소">${nkI("un")}</button><button class="nkb" data-nkredo type="button" title="다시 실행 (Ctrl+Shift+Z)" aria-label="다시 실행">${nkI("re")}</button>
+ <span class="nksep"></span>${[["pen","펜"],["hl","형광펜"],["er","지우개"],["tx","텍스트"]].map(([k,t])=>`<button class="nkb tl" data-nktool="${k}" type="button" title="${t}" aria-label="${t}">${nkI(k)}</button>`).join("")}
+ <span class="nksep"></span><span class="nkcols">${NCOL.map(c=>`<button class="nkc" data-nkcol="${c}" type="button" style="background:${c}" aria-label="색 ${c}"></button>`).join("")}</span>
+ <span class="nksep"></span><span class="nkws">${[0,1,2].map(i=>`<button class="nkw" data-nkwi="${i}" type="button" aria-label="굵기 ${i+1}"><i style="width:${6+i*4}px;height:${6+i*4}px"></i></button>`).join("")}</span>
+ <span class="nksep"></span><select class="nksel" id="nkTpl" aria-label="종이 양식">${NTPL.map(([k,t])=>`<option value="${k}"${p&&p.tpl===k?" selected":""}>${t}</option>`).join("")}</select>
+ <button class="nkb" data-nkfinger type="button" title="켜면 손가락으로도 그려요. 끄면 손가락은 화면 이동만 해요.">✋</button>
+ <span class="nksep"></span><button class="nkb" data-nkzoom="-1" type="button" aria-label="축소">−</button><span class="nkzv" id="nkZv"></span><button class="nkb" data-nkzoom="1" type="button" aria-label="확대">＋</button><button class="nkb" data-nkfit type="button" title="너비에 맞춤">맞춤</button>
+ <span class="nksep"></span><button class="nkb" data-nkpng type="button" title="현재 페이지를 이미지로 저장">PNG</button><button class="nkb" data-nkside type="button" title="페이지 목록">▤</button><span class="nksv" id="nkSv"></span></div>
+ <div class="nkbody"><aside class="nkside" id="nkSide"></aside><div class="nkscroll" id="nkScroll"><div class="nkpage" id="nkPage"><canvas id="nkBg"></canvas><canvas id="nkLive"></canvas></div></div></div></div>`}
+function nkPaint(c,tpl,d,skip){c.fillStyle="#fff";c.fillRect(0,0,NKW,NKH);c.lineWidth=1;
+ if(tpl==="lined"){c.strokeStyle="#d9e0ea";c.beginPath();for(let y=96;y<NKH-30;y+=32){c.moveTo(0,y+.5);c.lineTo(NKW,y+.5)}c.stroke();c.strokeStyle="#f3b4b4";c.beginPath();c.moveTo(72.5,0);c.lineTo(72.5,NKH);c.stroke()}
+ else if(tpl==="grid"){c.strokeStyle="#e3e8f0";c.beginPath();for(let x=28;x<NKW;x+=28){c.moveTo(x+.5,0);c.lineTo(x+.5,NKH)}for(let y=28;y<NKH;y+=28){c.moveTo(0,y+.5);c.lineTo(NKW,y+.5)}c.stroke()}
+ else if(tpl==="dots"){c.fillStyle="#b9c1cd";for(let x=28;x<NKW;x+=28)for(let y=28;y<NKH;y+=28){c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}}
+ if(!d)return;(d.strokes||[]).forEach(s=>nkStroke(c,s,true));(d.texts||[]).forEach((t,i)=>{if(i!==skip)nkText(c,t)})}
+function nkStroke(c,s,commit){const p=s.p,n=p.length/3;if(!n)return;c.save();c.strokeStyle=s.c;c.fillStyle=s.c;c.lineCap=s.t==="hl"?"butt":"round";c.lineJoin="round";
+ if(s.t==="hl"&&commit){c.globalAlpha=.35;c.globalCompositeOperation="multiply"}
+ if(n===1){c.beginPath();c.arc(p[0],p[1],Math.max(.6,s.w*(s.t==="hl"?.5:.5)),0,7);c.fill();c.restore();return}
+ if(s.t==="hl"){c.lineWidth=s.w;c.beginPath();c.moveTo(p[0],p[1]);for(let i=1;i<n-1;i++){c.quadraticCurveTo(p[i*3],p[i*3+1],(p[i*3]+p[i*3+3])/2,(p[i*3+1]+p[i*3+4])/2)}c.lineTo(p[(n-1)*3],p[(n-1)*3+1]);c.stroke();c.restore();return}
+ let px=p[0],py=p[1];for(let i=1;i<n;i++){const x=i<n-1?(p[i*3]+p[i*3+3])/2:p[i*3],y=i<n-1?(p[i*3+1]+p[i*3+4])/2:p[i*3+1];c.lineWidth=s.w*(.4+1.2*((p[i*3-1]+p[i*3+2])/2));c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(p[i*3],p[i*3+1],x,y);c.stroke();px=x;py=y}c.restore()}
+const nkFont=sz=>`${sz}px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+function nkText(c,t){c.save();c.font=nkFont(t.sz);c.fillStyle=t.c;c.textBaseline="top";String(t.s).split("\n").forEach((l,i)=>c.fillText(l,t.x,t.y+i*t.sz*1.35));c.restore()}
+function nkTBox(t){const c=$("#nkBg");if(!c)return{w:40,h:t.sz*1.35};const x=c.getContext("2d");x.save();x.font=nkFont(t.sz);const ls=String(t.s).split("\n"),w=Math.max(...ls.map(l=>x.measureText(l).width));x.restore();return{w,h:ls.length*t.sz*1.35}}
+function nkSize(){const pg=$("#nkPage");if(!pg)return;const z=nk.zoom,d=window.devicePixelRatio||1;pg.style.width=NKW*z+"px";pg.style.height=NKH*z+"px";
+ ["#nkBg","#nkLive"].forEach(s=>{const c=$(s);c.width=Math.round(NKW*z*d);c.height=Math.round(NKH*z*d);c.style.width=NKW*z+"px";c.style.height=NKH*z+"px";c.getContext("2d").setTransform(z*d,0,0,z*d,0,0)});const v=$("#nkZv");if(v)v.textContent=Math.round(z*100)+"%"}
+function nkRedraw(){const c=$("#nkBg"),p=nkPg();if(!c||!p)return;nkPaint(c.getContext("2d"),p.tpl,nkData(),nk.ed?nk.ed.i:-1)}
+function nkFit(){const s=$("#nkScroll");nk.zoom=Math.max(.25,Math.min(1.6,((s?s.clientWidth:600)-32)/NKW));nk.zoom=Math.round(nk.zoom*20)/20}
+function nkSync(){document.querySelectorAll("[data-nktool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.nktool===nk.tool));document.querySelectorAll("[data-nkcol]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.nkcol===nk.col));document.querySelectorAll("[data-nkwi]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.nkwi===nk.wi));
+ const f=$("[data-nkfinger]");if(f)f.setAttribute("aria-pressed",nk.finger);const s=$("#nkSide");if(s)s.classList.toggle("off",!nk.side);const pg=$("#nkPage");if(pg)pg.dataset.tool=nk.tool;
+ const h=nk.h[(nkPg()||{}).id]||{u:[],r:[]},u=$("[data-nkundo]"),r=$("[data-nkredo]");if(u)u.disabled=!h.u.length;if(r)r.disabled=!h.r.length;
+ const cc=$(".nkcols");if(cc)cc.style.opacity=nk.tool==="er"?.35:1;const t=$("#nkTpl"),p=nkPg();if(t&&p)t.value=p.tpl}
+function nkSide(){const s=$("#nkSide"),n=nkNb();if(!s||!n)return;s.innerHTML=n.pages.map((p,i)=>`<div class="nkth${i===nk.pi?" on":""}" data-nkpick="${i}"><canvas width="120" height="170" data-nkthc="${i}"></canvas><small>${i+1}</small></div>`).join("")+`<button class="nkadd" data-nkadd type="button">＋ 페이지</button>${n.pages.length>1?'<button class="nkadd dg" data-nkpdel type="button">페이지 삭제</button>':""}`;n.pages.forEach((_,i)=>nkThumb(i))}
+function nkThumb(i){const n=nkNb(),c=document.querySelector(`[data-nkthc="${i}"]`);if(!n||!c)return;const p=n.pages[i],x=c.getContext("2d");x.setTransform(120/NKW,0,0,120/NKW,0,0);nkPaint(x,p.tpl,nk.pg[p.id])}
+async function nkLoad(i){const n=nkNb();if(!n)return;const p=n.pages[i];if(!p||nk.pg[p.id])return;let d=null;try{if(db)d=await nkGet(p.id)}catch(e){}if(!nk.pg[p.id])nk.pg[p.id]={strokes:(d&&d.strokes)||[],texts:(d&&d.texts)||[]}}
+async function nkInit(){const n=nkNb();if(view!=="note")return;
+ if(!n){const q=$("#nkQ");return}
+ if(!nk.zoom)nkFit();nkSize();nkSync();nkSide();await nkLoad(nk.pi);nkRedraw();nkSync();
+ n.pages.forEach((_,i)=>nkLoad(i).then(()=>nkThumb(i)))}
+async function nkShow(i){nkTxCommit();const n=nkNb();if(!n||i<0||i>=n.pages.length)return;nk.pi=i;await nkLoad(i);nkRedraw();nkSync();document.querySelectorAll(".nkth").forEach((e,j)=>e.classList.toggle("on",j===i));const t=document.querySelector(".nkth.on");if(t&&t.scrollIntoView)t.scrollIntoView({block:"nearest"});const sc=$("#nkScroll");if(sc)sc.scrollTop=0}
+/* history + save */
+function nkPush(){const p=nkPg(),d=nkData();if(!p||!d)return;const h=nk.h[p.id]=nk.h[p.id]||{u:[],r:[]};h.u.push({s:d.strokes,t:d.texts});if(h.u.length>60)h.u.shift();h.r=[]}
+function nkUndo(rd){nkTxCommit();const p=nkPg(),d=nkData();if(!p||!d)return;const h=nk.h[p.id];if(!h)return;const from=rd?h.r:h.u,to=rd?h.u:h.r;if(!from.length)return;to.push({s:d.strokes,t:d.texts});const s=from.pop();d.strokes=s.s;d.texts=s.t;nkRedraw();nkDirty();nkSync()}
+function nkDirty(){const p=nkPg();if(p)nk.dirty[p.id]=1;const sv=$("#nkSv");if(sv)sv.textContent="저장 중…";clearTimeout(nk.tm);nk.tm=setTimeout(nkFlush,800);nkThumbSoon()}
+let nkTT=0;function nkThumbSoon(){clearTimeout(nkTT);nkTT=setTimeout(()=>nkThumb(nk.pi),400)}
+async function nkFlush(){clearTimeout(nk.tm);const n=nkNb();if(!n)return;const ids=Object.keys(nk.dirty);nk.dirty={};const nbD=nk.nbDirty;nk.nbDirty=false;if(!ids.length&&!nbD)return;n.updatedAt=Date.now();
+ try{if(!db)throw new Error("noDb");for(const id of ids){const d=nk.pg[id];if(d)await db.doc("notepg/"+id).set({nb:n.id,uid:myUid()||n.uid||"",strokes:d.strokes,texts:d.texts,at:Date.now()})}await db.collection("notes").doc(n.id).set(nkDoc(n));const sv=$("#nkSv");if(sv)sv.textContent="저장됨"}
+ catch(e){const sv=$("#nkSv");if(sv)sv.textContent="저장 실패";if(e.message==="noDb")toast("데이터베이스에 연결되지 않았습니다. 이번 세션에서만 유지됩니다.");else toast("노트를 저장하지 못했습니다.");ids.forEach(i=>nk.dirty[i]=1)}}
+const nkDoc=n=>({uid:n.uid||"",title:n.title||"",color:n.color,pages:n.pages,at:n.at||Date.now(),updatedAt:n.updatedAt||Date.now()});
+function nkSaveNb(){nk.nbDirty=true;const n=nkNb();if(n)n.updatedAt=Date.now();clearTimeout(nk.tm);nk.tm=setTimeout(nkFlush,500)}
+/* text */
+function nkTxOpen(t,i){const pg=$("#nkPage");if(!pg)return;nkTxCommit();const z=nk.zoom,ta=document.createElement("textarea");ta.id="nkTx";ta.className="nktx";ta.value=t.s||"";ta.style.cssText=`left:${t.x*z}px;top:${t.y*z}px;font-size:${t.sz*z}px;color:${t.c};line-height:1.35;min-width:${Math.max(120,60*z)}px`;
+ const fit=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";ta.style.width="auto";ta.style.width=Math.max(120,ta.scrollWidth+8)+"px"};
+ ta.addEventListener("input",fit);ta.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();ta.blur()}});ta.addEventListener("blur",()=>nkTxCommit());
+ nk.ed={i,x:t.x,y:t.y,c:t.c,sz:t.sz,ta};pg.appendChild(ta);nkRedraw();fit();ta.focus()}
+function nkTxCommit(){const e=nk.ed;if(!e)return;nk.ed=null;const s=e.ta.value.replace(/\s+$/,"");e.ta.remove();const d=nkData();if(!d)return;
+ if(e.i>=0){const old=d.texts[e.i];if(!old)return;if(s===old.s){nkRedraw();return}nkPush();d.texts=s?d.texts.map((t,j)=>j===e.i?{...t,s}:t):d.texts.filter((_,j)=>j!==e.i)}
+ else{if(!s){nkRedraw();return}nkPush();d.texts=[...d.texts,{x:e.x,y:e.y,s,c:e.c,sz:e.sz}]}nkRedraw();nkDirty();nkSync()}
+const nkHit=(d,x,y)=>{for(let i=(d.texts||[]).length-1;i>=0;i--){const t=d.texts[i],b=nkTBox(t);if(x>=t.x-4&&x<=t.x+b.w+4&&y>=t.y-4&&y<=t.y+b.h+4)return i}return -1};
+/* pointer */
+const nkXY=e=>{const r=$("#nkLive").getBoundingClientRect(),z=nk.zoom;return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]};
+function nkEraseAt(x,y){const d=nkData();if(!d)return;const r=NPW.er[nk.wi],r2=r*r;let ch=false;
+ const near=s=>{const p=s.p;for(let i=0;i<p.length;i+=3){let ax=p[i],ay=p[i+1];if((ax-x)**2+(ay-y)**2<=r2)return true;if(i+3<p.length){const bx=p[i+3],by=p[i+4],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;if(L>0){let t=((x-ax)*dx+(y-ay)*dy)/L;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx-x,cy=ay+t*dy-y;if(cx*cx+cy*cy<=r2)return true}}}return false};
+ const ks=d.strokes.filter(s=>!near(s)),kt=d.texts.filter(t=>{const b=nkTBox(t);return!(x>=t.x-r&&x<=t.x+b.w+r&&y>=t.y-r&&y<=t.y+b.h+r)});
+ if(ks.length!==d.strokes.length||kt.length!==d.texts.length){if(!nk.er.pushed){nkPush();nk.er.pushed=true}d.strokes=ks;d.texts=kt;nk.er.changed=true;nkRedraw()}}
+function nkDown(e){const live=$("#nkLive");if(!live||e.target!==live)return;if(e.button>0&&e.pointerType==="mouse")return;nkTxCommit();
+ if(e.pointerType==="touch"&&!nk.finger){const s=$("#nkScroll");nk.pan={id:e.pointerId,x:e.clientX,y:e.clientY,l:s.scrollLeft,t:s.scrollTop};live.setPointerCapture(e.pointerId);e.preventDefault();return}
+ const d=nkData();if(!d)return;e.preventDefault();live.setPointerCapture(e.pointerId);const[x,y]=nkXY(e);
+ if(nk.tool==="tx"){const i=nkHit(d,x,y);if(i>=0){nk.drag={i,sx:x,sy:y,ox:d.texts[i].x,oy:d.texts[i].y,moved:false,id:e.pointerId}}else{nkTxOpen({x,y,s:"",c:nk.col,sz:NPW.tx[nk.wi]},-1)}return}
+ if(nk.tool==="er"){nk.er={id:e.pointerId,pushed:false,changed:false};nkEraseAt(x,y);return}
+ const pr=e.pointerType==="pen"&&e.pressure>0?e.pressure:.5;nk.cur={id:e.pointerId,t:nk.tool,c:nk.col,w:NPW[nk.tool][nk.wi],p:[Math.round(x*10)/10,Math.round(y*10)/10,Math.round(pr*100)/100]};nk.cur.pen=e.pointerType==="pen";live.style.opacity=nk.tool==="hl"?.35:1;nkLiveDraw()}
+function nkLiveDraw(){const c=$("#nkLive");if(!c||!nk.cur)return;const x=c.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();nkStroke(x,nk.cur,false)}
+function nkMove(e){if(nk.pan&&e.pointerId===nk.pan.id){const s=$("#nkScroll");s.scrollLeft=nk.pan.l-(e.clientX-nk.pan.x);s.scrollTop=nk.pan.t-(e.clientY-nk.pan.y);return}
+ if(nk.cur&&e.pointerId===nk.cur.id){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],p=nk.cur.p;(evs.length?evs:[e]).forEach(ev=>{const[x,y]=nkXY(ev),lx=p[p.length-3],ly=p[p.length-2];if((x-lx)**2+(y-ly)**2<1.2)return;const pr=ev.pointerType==="pen"&&ev.pressure>0?ev.pressure:.5;p.push(Math.round(x*10)/10,Math.round(y*10)/10,Math.round(pr*100)/100)});nkLiveDraw();return}
+ if(nk.er&&e.pointerId===nk.er.id){const[x,y]=nkXY(e);nkEraseAt(x,y);return}
+ if(nk.drag&&e.pointerId===nk.drag.id){const d=nkData(),[x,y]=nkXY(e),g=nk.drag;if(!g.moved&&Math.hypot(x-g.sx,y-g.sy)<4)return;if(!g.moved){nkPush();g.moved=true}d.texts=d.texts.map((t,j)=>j===g.i?{...t,x:g.ox+x-g.sx,y:g.oy+y-g.sy}:t);nkRedraw()}}
+function nkUp(e){if(nk.pan&&e.pointerId===nk.pan.id){nk.pan=null;return}
+ if(nk.cur&&e.pointerId===nk.cur.id){const s=nk.cur;nk.cur=null;const d=nkData(),live=$("#nkLive");if(live){const x=live.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,live.width,live.height);x.restore()}if(!d)return;delete s.id;delete s.pen;nkPush();d.strokes=[...d.strokes,s];const bg=$("#nkBg").getContext("2d");nkStroke(bg,s,true);nkDirty();nkSync();return}
+ if(nk.er&&e.pointerId===nk.er.id){const c=nk.er.changed;nk.er=null;if(c){nkDirty();nkSync()}return}
+ if(nk.drag&&e.pointerId===nk.drag.id){const g=nk.drag;nk.drag=null;const d=nkData();if(g.moved){nkDirty();nkSync()}else if(d&&d.texts[g.i])nkTxOpen(d.texts[g.i],g.i)}}
+document.addEventListener("pointerdown",e=>{if(view==="note"&&nk.nb)nkDown(e)},{passive:false});document.addEventListener("pointermove",e=>{if(view==="note"&&nk.nb)nkMove(e)});document.addEventListener("pointerup",e=>{if(view==="note"&&nk.nb)nkUp(e)});document.addEventListener("pointercancel",e=>{if(view==="note"&&nk.nb)nkUp(e)});
+/* notebook ops */
+function nkOpenDlg(id){nk.edit=id||null;const n=id?notes.find(x=>x.id===id):null;nk.cov=n?n.color:NCOV[0];nk.ntpl="blank";$("#nbTitleH").textContent=n?"노트 수정":"새 노트";$("#nbName").value=n?n.title:"";$("#nbTplW").hidden=!!n;$("#nbTpl").innerHTML=NTPL.map(([k,t])=>`<option value="${k}">${t}</option>`).join("");$("#nbCov").innerHTML=NCOV.map(c=>`<button type="button" class="sw" data-nbcov="${c}" aria-pressed="${c===nk.cov}" style="background:${c}" aria-label="표지 ${c}"></button>`).join("");$("#nbYes").textContent=n?"저장":"만들기";$("#dlgNb").showModal();setTimeout(()=>$("#nbName").focus(),30)}
+async function nkSaveDlg(){const t=$("#nbName").value.trim()||"제목 없는 노트";let n;
+ if(nk.edit){n=notes.find(x=>x.id===nk.edit);if(!n)return;n.title=t;n.color=nk.cov;n.updatedAt=Date.now()}
+ else{n={id:newId(),uid:myUid(),title:t,color:nk.cov,pages:[{id:newId(),tpl:$("#nbTpl").value}],at:Date.now(),updatedAt:Date.now()};notes=[...notes,n]}
+ $("#dlgNb").close();try{if(db)await db.collection("notes").doc(n.id).set(nkDoc(n));else toast("데이터베이스에 연결되지 않았습니다. 이번 세션에서만 저장됩니다.")}catch(e){toast("노트를 저장하지 못했습니다.")}
+ if(!nk.edit){nk.nb=n.id;nk.pi=0;nk.zoom=null;nk.h={};nk.pg={}}render()}
+function nkDelNb(id){const n=notes.find(x=>x.id===id);if(!n)return;confirmDel("노트를 삭제할까요?",`“${n.title||"제목 없음"}” 노트와 모든 페이지가 삭제됩니다.`,async()=>{notes=notes.filter(x=>x.id!==id);if(nk.nb===id)nk.nb=null;render();try{if(db){await db.collection("notes").doc(id).delete();for(const p of n.pages)await db.doc("notepg/"+p.id).delete()}}catch(e){toast("삭제하지 못했습니다.")}})}
+async function nkBack(){nkTxCommit();await nkFlush();nk.nb=null;nk.zoom=null;render()}
+function nkAddPage(){nkTxCommit();const n=nkNb(),cur=nkPg();if(!n)return;const p={id:newId(),tpl:cur?cur.tpl:"blank"};n.pages=[...n.pages.slice(0,nk.pi+1),p,...n.pages.slice(nk.pi+1)];nk.pg[p.id]={strokes:[],texts:[]};nk.pi++;nk.dirty[p.id]=1;nkSaveNb();nkSide();nkRedraw();nkSync()}
+function nkDelPage(){const n=nkNb(),p=nkPg();if(!n||!p||n.pages.length<2)return;confirmDel("이 페이지를 삭제할까요?",`${nk.pi+1}페이지의 필기가 모두 삭제됩니다.`,async()=>{const id=p.id;n.pages=n.pages.filter(x=>x.id!==id);delete nk.pg[id];delete nk.h[id];delete nk.dirty[id];nk.pi=Math.min(nk.pi,n.pages.length-1);nkSaveNb();nkSide();await nkLoad(nk.pi);nkRedraw();nkSync();try{if(db)await db.doc("notepg/"+id).delete()}catch(e){}})}
+function nkPng(){nkTxCommit();const p=nkPg(),d=nkData();if(!p||!d)return;const c=document.createElement("canvas");c.width=NKW*2;c.height=NKH*2;const x=c.getContext("2d");x.setTransform(2,0,0,2,0,0);nkPaint(x,p.tpl,d);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${(nkNb().title||"note").replace(/[\\/:*?"<>|]/g,"_")}-${nk.pi+1}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})}
+document.addEventListener("click",e=>{if(view!=="note"){return}const t=e.target.closest&&e.target.closest("[data-nknew],[data-nkopen],[data-nkedit],[data-nkdel],[data-nkback],[data-nkundo],[data-nkredo],[data-nktool],[data-nkcol],[data-nkwi],[data-nkpick],[data-nkadd],[data-nkpdel],[data-nkzoom],[data-nkfit],[data-nkfinger],[data-nkside],[data-nkpng]");if(!t)return;const D=t.dataset;
+ if("nknew"in D)return nkOpenDlg();if(D.nkedit){e.stopPropagation();return nkOpenDlg(D.nkedit)}if(D.nkdel){e.stopPropagation();return nkDelNb(D.nkdel)}
+ if(D.nkopen){nk.nb=D.nkopen;nk.pi=0;nk.zoom=null;nk.h={};nk.pg={};nk.dirty={};render();return}
+ if("nkback"in D)return nkBack();if("nkundo"in D)return nkUndo(false);if("nkredo"in D)return nkUndo(true);
+ if(D.nktool){nkTxCommit();nk.tool=D.nktool;return nkSync()}if(D.nkcol){nk.col=D.nkcol;if(nk.tool==="er")nk.tool="pen";return nkSync()}if(D.nkwi){nk.wi=+D.nkwi;return nkSync()}
+ if(D.nkpick){return nkShow(+D.nkpick)}if("nkadd"in D)return nkAddPage();if("nkpdel"in D)return nkDelPage();
+ if(D.nkzoom){nk.zoom=Math.max(.25,Math.min(2.5,Math.round((nk.zoom+(+D.nkzoom)*.2)*20)/20));nkSize();nkRedraw();return}if("nkfit"in D){nkFit();nkSize();nkRedraw();return}
+ if("nkfinger"in D){nk.finger=!nk.finger;return nkSync()}if("nkside"in D){nk.side=!nk.side;nkSync();return}if("nkpng"in D)return nkPng()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nbcov]");if(b){nk.cov=b.dataset.nbcov;document.querySelectorAll("[data-nbcov]").forEach(x=>x.setAttribute("aria-pressed",x===b))}});
+document.addEventListener("input",e=>{if(e.target.id==="nkQ"){nk.q=e.target.value;const q=nk.q.trim().toLowerCase();document.querySelectorAll(".nkcard").forEach(c=>c.hidden=!!q&&!c.dataset.t.includes(q))}});
+document.addEventListener("change",e=>{if(view!=="note")return;if(e.target.id==="nkTitle"){const n=nkNb();if(n){n.title=e.target.value.trim()||"제목 없는 노트";nkSaveNb()}}
+ if(e.target.id==="nkTpl"){const p=nkPg();if(p){p.tpl=e.target.value;nkSaveNb();nkRedraw();nkThumb(nk.pi)}}});
+document.addEventListener("keydown",e=>{if(view!=="note"||!nk.nb)return;const tg=e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(tg))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();nkUndo(e.shiftKey)}else if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();nkUndo(true)}});
+$("#nbYes").onclick=nkSaveDlg;$("#nbNo").onclick=()=>$("#dlgNb").close();$("#nbName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nkSaveDlg()}});
+addEventListener("pagehide",()=>{try{nkFlush()}catch(_){}});document.addEventListener("visibilitychange",()=>{if(document.hidden)nkFlush()});
+
 function render(){
  badgeUpd();
  document.querySelectorAll("nav a,.admlink").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- let t={dashboard:"Dashboard",projects:"Projects",plan:"Plans",meeting:"Monday Meeting",admin:"관리자 페이지",settings:"Settings",req:"기능추가 요청",help:"사용 안내"}[view];if(view==="projects"&&detailId&&cur())t=`${esc(cur().name)}<button class="pill sm" id="editP">✎ 수정</button>`;
- $("#main").innerHTML=head(t)+(view==="dashboard"?dashboardView():view==="projects"?projectsView():view==="plan"?planView():view==="meeting"?meetingView():view==="admin"?adminView():view==="req"?reqView():view==="help"?helpView():settingsView());
+ let t={dashboard:"Dashboard",projects:"Projects",plan:"Plans",note:"Note",meeting:"Monday Meeting",admin:"관리자 페이지",settings:"Settings",req:"기능추가 요청",help:"사용 안내"}[view];if(view==="projects"&&detailId&&cur())t=`${esc(cur().name)}<button class="pill sm" id="editP">✎ 수정</button>`;
+ $("#main").innerHTML=head(t)+(view==="dashboard"?dashboardView():view==="projects"?projectsView():view==="plan"?planView():view==="meeting"?meetingView():view==="admin"?adminView():view==="req"?reqView():view==="help"?helpView():view==="note"?noteView():settingsView());
  {const m=$("#main"),pr=view==="projects"&&detailId&&cur();["--g","--gd","--gt"].forEach(v=>m.style.removeProperty(v));if(pr){const c=PAL[(pr.color||0)%PAL.length][0];m.style.setProperty("--g",c);m.style.setProperty("--gd",`color-mix(in srgb,${c} 72%,#000)`);m.style.setProperty("--gt",`color-mix(in srgb,${c} 16%,#fff)`)}}
  const g=$("#gantt");if(g&&scope==="month"){const o=dn(new Date())-dn(new Date(mon.getFullYear(),mon.getMonth(),1));g.scrollLeft=o>=0?Math.max(0,o*52-120):0}
- hydrateImgs();mmInit();foldInit();if(view==="settings")pushInit();if(view==="meeting")recInit();if(view==="admin"&&adm.st==="idle")admLoad();if(view==="req")reqInit();if(view==="help")helpInit();
+ hydrateImgs();mmInit();foldInit();if(view==="settings")pushInit();if(view==="meeting")recInit();if(view==="admin"&&adm.st==="idle")admLoad();if(view==="req")reqInit();if(view==="help")helpInit();if(view==="note")nkInit();
 }
-function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","meeting","admin","settings","req","help"].includes(h)?h:"dashboard";if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
+function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","meeting","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit()}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
 addEventListener("hashchange",route);
 
 /* dialog */
@@ -1607,7 +1758,7 @@ function makeSupabase(cfg){
   (watchers[col]=watchers[col]||[]).push(w);w.run();w.t=setInterval(w.run,4000);
   return()=>{dead=true;clearInterval(w.t)};
  }
- const docRef=(col,id)=>({onSnapshot:(cb,fail)=>watch(col,cb,fail,id),
+ const docRef=(col,id)=>({onSnapshot:(cb,fail)=>watch(col,cb,fail,id),get:async()=>{const r=await fetch(`${T}?col=eq.${encodeURIComponent(col)}&id=eq.${encodeURIComponent(id)}&select=data`,{headers:await hdr()});await err(r);const rows=await r.json();return{exists:!!rows[0],data:()=>rows[0]&&rows[0].data}},
   set:async d=>{const r=await fetch(`${T}?on_conflict=col,id`,{method:"POST",headers:{...await hdr(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({col,id,data:d,updated_at:new Date().toISOString()})});await err(r);refresh(col)},
   delete:async()=>{const r=await fetch(`${T}?col=eq.${encodeURIComponent(col)}&id=eq.${encodeURIComponent(id)}`,{method:"DELETE",headers:await hdr()});await err(r);refresh(col)}});
  const B="pms-images",S=cfg.url+"/storage/v1",sh=async()=>{const t=await freshToken(cfg);if(!t){logout();throw new Error("로그인이 필요합니다.")}return{apikey:cfg.key,Authorization:"Bearer "+t}};
@@ -1679,6 +1830,7 @@ async function startCloud(){
  db.collection("meetings").onSnapshot(s=>{meetings=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="meeting"&&!mtEdit&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
  if(db.rpc)db.rpc("pms_admin_check").then(r=>{isAdm=r===true;rq.adm=isAdm;if(view==="meeting")render()}).catch(()=>{});
  db.doc("settings/meeting").onSnapshot(s=>{mtPerm={rec:[],...(s.exists?s.data():{})};if(view==="meeting"&&!document.activeElement.closest(".mtf"))render()},()=>{});
+ db.collection("notes").onSnapshot(s=>{const incoming=s.docs.map(d=>({id:d.id,...d.data()}));notes=nk.nb?incoming.map(n=>n.id===nk.nb&&nkNb()?nkNb():n):incoming;if(nk.nb&&!incoming.some(n=>n.id===nk.nb)&&!nkNb())nk.nb=null;if(view==="note"&&!nk.nb&&!$("#dlgNb").open&&!(document.activeElement&&document.activeElement.id==="nkQ"))render()},()=>{});
  db.collection("planreads").onSnapshot(s=>{const m=s.docs.find(d=>d.id===rUid());if(m&&!preadBusy){preads={};pdel={};((m.data().ids)||[]).forEach(i=>preads[i]=true);((m.data().del)||[]).forEach(i=>pdel[i]=true)}badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!reqBusy())render()},()=>{});
  db.collection("plans").onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
  db.doc("settings/notice").onSnapshot(s=>{if(s.exists)notice={on:false,title:"",body:"",hours:24,at:0,...s.data()};noticeLoaded=true;noticeUpd()},()=>{});
