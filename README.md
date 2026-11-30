@@ -45,6 +45,12 @@ Claude 안에서 열면 연결된 카카오톡 도구로 "나에게 보내기"�
 4. Database → Webhooks → Create: 테이블 `pms_docs`, 이벤트 Insert+Update, 타입 Supabase Edge Function → `notify`, HTTP Headers에 `x-webhook-secret` = 3번의 WEBHOOK_SECRET 값
 5. 앱 설정 → 알림에서 종류별로 켜고 끌 수 있습니다. 내가 올린 변경은 내 기기로는 오지 않습니다.
 
+## 회원가입 관리자 승인제
+1. Supabase SQL Editor에서 `supabase-approval.sql` 실행 (이미 가입한 회원은 자동 승인되어 그대로 접속됩니다)
+2. 이후 새로 가입한 계정은 "관리자 승인 대기 중" 화면만 보이고, 데이터에는 접근할 수 없습니다 (DB 정책으로 차단)
+3. 관리자 페이지 → 멤버 관리 맨 위 "가입 승인"에서 승인/거절합니다. 대기 인원은 관리자 아이콘의 빨간 숫자로 표시됩니다.
+4. 이 SQL을 실행하기 전에는 승인제가 적용되지 않습니다.
+
 ## 마케팅 프로젝트 · 인사이트 (키워드 순위 / 영상·SNS 지표)
 화면에서 키워드·게시물을 등록하면 매일 07:30(KST)에 GitHub Actions(`insight/collect.mjs`)가 **공식 API**로 조회해 기록합니다. 수동 입력도 가능합니다(수동값이 있는 날은 자동값이 덮어쓰지 않음).
 GitHub Secrets (이미 등록한 `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`와 함께):
