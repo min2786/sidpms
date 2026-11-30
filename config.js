@@ -12,4 +12,4 @@ window.KAKAO_JS_KEY = "25e765aae2c27c7b35fe014220f3b09d";
 
 // 웹푸시(알림)용 VAPID 공개키. `node push/gen-keys.mjs`로 만든 PUBLIC 값을 넣으세요(공개되어도 안전).
 // PRIVATE 키는 절대 여기 넣지 말고 GitHub Secrets(VAPID_PRIVATE)에만 저장하세요.
-window.PUSH_PUBLIC_KEY = "";
+window.PUSH_PUBLIC_KEY = "BHPNfpyw0T5_Lwg6QA8Qd3aKL4IxCPuwrmIuFBQ5mRFGXUUf25OXUYk8ctOjR17Hmn9RhVmbE0Ee9CteQwYzFVo";
