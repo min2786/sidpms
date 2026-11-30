@@ -793,7 +793,7 @@ function addJ(){
  const p=cur();p.journal=[...(p.journal||[]),{id:Math.random().toString(36).slice(2,9),day,t,at:Date.now()}];
  render();persist(p);
 }
-function openDetail(id){const p=projects.find(x=>x.id===id);if(!p)return;detailId=id;if(location.hash==="#projects"){view="projects";render()}else location.hash="projects"}
+function openDetail(id){const p=projects.find(x=>x.id===id);if(!p)return;if(location.hash!=="#projects")location.hash="projects";try{history.pushState({pd:id},"")}catch(_){}detailId=id;view="projects";render()}
 /* section fold */
 let FOLD={};try{FOLD=JSON.parse(localStorage.getItem("pms_fold")||"{}")}catch(_){}
 const foldKey=(c,h)=>(detailId||"")+"|"+(h.textContent||"").replace(/[−+]/g,"").trim();
@@ -1914,6 +1914,7 @@ function render(){
 }
 function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit();nkFocus(false)}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
 addEventListener("hashchange",route);
+addEventListener("popstate",e=>{if(location.hash!=="#projects")return;const id=e.state&&e.state.pd;detailId=id&&projects.some(x=>x.id===id)?id:null;jEdit=vEdit=null;dateEdit=null;if(view==="projects")render()});
 
 /* dialog */
 let pType="general";
@@ -1963,7 +1964,7 @@ document.addEventListener("click",async e=>{
   const ns=k==="start"?v:p.start,ne=k==="end"?v:p.end;if(!isO(p)&&ne<ns){toast(k==="start"?"시작일은 마감일 이전이어야 합니다.":"마감일은 시작일 이후여야 합니다.");return}
   p.start=ns;if(!isO(p))p.end=ne;dateEdit=null;render();if(await persist(p))toast("날짜가 수정되었습니다");return}
  const lo=e.target.closest("[data-logout]");if(lo){logout();return}
- const nv=e.target.closest("nav a[data-v]");if(nv){detailId=null;jEdit=vEdit=null;if(location.hash==="#"+nv.dataset.v)render();return}
+ const nv=e.target.closest("nav a[data-v]");if(nv){detailId=null;jEdit=vEdit=null;if(location.hash==="#"+nv.dataset.v){if(history.state&&history.state.pd)history.replaceState(null,"");render()}return}
  if(e.target.closest("#planwrap")&&await planClick(e))return;
  const pcs=e.target.closest("[data-pc]");if(pcs){selColor=+pcs.dataset.pc;drawColors();return}
  if(e.target.id==="vAdd")return addV();
@@ -1985,7 +1986,7 @@ document.addEventListener("click",async e=>{
  const je=e.target.closest("[data-je]");if(je){jEdit=je.dataset.je;render();const t=$("#jEditT");if(t)t.focus();return}
  if(e.target.closest("[data-jcancel]")){jEdit=vEdit=null;render();return}
  const js=e.target.closest("[data-jsave]");if(js){const t=$("#jEditT").value.trim(),d=$("#jEditD").value;if(!t){$("#jEditT").focus();return}const p=cur();p.journal=(p.journal||[]).map(z=>z.id===js.dataset.jsave?{...z,t,day:d||z.day}:z);jEdit=vEdit=null;render();persist(p);toast("진행일지가 수정되었습니다");return}
- if(e.target.id==="back"){detailId=null;render();return}
+ if(e.target.id==="back"){if(history.state&&history.state.pd)history.back();else{detailId=null;render()}return}
  if(e.target.id==="editP"){openDlg(null,detailId);return}
  const ths=e.target.closest("[data-t]");if(ths){settings.theme=+ths.dataset.t;applyTheme();render();try{if(db)await db.doc("settings/main").set(settings)}catch(x){toast("테마를 저장하지 못했습니다.")}return}
  const nt=e.target.closest("[data-newt]");if(nt)return openDlg(null,null,nt.dataset.newt);
