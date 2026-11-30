@@ -355,7 +355,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
 .split .half{min-width:0}.split .half+.half{border-left:1px solid var(--line);padding-left:18px;margin-left:18px;display:flex;flex-direction:column}
 .split3{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)}.jcol .jform textarea{min-height:90px}.jscr{max-height:420px;overflow:auto;min-width:0}.split3 .half{min-width:0}
-.dgrid>.kbn{margin-top:0}.dgrid:not(.mt)+.card.split3{margin-top:28px}
+.dgrid>.kbn{margin-top:0}.jcol .vf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jcol .vf>span{display:none}.jcol .vf textarea,.jcol .vf .btn{grid-column:1/-1}.dgrid:not(.mt)+.card.split3{margin-top:28px}
 .split .sg{grid-template-columns:1fr}.split .evl{max-height:240px}
 .paper{flex:1;width:100%;min-height:320px;margin-top:10px;border:1px solid #e6e2c8;border-radius:12px;background-color:#fffef6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#d8dbc6 31px,#d8dbc6 32px);background-attachment:local;line-height:32px;padding:0 14px;font:inherit;font-size:14px;line-height:32px;resize:vertical;color:var(--ink)}
 .paper:focus{outline:1px solid #7a808a;outline-offset:0}
@@ -754,7 +754,7 @@ function detailView(p){
    <input type="range" id="pgR" min="0" max="100" step="5" value="${P}" style="--v:${P}%" aria-label="진행도">
    <div class="kvs">${row("유형",M?"관리형":"일반")}${row("멤버",mbrRow(p))}${row("시작일",dtv("start",p.start))}${M?"":row("마감일",dtv("end",p.end))+row("전체 기간",`${e-s+1}일`)+row("남은 기간",dd)}${row("진행 일지",`${J.length}건`)}</div></section>
   ${kbBoard(p)}`}
-  </div>${M?nodeCard(p)+(C?"":versionCard(p))+`<div class="sch" style="margin-top:16px">${schedCard(p)}</div>`:schedCard(p,`<div class="mh"><h3>일일 진행일지</h3></div>
+  </div>${M?nodeCard(p)+`<div class="sch" style="margin-top:28px">${C?schedCard(p):schedCard(p,versionCard(p,true))}</div>`:schedCard(p,`<div class="mh"><h3>일일 진행일지</h3></div>
    <div class="jform"><input class="in" id="jDay" type="date" value="${t}" aria-label="날짜"><textarea class="in" id="jText" rows="3" maxlength="1000" placeholder="이날 진행한 내용을 기록하세요 (Ctrl+Enter로 저장)"></textarea><button class="btn" id="jAdd">기록 추가</button></div>
    <div class="jscr">${days.length?days.map(k=>`<div class="jday"><h4>${lab(k)}<button class="kk" data-kk="${k}" title="카카오톡 나에게 보내기">카톡 전송</button></h4>${J.filter(x=>x.day===k).map(x=>x.id===jEdit?`<div class="jitem edit"><input class="in" id="jEditD" type="date" value="${x.day}"><textarea class="in" id="jEditT" rows="3" maxlength="1000">${esc(x.t)}</textarea><div class="jeb"><button class="btn sec sm" data-jcancel>취소</button><button class="btn sm" data-jsave="${x.id}">저장</button></div></div>`:`<div class="jitem"><p>${esc(x.t)}</p><button class="x ed" data-je="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-jd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join("")}</div>`).join(""):'<div class="empty">아직 기록이 없습니다. 오늘의 진행 상황을 남겨 보세요.</div>'}</div>
   `)}`;
@@ -821,12 +821,12 @@ function addEv(){
  p.events=evEdit?L.map(x=>x.id===evEdit?{...x,t,day}:x):[...L,{id:Math.random().toString(36).slice(2,9),day,t,at:Date.now()}];
  $("#dlgE").close();render();persist(p);
 }
-function versionCard(p){
+function versionCard(p,col){
  const V=[...(p.versions||[])].sort((a,b)=>(b.day||"").localeCompare(a.day||"")||(b.at||0)-(a.at||0));
- return `<section class="card jcard"><h3>버전업 리스트</h3>
+ const inner=`${col?'<div class="mh"><h3>버전업 리스트</h3></div>':"<h3>버전업 리스트</h3>"}
   <div class="vf"><input class="in" id="vVer" maxlength="20" placeholder="버전 (예: v1.0)" aria-label="버전"><input class="in" id="vDay" type="date" value="${dayKey(0)}" aria-label="날짜"><span></span><textarea class="in" id="vText" rows="3" maxlength="1000" placeholder="리뉴얼 내용을 기록하세요 (Ctrl+Enter로 저장)"></textarea><button class="btn" id="vAdd">버전 등록</button></div>
-  ${V.length?V.map(x=>x.id===vEdit?`<div class="jitem edit"><input class="in" id="vEditV" maxlength="20" value="${esc(x.ver)}" aria-label="버전"><input class="in" id="vEditD" type="date" value="${esc(x.day)}"><textarea class="in" id="vEditT" rows="3" maxlength="1000">${esc(x.t||"")}</textarea><div class="jeb"><button class="btn sec sm" data-vcancel>취소</button><button class="btn sm" data-vsave="${x.id}">저장</button></div></div>`:`<div class="jitem vi"><span class="vb">${esc(x.ver)}</span><p>${esc(x.t||"")}</p><span class="vd">${fmt(x.day).slice(2)}</span><button class="kk" data-kv="${x.id}" title="카카오톡 전송">카톡 전송</button><button class="x ed" data-ve="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-vd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join(""):'<div class="empty">아직 등록된 버전이 없습니다.</div>'}
- </section>`;
+  <div class="${col?"jscr":""}">${V.length?V.map(x=>x.id===vEdit?`<div class="jitem edit"><input class="in" id="vEditV" maxlength="20" value="${esc(x.ver)}" aria-label="버전"><input class="in" id="vEditD" type="date" value="${esc(x.day)}"><textarea class="in" id="vEditT" rows="3" maxlength="1000">${esc(x.t||"")}</textarea><div class="jeb"><button class="btn sec sm" data-vcancel>취소</button><button class="btn sm" data-vsave="${x.id}">저장</button></div></div>`:`<div class="jitem vi"><span class="vb">${esc(x.ver)}</span><p>${esc(x.t||"")}</p><span class="vd">${fmt(x.day).slice(2)}</span><button class="kk" data-kv="${x.id}" title="카카오톡 전송">카톡 전송</button><button class="x ed" data-ve="${x.id}" aria-label="수정" title="수정">✎</button><button class="x" data-vd="${x.id}" aria-label="삭제" title="삭제">×</button></div>`).join(""):'<div class="empty">아직 등록된 버전이 없습니다.</div>'}</div>`;
+ return col?inner:`<section class="card jcard">${inner}</section>`;
 }
 function addV(){
  const ver=$("#vVer").value.trim(),t=$("#vText").value.trim(),day=$("#vDay").value||dayKey(0);if(!ver){$("#vVer").focus();return}
