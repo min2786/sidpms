@@ -387,7 +387,6 @@ input[type=range]::-moz-range-track{background:transparent}
    <a href="#projects" data-v="projects"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2.5h6.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"/></svg>Projects</a>
    <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Plans<span class="nbadge" id="planBadge" hidden>0</span></a>
    <a href="#note" data-v="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Note</a>
-   <a href="#meeting" data-v="meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14h1.5a4 4 0 0 1 3.5 4v2"/></svg>Monday Meeting</a>
    <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</a>
   </nav>
   <button class="create" data-new><span>Create<br>new project</span><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/><path d="M12 8h4M12 12h4"/></svg></b></button>
@@ -725,9 +724,8 @@ function kakaoShare(msg){
  catch(x){toast("카카오톡 공유를 열지 못했습니다. 키와 등록한 도메인을 확인해 주세요.")}
 }
 async function sendKakao(btn){
- const p=btn.dataset.kp||btn.dataset.km?null:cur();let msg;
- if(btn.dataset.km){const m=meetings.find(z=>z.id===btn.dataset.km);if(!m)return;msg=mtMsg(m)}
- else if(btn.dataset.kp){const x=plans.find(z=>z.id===btn.dataset.kp);if(!x)return;const d=pdays(x),r=x.start===x.end?fmt(x.start).slice(2):`${fmt(x.start).slice(2)} ~ ${fmt(x.end).slice(2)}`;msg=`[${PK[x.kind]||"휴가"}]\n${x.type}${x.title&&x.title!==x.type?" · "+x.title:""}\n${r} (${fmtD(d)}일)${x.note?"\n"+x.note:""}`}
+ const p=btn.dataset.kp?null:cur();let msg;
+ if(btn.dataset.kp){const x=plans.find(z=>z.id===btn.dataset.kp);if(!x)return;const d=pdays(x),r=x.start===x.end?fmt(x.start).slice(2):`${fmt(x.start).slice(2)} ~ ${fmt(x.end).slice(2)}`;msg=`[${PK[x.kind]||"휴가"}]\n${x.type}${x.title&&x.title!==x.type?" · "+x.title:""}\n${r} (${fmtD(d)}일)${x.note?"\n"+x.note:""}`}
  else if(btn.dataset.kv){const v=(p.versions||[]).find(x=>x.id===btn.dataset.kv);if(!v)return;msg=`[${p.name}]\n${v.ver} (${fmt(v.day).slice(2)})${v.t?"\n"+v.t:""}`}
  else{const day=btn.dataset.kk,L=(p.journal||[]).filter(x=>x.day===day).sort((a,b)=>a.at-b.at);if(!L.length)return;msg=`[${p.name}]\n`+L.map(x=>x.t).join("\n")}
  if(msg.length>200)msg=msg.slice(0,197)+"...";
@@ -762,52 +760,6 @@ function addJ(){
  render();persist(p);
 }
 function openDetail(id){const p=projects.find(x=>x.id===id);if(!p)return;detailId=id;if(location.hash==="#projects"){view="projects";render()}else location.hash="projects"}
-/* monday meeting */
-let meetings=[],mtEdit=null,mtMore=10;
-const monOf=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
-const mtLab=day=>`${fmt(day).slice(2)}(${KN[new Date(day+"T00:00:00").getDay()]})`;
-function mtMsg(m){return `[월요회의] ${mtLab(m.day)}${m.title?" · "+m.title:""}${m.att?"\n참석: "+m.att:""}${m.notes?"\n■ 내용\n"+m.notes:""}${m.acts?"\n■ 결정·액션\n"+m.acts:""}`}
-function mtForm(m){
- const v=(k,d="")=>esc(m&&m[k]||d);
- return `<div class="mtf${m?" edit":""}"><div class="mtr"><input class="in mD" type="date" value="${m?m.day:monOf()}" aria-label="회의 날짜"><input class="in mT" maxlength="60" placeholder="회의 제목 (비우면 주간 전체회의)" value="${v("title")}" aria-label="회의 제목"></div>
- <input class="in mA" maxlength="150" placeholder="참석자 (예: 대표, 개발팀, 디자인팀)" value="${v("att")}" aria-label="참석자">
- <textarea class="in mN" rows="5" maxlength="4000" placeholder="회의 내용 · 논의 안건" aria-label="회의 내용">${v("notes")}</textarea>
- <textarea class="in mX" rows="3" maxlength="2000" placeholder="결정사항 · 액션 아이템 (담당 / 기한)" aria-label="결정사항">${v("acts")}</textarea>
- <div class="mtb">${m?`<button class="btn sec" data-mtc>취소</button><button class="btn" data-mts="${esc(m.id)}">저장</button>`:`<button class="btn" data-mts="">회의록 등록</button>`}</div></div>`;
-}
-function meetingView(){
- const L=[...meetings].filter(x=>x.day).sort((a,b)=>b.day.localeCompare(a.day)||(b.updatedAt||0)-(a.updatedAt||0)),mon=monOf(),has=L.some(x=>monOf(new Date(x.day+"T00:00:00"))===mon);
- const card=m=>m.id===mtEdit?mtForm(m):`<article class="mtc"><div class="mth"><b>${mtLab(m.day)}</b><span class="mtt">${esc(m.title||(m.audio||m.st?"녹음 회의":"주간 전체회의"))}</span><span style="flex:1"></span><button class="kk" data-km="${esc(m.id)}" title="카카오톡 나에게 보내기">카톡 전송</button>${mtBusy(m)||!canRec()?"":`<button class="x ed" data-mtedit="${esc(m.id)}" aria-label="수정" title="수정">✎</button>`}${canRec()?`<button class="x" data-mtdel="${esc(m.id)}" aria-label="삭제" title="삭제">×</button>`:""}</div>
-  ${mtBusy(m)?`<div class="mtproc"><i class="spin"></i>AI가 녹음을 듣고 정리하는 중입니다. 회의 길이에 따라 몇 분 걸리며, 이 화면을 닫아도 됩니다.</div>`:(m.st==="error"||mtStale(m))?`<div class="mterr">정리하지 못했습니다${m.err?": "+esc(m.err):mtStale(m)?": 시간이 너무 오래 걸렸습니다":""}${canRec()?`<button class="btn sec" data-mtretry="${esc(m.id)}">다시 시도</button>`:""}</div>`:""}${m.att?`<small class="mta">참석 · ${esc(m.att)}</small>`:""}${m.notes?`<h5>회의 내용</h5><p class="mtp">${esc(m.notes)}</p>`:""}${m.acts?`<h5>결정사항 · 액션 아이템</h5><p class="mtp act">${esc(m.acts)}</p>`:""}${m.tr?`<details class="mtd"><summary>전체 받아쓰기 보기</summary><p class="mtp">${esc(m.tr)}</p></details>`:m.trSt==="processing"&&m.st==="done"&&!mtStale(m)?`<small class="mta">전체 받아쓰기를 만드는 중… (완료되면 여기에 표시됩니다)</small>`:""}</article>`;
- return `<div id="mtwrap">${canRec()?recCard():""}<section class="card mtnew"><h3>월요회의 기록</h3><small class="mths">매주 첫날 진행하는 전체회의 내용을 기록합니다.${has?"":` <b>이번 주(${mtLab(mon)}) 회의록이 아직 없습니다.</b>`}</small>${canRec()?(mtEdit?"":mtForm(null)):`<div class="mterr" style="display:block;background:var(--gt);color:var(--ink);margin-top:10px">회의 녹음·정리와 회의록 작성은 관리자가 지정한 담당자만 할 수 있습니다. 아래에서 회의록을 열람할 수 있어요.</div>`}</section>
- <div class="row-ctl"><h2>지난 회의록 <small style="color:var(--ink2);font-weight:600">${L.length}건</small></h2></div>
- ${L.length?L.slice(0,mtMore).map(card).join("")+(L.length>mtMore?`<button class="btn sec" data-mtmore style="width:100%">더 보기 (${L.length-mtMore}건)</button>`:""):`<div class="empty">아직 등록된 회의록이 없습니다.</div>`}</div>`;
-}
-async function mtClick(e){
- const t=e.target;let m;
- if(m=t.closest("[data-km]")){sendKakao(m);return true}
- if(!canRec()&&t.closest("[data-recstart],[data-recpause],[data-recstop],[data-recup],[data-recdrop],[data-mtretry],[data-mtedit],[data-mtdel],[data-mts]")){toast("회의 녹음·정리는 지정된 담당자만 할 수 있습니다.");return true}
- if(t.closest("[data-recstart]")){recStart();return true}
- if(t.closest("[data-recpause]")){recPause();return true}
- if(t.closest("[data-recstop]")){recStop();return true}
- if(t.closest("[data-recup]")){recRecoverUp();return true}
- if(t.closest("[data-recdrop]")){await idbClear();recInit();toast("임시 녹음을 삭제했습니다");return true}
- if(m=t.closest("[data-mtretry]")){mtRetry(m.dataset.mtretry);return true}
- if(m=t.closest("[data-mtedit]")){mtEdit=m.dataset.mtedit;render();return true}
- if(t.closest("[data-mtc]")){mtEdit=null;render();return true}
- if(t.closest("[data-mtmore]")){mtMore+=10;render();return true}
- if(m=t.closest("[data-mtdel]")){const id=m.dataset.mtdel,x=meetings.find(z=>z.id===id);if(!x)return true;
-  confirmDel("회의록을 삭제할까요?",`${mtLab(x.day)} 회의록이 삭제됩니다.`,async()=>{try{if(db){await db.collection("meetings").doc(id).delete();if(x.audio&&db.storage)db.storage.remove([x.audio],"pms-audio").catch(()=>{})}}catch(_){toast("삭제하지 못했습니다. 보기 전용 권한일 수 있습니다.");return}meetings=meetings.filter(z=>z.id!==id);render();toast("회의록이 삭제되었습니다")});return true}
- if(m=t.closest("[data-mts]")){
-  const f=m.closest(".mtf"),day=f.querySelector(".mD").value,notes=f.querySelector(".mN").value.trim(),acts=f.querySelector(".mX").value.trim(),title=f.querySelector(".mT").value.trim(),att=f.querySelector(".mA").value.trim();
-  if(!day){toast("날짜를 선택해 주세요.");return true}
-  if(!notes&&!acts&&!title){toast("회의 내용을 입력해 주세요.");f.querySelector(".mN").focus();return true}
-  const id=m.dataset.mts||newId(),item={id,day,title,att,notes,acts,updatedAt:Date.now()},{id:_,...d}=item;
-  try{if(db)await db.collection("meetings").doc(id).set(d);else toast("데이터베이스에 연결되지 않았습니다. 이번 세션에서만 저장됩니다.")}catch(_e){toast("저장하지 못했습니다. 보기 전용 권한일 수 있습니다.");return true}
-  meetings=meetings.some(z=>z.id===id)?meetings.map(z=>z.id===id?item:z):[...meetings,item];mtEdit=null;render();toast(m.dataset.mts?"회의록이 수정되었습니다":"회의록이 등록되었습니다");return true}
- return false;
-}
-
 /* section fold */
 let FOLD={};try{FOLD=JSON.parse(localStorage.getItem("pms_fold")||"{}")}catch(_){}
 const foldKey=(c,h)=>(detailId||"")+"|"+(h.textContent||"").replace(/[−+]/g,"").trim();
@@ -950,83 +902,6 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||!mmAct0||!$("#mm"
 document.addEventListener("dragover",e=>{const n=e.target.closest&&e.target.closest("#mmin .mn");if(n&&hasFiles(e)){e.preventDefault();n.classList.add("dimg")}});
 document.addEventListener("dragleave",e=>{const n=e.target.closest&&e.target.closest("#mmin .mn");if(n&&!n.contains(e.relatedTarget))n.classList.remove("dimg")});
 document.addEventListener("drop",e=>{const n=e.target.closest&&e.target.closest("#mmin .mn");if(n&&hasFiles(e)){e.preventDefault();e.stopPropagation();n.classList.remove("dimg");mmImgs(n.dataset.nid,e.dataTransfer.files)}},true);
-/* meeting recording -> Gemini */
-const mtStale=m=>m.st==="processing"&&Date.now()-(m.updatedAt||0)>15*60e3;
-const mtBusy=m=>m.st==="processing"&&!mtStale(m);
-let rec=null;
-const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("sidrec",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function idbAdd(b){try{const d=await idb();d.transaction("c","readwrite").objectStore("c").add(b)}catch(_){}}
-async function idbAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction("c").objectStore("c").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(_){return[]}}
-async function idbClear(){try{const d=await idb();await new Promise(res=>{const t=d.transaction("c","readwrite");t.objectStore("c").clear();t.oncomplete=res;t.onerror=res})}catch(_){}}
-const recExt=m=>/mp4/.test(m)?"m4a":/ogg/.test(m)?"ogg":"webm";
-function recCard(){
- if(rec)return `<section class="card recc live"><div class="rect"><i class="recd${rec.paused?" p":""}"></i><b id="recT">${fmtT(recEl())}</b><span class="rlv"><i id="recLv"></i></span></div><div class="mtb" style="justify-content:flex-start"><button class="btn sec" data-recpause>${rec.paused?"이어서 녹음":"일시정지"}</button><button class="btn" data-recstop>녹음 종료 · AI 정리</button></div><small class="mths" style="margin:10px 0 0">화면을 켜 둔 채 폰을 탁자 가운데에 두세요. 다른 메뉴로 가도 녹음은 계속되지만, 앱을 닫거나 화면이 잠기면 끊길 수 있습니다.</small></section>`;
- return `<section class="card recc"><div class="mth"><b>🎙 회의 녹음 · AI 정리</b><span style="flex:1"></span><button class="btn" data-recstart>녹음 시작</button></div><small class="mths" style="margin:8px 0 0">녹음을 마치면 Gemini가 전체를 듣고 회의 내용·결정사항·받아쓰기를 자동으로 정리합니다. 녹음 전에 참석자에게 알려 주세요.</small><div id="recRec"></div></section>`;
-}
-const recEl=()=>rec?(rec.acc+(rec.paused?0:Date.now()-rec.t0))/1000:0;
-async function recInit(){
- const box=$("#recRec");if(!box||rec||!canRec())return;
- const n=(await idbAll()).length;if(!$("#recRec"))return;
- $("#recRec").innerHTML=n?`<div class="mterr" style="margin-top:10px">저장되지 않은 녹음이 있습니다. <button class="btn sec" data-recup>정리하기</button><button class="btn sec" data-recdrop>삭제</button></div>`:"";
-}
-async function recStart(){
- if(rec)return;
- if(!navigator.mediaDevices||!window.MediaRecorder){toast("이 브라우저는 녹음을 지원하지 않습니다. 아이폰은 Safari(홈 화면 앱)에서 사용하세요.");return}
- if(!db||!db.storage||!db.fn){toast("데이터베이스에 연결된 상태에서만 사용할 수 있습니다.");return}
- let stream;
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
- catch(e){toast("마이크 권한이 필요합니다. 브라우저/기기 설정에서 허용해 주세요.");return}
- await idbClear();
- const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t))||"";
- let mr;try{mr=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:32000})}catch(e){stream.getTracks().forEach(t=>t.stop());toast("녹음을 시작하지 못했습니다.");return}
- const type=mr.mimeType||mime||"audio/mp4";try{localStorage.setItem("pms_recmime",type)}catch(_){}
- rec={mr,stream,type,chunks:[],acc:0,t0:Date.now(),paused:false};
- const chunks=rec.chunks;mr.ondataavailable=e=>{if(e.data&&e.data.size){chunks.push(e.data);idbAdd(e.data)}};
- try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(stream).connect(an);rec.ctx=ctx;rec.an=an}catch(_){}
- try{rec.wake=await navigator.wakeLock.request("screen")}catch(_){}
- rec.vis=()=>{if(rec&&document.visibilityState==="visible"&&!rec.wake&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>rec&&(rec.wake=w)).catch(()=>{})};
- document.addEventListener("visibilitychange",rec.vis);
- rec.tm=setInterval(()=>{const t=$("#recT");if(t)t.textContent=fmtT(recEl());const l=$("#recLv");if(l&&rec&&rec.an&&!rec.paused){const a=new Uint8Array(rec.an.fftSize);rec.an.getByteTimeDomainData(a);let m=0;for(const v of a)m=Math.max(m,Math.abs(v-128));l.style.width=Math.min(100,m/128*160)+"%"}},200);
- mr.start(5000);if(view==="meeting")render();
-}
-function recPause(){
- if(!rec)return;
- if(rec.paused){rec.mr.resume();rec.t0=Date.now();rec.paused=false}else{rec.mr.pause();rec.acc+=Date.now()-rec.t0;rec.paused=true}
- if(view==="meeting")render();
-}
-function recStop(){
- if(!rec)return;const r=rec;rec=null;
- clearInterval(r.tm);document.removeEventListener("visibilitychange",r.vis);
- r.mr.onstop=async()=>{
-  r.stream.getTracks().forEach(t=>t.stop());try{r.ctx&&r.ctx.close()}catch(_){}try{r.wake&&r.wake.release()}catch(_){}
-  const blob=new Blob(r.chunks,{type:r.type});if(view==="meeting")render();
-  if(blob.size<2000){await idbClear();toast("녹음된 내용이 없습니다.");return}
-  recUpload(blob,r.type);
- };
- try{r.mr.state!=="inactive"?r.mr.stop():r.mr.onstop()}catch(_){r.mr.onstop()}
-}
-async function recRecoverUp(){
- const parts=await idbAll();if(!parts.length)return recInit();
- let type="audio/mp4";try{type=localStorage.getItem("pms_recmime")||type}catch(_){}
- recUpload(new Blob(parts,{type}),type);
-}
-async function recUpload(blob,type){
- const id=newId(),path=`${id}.${recExt(type)}`;
- toast("녹음을 업로드하는 중입니다… 화면을 닫지 마세요");
- try{
-  await db.storage.upload(path,blob,"pms-audio");
-  const item={id,day:iso(new Date()),title:"",att:"",notes:"",acts:"",audio:path,mime:type.split(";")[0],st:"processing",updatedAt:Date.now()},{id:_,...d}=item;
-  await db.collection("meetings").doc(id).set(d);meetings=meetings.some(z=>z.id===id)?meetings:[...meetings,item];await idbClear();
-  if(view==="meeting")render();
-  await db.fn("transcribe",{id});toast("업로드 완료. AI가 정리를 시작했습니다");
- }catch(e){toast("업로드/정리 시작 실패: "+(e&&e.message||e)+" (녹음은 폰에 임시 보관되어 있습니다)");if(view==="meeting")recInit()}
-}
-async function mtRetry(id){
- const m=meetings.find(x=>x.id===id);if(!m)return;
- if(!m.audio){toast("녹음 파일이 남아 있지 않아 다시 정리할 수 없습니다.");return}
- try{m.st="processing";m.err="";m.updatedAt=Date.now();if(view==="meeting")render();await db.fn("transcribe",{id,force:true});toast("다시 정리를 시작했습니다")}catch(e){toast("요청 실패: "+(e&&e.message||e))}
-}
 /* marketing project: insight */
 const won=n=>(Math.round(+n||0)).toLocaleString("ko-KR")+"원",numIn=v=>Math.max(0,parseInt(String(v||"").replace(/[^\d]/g,""),10)||0);
 const ENG={naver_web:"네이버 · 웹문서",naver_blog:"네이버 · 블로그",google:"구글 · Search Console",youtube:"유튜브 검색"};
@@ -1139,7 +1014,7 @@ $("#dlgM").addEventListener("close",()=>{mbrPid=null});
 let adm={st:"idle",tab:"usage",per:"day",usage:null,hist:[],members:[],gh:null,err:""},acls={};
 const LIM={db:500*1024*1024,st:1024*1024*1024};
 const mb=b=>b>=1073741824?(b/1073741824).toFixed(2)+" GB":b>=1048576?(b/1048576).toFixed(1)+" MB":b>=1024?(b/1024).toFixed(1)+" KB":(b||0)+" B";
-const COLN={projects:"프로젝트",plans:"일정(Plans)",meetings:"월요회의",insight:"인사이트",push:"알림 구독",settings:"설정",acl:"공유 권한",profiles:"회원 프로필"},BKN={"pms-images":"컨텐츠 이미지","pms-audio":"회의 녹음(임시)"};
+const COLN={projects:"프로젝트",plans:"일정(Plans)",insight:"인사이트",push:"알림 구독",settings:"설정",acl:"공유 권한",profiles:"회원 프로필"},BKN={"pms-images":"컨텐츠 이미지","pms-audio":"회의 녹음(임시)"};
 const ROLEN={admin:"관리자",editor:"편집자",viewer:"보기"};
 function admChart(pts,f,title){
  if(!pts.length)return `<div class="adc"><b>${title}</b><small class="ikm">기록이 아직 없습니다. 하루에 한 번씩 쌓입니다.</small></div>`;
@@ -1225,7 +1100,7 @@ function admSys(){const n=nDraft||(nDraft={...notice});
  <label>제목 (선택)<input class="in" id="nTt" maxlength="60" placeholder="공지사항" value="${esc(n.title||"")}"></label>
  <label>내용<textarea class="in" id="nTx" rows="8" maxlength="3000" placeholder="공지할 내용을 입력하세요">${esc(n.body||"")}</textarea></label>
  <label>닫은 뒤 다시 표시되기까지의 시간<select class="in" id="nHr">${NH.map(([h,l])=>`<option value="${h}" ${+n.hours===h?"selected":""}>${l}</option>`).join("")}</select><small class="ikm">팝업 하단의 "○○ 동안 닫기" 버튼을 누르면 이 시간 동안 다시 뜨지 않습니다.</small></label></div>
- <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nSave" type="button">저장</button><button class="btn sec" id="nPrev" type="button">미리보기</button></p>${notice.at?`<small class="ikm" style="display:block;margin-top:8px">마지막 저장 ${new Date(notice.at).toLocaleString("ko-KR")}</small>`:""}</section>${admMtp()}`}
+ <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nSave" type="button">저장</button><button class="btn sec" id="nPrev" type="button">미리보기</button></p>${notice.at?`<small class="ikm" style="display:block;margin-top:8px">마지막 저장 ${new Date(notice.at).toLocaleString("ko-KR")}</small>`:""}</section>`}
 const nRead=()=>({on:$("#nOn").checked,title:$("#nTt").value.trim(),body:$("#nTx").value.trim(),hours:+$("#nHr").value||24});
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#admwrap")&&/^n(Tt|Tx)$/.test(e.target.id||""))nDraft={...(nDraft||notice),...nRead()}});
 document.addEventListener("change",e=>{if(e.target.id==="nOn"||e.target.id==="nHr")nDraft={...(nDraft||notice),...nRead()}});
@@ -1304,7 +1179,6 @@ const KB=[
 ["새 일정 알림은 무엇인가요?","알림 새 일정 알림 빨간 숫자 읽음 뱃지 배지","새로 등록된 일정이 Plans 오른쪽 **새 일정 알림** 칸에 쌓이고, 왼쪽 메뉴 Plans 옆에 안 읽은 개수가 빨간 숫자로 표시됩니다. **읽음**을 누르면 회색으로 바뀌고 숫자가 줄어듭니다. 알림은 등록 후 30일 동안 보입니다.","#plan"],
 ["Dashboard는 무엇인가요?","대시보드 dashboard 메인 홈 한눈 월간","Dashboard는 프로젝트와 일정을 월 단위로 한눈에 보는 첫 화면입니다. 날짜 이동은 상단 ‹ › 버튼, '오늘'로 돌아가기도 됩니다.","#dashboard"],
 ["Note(노트)는 어떻게 쓰나요?","노트 note 굿노트 필기 펜 형광펜 지우개 텍스트 종이 양식 페이지 아이패드 애플펜슬 손글씨 메모","왼쪽 **Note** 메뉴에서 “+ 새 노트”로 노트북을 만들고 열면 필기 화면이 나옵니다. 위쪽 도구 모음에서 **펜·형광펜·지우개·텍스트**를 고르고 색과 굵기를 바꿔 쓸 수 있어요. 지우개는 닿은 획을 지우고, 텍스트는 원하는 곳을 눌러 입력한 뒤 끌어서 옮길 수 있어요. 종이 양식(빈 종이·줄·격자·점)은 페이지마다 바꿀 수 있고, 왼쪽 목록에서 페이지를 추가·삭제·이동합니다. 실행 취소는 Ctrl+Z, 자동 저장되며 PNG 버튼으로 현재 페이지를 이미지로 저장할 수 있어요. 아이패드에서는 애플펜슬로 쓰고 손가락은 화면 이동에 쓰며, ✋ 버튼을 켜면 손가락으로도 그릴 수 있어요. 노트는 본인 것만 목록에 보입니다."],
-["Monday Meeting은 무엇인가요?","월요회의 monday meeting 회의 회의록 주간 녹음","Monday Meeting 페이지에서 지난 회의록을 열람할 수 있습니다. 회의 녹음·AI 정리와 회의록 작성은 관리자가 지정한 담당자만 할 수 있어요(관리자 페이지 → 시스템 설정 → 담당자 지정).","#meeting"],
 ["테마 색상·시작 요일 설정","설정 테마 색 색상 시작 요일 워크스페이스 이름 settings","Settings 페이지에서 테마 색상, 한 주의 시작 요일(일/월), 워크스페이스 이름을 바꾸고 **변경사항 저장**을 누르세요.","#settings"],
 ["알림(푸시)을 받으려면?","푸시 알림 구독 브라우저 알림 휴대폰 받기","Settings 페이지의 알림 영역에서 이 기기의 알림을 켤 수 있습니다. 브라우저가 알림 허용을 물으면 허용해 주세요.","#settings"],
 ["기능 추가나 오류를 알리려면?","기능추가 요청 오류 버그 건의 제안 문의 공감 추천 따봉 전구","왼쪽 아래 **전구 아이콘**을 누르면 요청 게시판이 열립니다. 글쓰기에서 '기능추가' 또는 '오류발견'을 골라 작성하세요. 기능추가 글에는 👍 공감을 눌러 투표할 수 있고 공감이 많은 글이 위에 옵니다. 관리자가 답변과 상태를 남깁니다.","#req"],
@@ -1390,16 +1264,6 @@ document.addEventListener("change",async e=>{if(e.target.id==="mmFile"){const f=
 /* plan type icons */
 const TIC={"회의":'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 5.5a3 3 0 0 1 0 5M21 19v-1a4 4 0 0 0-3-3.9"/>',"마감":'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',"출장":'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',"교육":'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/>',"연차":'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',"반차":'<path d="M5 15a7 7 0 0 1 14 0z"/><path d="M12 4v3M4.5 7.5l2 2M19.5 7.5l-2 2M3 19h18"/>',"병가":'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',"경조사":'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2.5 0-4-1-4-2.5S10 3 12 8c2-5 4-4.5 4-2.5S14.5 8 12 8z"/>',"기타":'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'};
 const typeIc=x=>`<span class="btag">${esc(x.type||"기타")}</span>`;
-let mtDraft=null;
-const mtPeople=()=>{const ids=new Set([...(adm.members||[]).map(m=>m.id),...Object.keys(profiles)]);return [...ids].map(id=>({id,name:(profiles[id]||{}).name||(((adm.members||[]).find(m=>m.id===id)||{}).email||"").split("@")[0]||"?"})).sort((a,b)=>a.name.localeCompare(b.name))};
-function admMtp(){const d=mtDraft||(mtDraft=new Set(mtPerm.rec||[])),P=mtPeople();
- return `<section class="card" style="margin-top:14px"><h3>Monday Meeting 녹음·정리 담당자</h3><p class="ikm" style="font-size:13px;line-height:1.6;margin:0 0 10px">선택한 사람만 회의 녹음, AI 정리, 회의록 작성·수정·삭제를 할 수 있습니다. 나머지 회원은 회의록을 열람만 할 수 있고, 관리자는 항상 가능합니다.</p>
- <div class="ptop"><span class="lbl">담당자</span><span class="pbt"><button type="button" class="btn sec sm" id="mpAll">전체 선택</button><button type="button" class="btn sec sm" id="mpNone">전체 취소</button></span></div>
- <div class="pchips" id="mpChips">${P.length?P.map(p=>`<button type="button" class="pch ${d.has(p.id)?"on":""}" data-mprec="${esc(p.id)}" aria-pressed="${d.has(p.id)}">${esc(p.name)}</button>`).join(""):`<small class="ikm">등록된 회원이 없습니다.</small>`}</div>
- <p style="margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="mpSave" type="button">저장</button><small class="ikm">${d.size}명 선택 / 전체 ${P.length}명</small></p></section>`}
-document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-mprec],#mpAll,#mpNone,#mpSave");if(!b||view!=="admin")return;mtDraft=mtDraft||new Set(mtPerm.rec||[]);
- if(b.id==="mpSave"){try{if(!db)throw 0;const d={rec:[...mtDraft],at:Date.now()};await db.doc("settings/meeting").set(d);mtPerm=d;toast("담당자가 저장되었습니다")}catch(x){toast("저장하지 못했습니다.")}render();return}
- if(b.id==="mpAll")mtPeople().forEach(p=>mtDraft.add(p.id));else if(b.id==="mpNone")mtDraft.clear();else{const i=b.dataset.mprec;mtDraft.has(i)?mtDraft.delete(i):mtDraft.add(i)}render()});
 /* my profile (Settings) */
 let spPh;
 function profCard(){const u=myUid();if(!u)return"";const p=profiles[u]||{},ph=spPh===undefined?p.photo:spPh,me=getSession()||{};
@@ -1419,10 +1283,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(spPh===null)delete d.photo;else if(spPh)d.photo=spPh;
  try{if(!db)throw 0;await db.collection("profiles").doc(u).set(d);profiles[u]=d;spPh=undefined;toast("프로필이 저장되었습니다")}catch(x){toast("프로필을 저장하지 못했습니다.")}render()});
 document.addEventListener("change",async e=>{if(e.target.id==="spFile"){const f=e.target.files[0];e.target.value="";if(!f)return;if(!/^image\//.test(f.type)){$("#spErr").textContent="이미지 파일을 선택하세요.";return}try{const keep=$("#spName").value;spPh=await memResize(f);render();$("#spName").value=keep}catch(_){$("#spErr").textContent="이미지를 읽지 못했습니다."}}});
-/* meeting permission */
-let isAdm=false,mtPerm={rec:[]};
-const canRec=()=>{if(!db||!window.__sb)return true;const u=myUid();return isAdm||(!!u&&(mtPerm.rec||[]).includes(u))};
-
+let isAdm=false;
 function barParts(x){if(x.kind!=="work")return"";const ids=(x.parts||[]).filter(i=>profiles[i]);if(!ids.length)return"";const sh=ids.slice(0,3);return `<span class="bpa">${sh.map(i=>{const p=profiles[i]||{},n=pNm(i);return `<i title="${esc(n)}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(n.trim().charAt(0).toUpperCase())}</i>`}).join("")}${ids.length>3?`<i class="mo" title="${ids.slice(3).map(pNm).map(esc).join(", ")}">+${ids.length-3}</i>`:""}</span>`}
 let plPick=new Set();
 const plPeople=()=>Object.keys(profiles).map(id=>({id,name:pNm(id)})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1647,13 +1508,13 @@ addEventListener("pagehide",()=>{try{nkFlush()}catch(_){}});document.addEventLis
 function render(){
  badgeUpd();
  document.querySelectorAll("nav a,.admlink").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- let t={dashboard:"Dashboard",projects:"Projects",plan:"Plans",note:"Note",meeting:"Monday Meeting",admin:"관리자 페이지",settings:"Settings",req:"기능추가 요청",help:"사용 안내"}[view];if(view==="projects"&&detailId&&cur())t=`${esc(cur().name)}<button class="pill sm" id="editP">✎ 수정</button>`;
- $("#main").innerHTML=head(t)+(view==="dashboard"?dashboardView():view==="projects"?projectsView():view==="plan"?planView():view==="meeting"?meetingView():view==="admin"?adminView():view==="req"?reqView():view==="help"?helpView():view==="note"?noteView():settingsView());
+ let t={dashboard:"Dashboard",projects:"Projects",plan:"Plans",note:"Note",admin:"관리자 페이지",settings:"Settings",req:"기능추가 요청",help:"사용 안내"}[view];if(view==="projects"&&detailId&&cur())t=`${esc(cur().name)}<button class="pill sm" id="editP">✎ 수정</button>`;
+ $("#main").innerHTML=head(t)+(view==="dashboard"?dashboardView():view==="projects"?projectsView():view==="plan"?planView():view==="admin"?adminView():view==="req"?reqView():view==="help"?helpView():view==="note"?noteView():settingsView());
  {const m=$("#main"),pr=view==="projects"&&detailId&&cur();["--g","--gd","--gt"].forEach(v=>m.style.removeProperty(v));if(pr){const c=PAL[(pr.color||0)%PAL.length][0];m.style.setProperty("--g",c);m.style.setProperty("--gd",`color-mix(in srgb,${c} 72%,#000)`);m.style.setProperty("--gt",`color-mix(in srgb,${c} 16%,#fff)`)}}
  const g=$("#gantt");if(g&&scope==="month"){const o=dn(new Date())-dn(new Date(mon.getFullYear(),mon.getMonth(),1));g.scrollLeft=o>=0?Math.max(0,o*52-120):0}
- hydrateImgs();mmInit();foldInit();if(view==="settings")pushInit();if(view==="meeting")recInit();if(view==="admin"&&adm.st==="idle")admLoad();if(view==="req")reqInit();if(view==="help")helpInit();if(view==="note")nkInit();
+ hydrateImgs();mmInit();foldInit();if(view==="settings")pushInit();if(view==="admin"&&adm.st==="idle")admLoad();if(view==="req")reqInit();if(view==="help")helpInit();if(view==="note")nkInit();
 }
-function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","meeting","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit();nkFocus(false)}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
+function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit();nkFocus(false)}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
 addEventListener("hashchange",route);
 
 /* dialog */
@@ -1705,7 +1566,6 @@ document.addEventListener("click",async e=>{
  const lo=e.target.closest("[data-logout]");if(lo){logout();return}
  const nv=e.target.closest("nav a[data-v]");if(nv){detailId=null;jEdit=vEdit=null;if(location.hash==="#"+nv.dataset.v)render();return}
  if(e.target.closest("#planwrap")&&await planClick(e))return;
- if(e.target.closest("#mtwrap")&&await mtClick(e))return;
  const pcs=e.target.closest("[data-pc]");if(pcs){selColor=+pcs.dataset.pc;drawColors();return}
  if(e.target.id==="vAdd")return addV();
  const vd=e.target.closest("[data-vd]");if(vd){const id=vd.dataset.vd,x=(cur().versions||[]).find(z=>z.id===id);confirmDel("버전을 삭제할까요?",`“${x?x.ver:""}” 기록이 삭제됩니다.`,()=>{const p=cur();p.versions=(p.versions||[]).filter(z=>z.id!==id);render();persist(p);toast("버전이 삭제되었습니다")});return}
@@ -1843,9 +1703,7 @@ async function startCloud(){
  db.collection("reqlikes").onSnapshot(s=>{rlikes=s.docs.map(d=>({id:d.id,...d.data()}));reqRender()},()=>{});
  db.collection("profiles").onSnapshot(s=>{profiles={};s.docs.forEach(d=>profiles[d.id]=d.data());if(!profWrote){profWrote=true;try{const me=getSession(),uid=myUid();if(cfg&&me&&uid&&me.email){const c=profiles[uid]||{};db.collection("profiles").doc(uid).set({...c,email:me.email,name:c.name||me.email.split("@")[0],at:Date.now()}).catch(()=>{})}}catch(_){}}const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName),dOpen=[...document.querySelectorAll("dialog")].some(d=>d.open);if(view==="admin"&&adm.tab==="mem"&&!$("#dlgMem").open)render();else if(view!=="projects"&&view!=="admin"&&!busy&&!dOpen)render();if(!$("#dlgM").open){if(mbrPid)mbrDraw();else if(view==="projects"&&!busy)render()}else mbrDraw()},fail);
  db.collection("acl").onSnapshot(s=>{acls={};s.docs.forEach(d=>acls[d.id]=d.data());if(!$("#dlgM").open&&view==="projects"&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();if(view==="admin"&&adm.st==="ready"&&adm.tab==="perm"&&!(document.activeElement&&document.activeElement.tagName==="SELECT"))render()},fail);
- db.collection("meetings").onSnapshot(s=>{meetings=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="meeting"&&!mtEdit&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
- if(db.rpc)db.rpc("pms_admin_check").then(r=>{isAdm=r===true;rq.adm=isAdm;if(view==="meeting")render()}).catch(()=>{});
- db.doc("settings/meeting").onSnapshot(s=>{mtPerm={rec:[],...(s.exists?s.data():{})};if(view==="meeting"&&!document.activeElement.closest(".mtf"))render()},()=>{});
+ if(db.rpc)db.rpc("pms_admin_check").then(r=>{isAdm=r===true;rq.adm=isAdm}).catch(()=>{});
  db.collection("notes").onSnapshot(s=>{const incoming=s.docs.map(d=>({id:d.id,...d.data()}));notes=nk.nb?incoming.map(n=>n.id===nk.nb&&nkNb()?nkNb():n):incoming;if(nk.nb&&!incoming.some(n=>n.id===nk.nb)&&!nkNb())nk.nb=null;if(view==="note"&&!nk.nb&&!$("#dlgNb").open&&!(document.activeElement&&document.activeElement.id==="nkQ"))render()},()=>{});
  db.collection("planreads").onSnapshot(s=>{const m=s.docs.find(d=>d.id===rUid());if(m&&!preadBusy){preads={};pdel={};((m.data().ids)||[]).forEach(i=>preads[i]=true);((m.data().del)||[]).forEach(i=>pdel[i]=true)}badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!reqBusy())render()},()=>{});
  db.collection("plans").onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
