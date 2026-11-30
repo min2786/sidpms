@@ -1365,6 +1365,7 @@ let plPick=new Set();
 const plPeople=()=>Object.keys(profiles).map(id=>({id,name:pNm(id)})).sort((a,b)=>a.name.localeCompare(b.name));
 function partsH(x){const ids=(x.parts||[]).filter(i=>profiles[i]);if(x.kind!=="work"||!ids.length)return"";const sh=ids.slice(0,6);return `<span class="pchs">${sh.map(i=>`<i class="pch sm" title="${esc(pNm(i))}">${esc(pNm(i))}</i>`).join("")}${ids.length>6?`<i class="pch sm more">+${ids.length-6}</i>`:""}</span>`}
 function partsDraw(){const P=plPeople();$("#pParts").innerHTML=P.length?P.map(p=>`<button type="button" class="pch ${plPick.has(p.id)?"on":""}" data-ppick="${esc(p.id)}" aria-pressed="${plPick.has(p.id)}" title="${esc(p.name)}">${esc(p.name)}</button>`).join(""):`<small class="ikm">등록된 사원이 없습니다.</small>`;$("#pPcnt").textContent=P.length?`${plPick.size}명 선택 / 전체 ${P.length}명`:""}
+document.addEventListener("change",e=>{if(e.target.id==="pType"&&$("#dlgP").dataset.kind==="vacation")$("#pTitle").placeholder=`비워 두면 "${e.target.value} 사용 신청합니다"로 저장됩니다`});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ppick],#pAll,#pNone");if(!b||!$("#dlgP").open)return;
  if(b.id==="pAll")plPeople().forEach(p=>plPick.add(p.id));else if(b.id==="pNone")plPick.clear();else{const i=b.dataset.ppick;plPick.has(i)?plPick.delete(i):plPick.add(i)}partsDraw()});
 /* plan */
@@ -1404,7 +1405,7 @@ function fillTypes(k,sel){$("#pType").innerHTML=Object.keys(PT[k]).map(t=>`<opti
 function openPlan(id,date){
  const x=id?plans.find(p=>p.id===id):null;planEdit=x?x.id:null;const k=x?x.kind:planTab;
  $("#pHead").textContent=(x?"수정 · ":"추가 · ")+PK[k];$("#pErr").textContent="";fillTypes(k,x&&x.type);
- $("#pTitle").value=x?x.title:"";$("#pTitle").placeholder=k==="vacation"?"비워 두면 유형이 제목이 됩니다":"예: 분기 결산 회의";
+ $("#pTitle").value=x?x.title:"";$("#pTitle").placeholder=k==="vacation"?`비워 두면 "${$("#pType").value} 사용 신청합니다"로 저장됩니다`:"예: 분기 결산 회의";
  const s=x?x.start:date||iso(new Date());$("#pS").value=s;$("#pE").value=x?x.end:s;$("#pN").value=x?x.note||"":"";
  plPick=new Set(x&&x.parts?x.parts:[]);$("#pPartsBox").hidden=k!=="work";if(k==="work")partsDraw();
  $("#pDel").hidden=!x;$("#dlgP").dataset.kind=k;$("#dlgP").showModal();$("#pTitle").focus();
@@ -1436,7 +1437,7 @@ $("#pNo").onclick=()=>$("#dlgP").close();
 $("#pDel").onclick=()=>delPlan(planEdit);
 $("#pYes").onclick=async()=>{
  const k=$("#dlgP").dataset.kind,type=$("#pType").value,s=$("#pS").value,e=$("#pE").value,er=$("#pErr");let title=$("#pTitle").value.trim();
- if(!title&&k==="vacation")title=type;
+ if(!title&&k==="vacation")title=type+" 사용 신청합니다";
  if(!title||!s||!e){er.textContent="제목과 기간을 입력해 주세요.";return}
  if(e<s){er.textContent="종료일은 시작일 이후여야 합니다.";return}
  const old=plans.find(p=>p.id===planEdit),item={...(old||{}),id:planEdit||newId(),kind:k,title,type,start:s,end:e,note:$("#pN").value.trim(),at:old?old.at:Date.now()};if(k==="work")item.parts=[...plPick];else delete item.parts;
