@@ -1014,7 +1014,7 @@ $("#dlgM").addEventListener("close",()=>{mbrPid=null});
 let adm={st:"idle",tab:"usage",per:"day",usage:null,hist:[],members:[],gh:null,err:""},acls={};
 const LIM={db:500*1024*1024,st:1024*1024*1024};
 const mb=b=>b>=1073741824?(b/1073741824).toFixed(2)+" GB":b>=1048576?(b/1048576).toFixed(1)+" MB":b>=1024?(b/1024).toFixed(1)+" KB":(b||0)+" B";
-const COLN={projects:"프로젝트",plans:"일정(Plans)",insight:"인사이트",push:"알림 구독",settings:"설정",acl:"공유 권한",profiles:"회원 프로필"},BKN={"pms-images":"컨텐츠 이미지","pms-audio":"회의 녹음(임시)"};
+const COLN={projects:"프로젝트",plans:"일정(Plans)",insight:"인사이트",push:"알림 구독",settings:"설정",acl:"공유 권한",profiles:"회원 프로필"},BKN={"pms-images":"컨텐츠 이미지"};
 const ROLEN={admin:"관리자",editor:"편집자",viewer:"보기"};
 function admChart(pts,f,title){
  if(!pts.length)return `<div class="adc"><b>${title}</b><small class="ikm">기록이 아직 없습니다. 하루에 한 번씩 쌓입니다.</small></div>`;
