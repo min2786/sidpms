@@ -113,6 +113,23 @@ grant execute on function public.pms_usage_history(int) to authenticated;
 grant execute on function public.pms_members() to authenticated;
 grant execute on function public.pms_set_role(uuid, text) to authenticated;
 
+-- 멤버 삭제 (관리자 전용). 본인 계정과 마지막 관리자는 삭제할 수 없습니다.
+create or replace function public.pms_delete_member(target uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.pms_admin_check() then raise exception 'forbidden'; end if;
+  if target = auth.uid() then raise exception '본인 계정은 삭제할 수 없습니다'; end if;
+  if (select role from public.pms_roles where user_id = target) = 'admin'
+     and (select count(*) from public.pms_roles where role = 'admin') <= 1 then
+    raise exception '마지막 관리자는 삭제할 수 없습니다';
+  end if;
+  delete from public.pms_roles where user_id = target;
+  delete from public.pms_docs where (col = 'profiles' or col = 'planreads') and id = target::text;
+  delete from auth.users where id = target;
+end $$;
+revoke all on function public.pms_delete_member(uuid) from public, anon;
+grant execute on function public.pms_delete_member(uuid) to authenticated;
+
 -- 매일 00:05(KST) 자동 기록 (pg_cron을 쓸 수 없으면 건너뜁니다 — 관리자 페이지를 여는 날은 기록됩니다)
 do $$ begin
   create extension if not exists pg_cron;
