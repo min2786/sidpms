@@ -389,7 +389,8 @@ input[type=range]::-moz-range-track{background:transparent}
 .kbfa{flex:1;min-width:0;text-decoration:none;color:inherit}.kbfa b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kbfa small{color:var(--ink2)}
 .kbdrop{display:block;border:1.5px dashed #cfd6c2;border-radius:10px;padding:12px;text-align:center;color:var(--ink2);font-size:12.5px;cursor:pointer}.kbdrop.over{border-color:var(--g);background:var(--gt)}.kbdrop u{color:var(--gd)}.kbdrop small{display:block;margin-top:2px}
 .kbcm{display:flex;gap:10px;margin-bottom:10px}.kbcm .av{flex:none;margin:0}.kbcb{flex:1;min-width:0;background:var(--bg);border-radius:4px 12px 12px 12px;padding:8px 12px;position:relative}.kbcb small{color:var(--ink2);margin-left:6px}.kbcb p{margin:2px 0 0;word-break:break-all;white-space:pre-wrap}.kbcb .x{position:absolute;top:4px;right:6px;font-size:16px}
-.kbci{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}.kbci .in{flex:1}.kbdel{padding:0 18px 12px;text-align:right}
+.kbcg{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surf)}.kbcg .kbcm:last-of-type{margin-bottom:8px}.kbnc{display:block;padding:2px 2px 8px}.kbci{display:flex;gap:6px;align-items:center}.kbci .in{flex:1;padding:6px 10px;font-size:13px;border-radius:8px;min-width:0}.kbci .btn{padding:5px 12px;font-size:12.5px;white-space:nowrap}
+.kbft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}.kbfb{display:flex;gap:8px}
 .bkgrp{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.bkgrp>b{font-size:14px}.bkchk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}.bkchk input{margin:0}
 .bkfile{display:inline-flex;align-items:center;gap:8px;border:1px dashed #cfd6c2;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--ink2)}.bkfile input{display:none}.bkfile:hover{border-color:var(--g);color:var(--gd)}
 .bkinfo{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:var(--ink2)}.bkinfo b{color:var(--ink)}.bkerr{color:#c0392b}
@@ -1262,7 +1263,7 @@ const KB=[
 ["프로젝트 상태(진행중/일시멈춤/완료) 바꾸기","상태 진행중 일시멈춤 완료 멈춤 끝 종료 변경 알약","프로젝트 페이지 왼쪽 **프로젝트 상태** 카드에 진행중 / 일시멈춤 / 완료 버튼이 있습니다. 누르면 Projects 목록 카드의 상태 알약에도 바로 반영됩니다.","#projects"],
 ["D-day는 어디서 보나요?","디데이 d-day 남은 날 마감 기한 종료일","Projects 카드의 제목 아래에 종료일까지 남은 날이 D-day로 표시됩니다.","#projects"],
 ["데이터 백업과 복구는 어떻게 하나요?","백업 복구 zip 다운로드 파일 이미지 첨부 관리자 시스템 설정","관리자 페이지 → **시스템 설정** 맨 아래 **백업 · 복구**에서 합니다. **백업 ZIP 다운로드**를 누르면 모든 데이터와 업로드한 파일(이미지·첨부)이 하나의 ZIP으로 내려받아집니다(파일 포함 여부 선택 가능). 복구는 **백업 ZIP 파일 선택** 후 **이 백업으로 복구**를 누릅니다. 같은 항목은 백업 내용으로 덮어쓰고, 백업 이후에 새로 만든 항목은 그대로 남습니다. 복구 전에 현재 상태를 먼저 백업해 두세요. 로그인 계정·권한·가입 승인 정보는 포함되지 않습니다.","#admin"],
-["작업 보드(칸반)는 어떻게 쓰나요?","작업 보드 칸반 태스크 할일 댓글 파일 첨부 담당자 마감일 우선순위 끌어서","일반 프로젝트의 상세 화면(일일 진행일지 위)에 **작업 보드**가 있습니다. **+ 작업 추가**로 카드를 만들고, 카드를 끌어서 할 일 / 진행 중 / 완료로 옮깁니다. 카드를 누르면 오른쪽에 상세 패널이 열려 담당자·마감일·우선순위·설명을 수정하고, 파일을 끌어놓아 첨부하고(파일당 10MB, 작업당 10개, 이미지는 자동 압축), 댓글을 남길 수 있습니다. **내 작업만**을 누르면 내게 지정된 카드만 보입니다. 프로젝트 멤버가 아닌 회원은 읽기 전용으로 볼 수만 있습니다.","#projects"],
+["작업 보드(칸반)는 어떻게 쓰나요?","작업 보드 칸반 태스크 할일 댓글 파일 첨부 담당자 마감일 우선순위 끌어서","일반 프로젝트의 상세 화면(일일 진행일지 위)에 **작업 보드**가 있습니다. **+ 작업 추가**로 입력창을 열어 제목·담당자 등을 쓰고 **저장**을 누르면 카드가 만들어지며, 카드를 끌어서 할 일 / 진행 중 / 완료로 옮깁니다. 카드를 누르면 오른쪽에 상세 패널이 열려 담당자·마감일·우선순위·설명을 수정하고, 파일을 끌어놓아 첨부하고(파일당 10MB, 작업당 10개, 이미지는 자동 압축), 댓글을 남길 수 있습니다. **내 작업만**을 누르면 내게 지정된 카드만 보입니다. 프로젝트 멤버가 아닌 회원은 읽기 전용으로 볼 수만 있습니다.","#projects"],
 ["프로젝트에 멤버를 공유하려면?","멤버 멤버추가 공유 열람 권한 초대 관리 아바타 프로필 사람","프로젝트 페이지 **프로젝트 상태** 카드의 '멤버' 줄에서 **관리** 버튼을 누르면 전체 회원이 이름 칩으로 나열되고, 눌러서 선택·해제하거나 전체 선택/전체 취소 후 저장할 수 있습니다. 멤버는 동그란 아이콘(이름 첫 글자)으로 보이고, 회원이 한 번 로그인해야 목록에 나타납니다. 모든 회원은 모든 프로젝트를 읽기 전용으로 볼 수 있고, 선택한 멤버(와 만든 사람, 관리자)만 글을 추가·수정·삭제할 수 있습니다. 선택되지 않은 회원에게는 '읽기 전용' 안내가 표시됩니다.","#projects"],
 ["섹션을 접고 펴려면?","접기 펴기 접고 + - 플러스 마이너스 섹션 숨기기 토글","프로젝트 페이지의 각 섹션 제목 앞 **+ / −** 아이콘을 누르면 접고 펼 수 있고, 상태는 기억됩니다. 프로젝트 상태 섹션은 해당되지 않습니다.","#projects"],
 ["세부 프로젝트(게시판) 사용법","세부 프로젝트 게시판 행 항목 완료 회색 컨텐츠 셀 내용","세부 프로젝트 행에서 진행/대기/취소/완료 버튼으로 상태를 바꿉니다. 완료된 행은 연한 회색으로 바뀌어 남은 항목이 더 잘 보입니다(컨텐츠형 프로젝트는 회색이 되지 않습니다). 긴 내용은 줄임표(...)로 보이고, 누르면 전체가 펼쳐집니다.","#projects"],
@@ -1640,22 +1641,34 @@ function kbBoard(p){
  return `<section class="card kbn"><div class="kbh"><h3>작업 보드</h3><small class="ikm">· 전체 ${L.length}건 · 완료 ${L.filter(x=>x.s==="done").length}건</small><span class="kbsp"></span>${me?`<button class="btn sec sm" id="kbMine" type="button" aria-pressed="${kbMine}">내 작업만</button>`:""}${ed?`<button class="btn sm" id="kbNew" type="button">+ 작업 추가</button>`:""}</div>
  <div class="kbcols">${KB_ST.map(([k,l,c])=>{const it=V.filter(x=>x.s===k);return `<div class="kbcol" data-kbs="${k}"><div class="kbct"><i style="background:${c}"></i>${l}<span class="kbn2">${it.length}</span></div>${it.map(x=>`<div class="kbc" ${ed?'draggable="true"':""} data-kb="${x.id}" tabindex="0" role="button" aria-label="${esc(x.t)}"><b>${esc(x.t)}</b><div class="kbm">${x.pr&&KB_PR[x.pr]?`<span class="kbp ${x.pr}">${KB_PR[x.pr]}</span>`:""}${x.due?`<span class="${x.due<td&&x.s!=="done"?"late":""}">📅 ${esc(x.due.slice(5).replace("-","/"))}</span>`:""}${(x.cm||[]).length?`<span>💬 ${x.cm.length}</span>`:""}${(x.files||[]).length?`<span>📎 ${x.files.length}</span>`:""}${x.who?`<span class="kbav" title="${esc(pNm(x.who))}">${esc((pNm(x.who)||"?").charAt(0).toUpperCase())}</span>`:""}</div></div>`).join("")}${ed?`<button class="kbadd" data-kbadd="${k}" type="button">+ 추가</button>`:""}</div>`}).join("")}</div></section>`
 }
-function kbTask(){const p=cur();return p?kbList(p).find(x=>x.id===kbId):null}
+let kbNew=null,kbDr={};
+function kbStored(){const p=cur();return p?kbList(p).find(x=>x.id===kbId):null}
+function kbTask(){if(kbNew)return {...kbNew,...kbDr};const t=kbStored();return t?{...t,...kbDr}:null}
+const kbDirty=()=>!!Object.keys(kbDr).length||!!(kbNew&&(kbNew.files.length||kbNew.cm.length));
 async function kbSave(fn){const p=cur();if(!p)return false;if(!pEditId(p.id)){roBlock();return false}const L=kbList(p).slice(),i=L.findIndex(x=>x.id===kbId);if(i<0)return false;const t={...L[i]};const r=fn(t,L);if(!r)L[i]=t;p.tasks=r||L;const ok=await persist(p);render();return ok}
-function kbOpen(id){kbId=id;const t=kbTask();if(!t)return;kbDraw();const d=$("#dlgKb");if(!d.open)d.showModal()}
+function kbOpen(id,isNew,st){kbDr={};kbNew=null;if(isNew){kbNew={id,t:"",s:st||"todo",who:myUid()||"",due:"",pr:"m",d:"",files:[],cm:[]}}kbId=id;if(!kbTask())return;kbDraw();const d=$("#dlgKb");if(!d.open)d.showModal();if(isNew){const i=$("#kbT");if(i)i.focus()}}
+function kbClose(force){const d=$("#dlgKb");const done=()=>{const ps=kbNew?kbNew.files.map(f=>f.path):[];if(ps.length&&db&&db.storage)db.storage.remove(ps).catch(()=>{});kbNew=null;kbDr={};kbId=null;if(d.open)d.close()};
+ if(force||!kbDirty()){if(force){kbNew=null;kbDr={};kbId=null;if(d.open)d.close()}else done();return}
+ confirmDel("저장하지 않고 닫을까요?","입력한 내용이 저장되지 않습니다.",done,"닫기")}
+async function kbCommit(){
+ const p=cur(),t=kbTask();if(!p||!t)return;if(!pEditId(p.id)){roBlock();return}
+ const tt=(t.t||"").trim();if(!tt){toast("작업 제목을 입력해 주세요");const i=$("#kbT");if(i)i.focus();return}
+ const btn=$("#kbSv");if(btn)btn.disabled=true;
+ if(kbNew){const nt={...kbNew,...kbDr,t:tt,at:Date.now()};p.tasks=[...kbList(p),nt];const ok=await persist(p);render();if(!ok){if(btn)btn.disabled=false;return}kbNew=null}
+ else{const ok=await kbSave(x=>{Object.assign(x,kbDr,{t:tt})});if(!ok){if(btn)btn.disabled=false;return}}
+ kbDr={};kbId=null;$("#dlgKb").close();toast("저장되었습니다")}
 function kbDraw(){
  const p=cur(),t=kbTask(),d=$("#dlgKb");if(!p||!t){if(d.open)d.close();return}
  const ed=pEdit(p),dis=ed?"":"disabled",ids=[...new Set([...Object.keys(profiles),...(t.who?[t.who]:[])])].sort((a,b)=>pNm(a).localeCompare(pNm(b)));
- d.innerHTML=`<div class="kbdh"><input id="kbT" value="${esc(t.t)}" maxlength="80" aria-label="작업 제목" ${dis}><button class="x" id="kbX" type="button" aria-label="닫기">×</button></div><div class="kbdb">${ed?"":`<div style="margin:0 0 12px;background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;border-radius:12px;padding:8px 12px;font-size:13px">읽기 전용 · 멤버로 지정된 사람만 수정할 수 있어요</div>`}
+ d.innerHTML=`<div class="kbdh"><input id="kbT" value="${esc(t.t)}" maxlength="80" placeholder="작업 제목을 입력하세요" aria-label="작업 제목" ${dis}><button class="x" id="kbX" type="button" aria-label="닫기">×</button></div><div class="kbdb">${ed?"":`<div style="margin:0 0 12px;background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;border-radius:12px;padding:8px 12px;font-size:13px">읽기 전용 · 멤버로 지정된 사람만 수정할 수 있어요</div>`}
  <div class="kbr"><label for="kbS">상태</label><select class="in" id="kbS" ${dis}>${KB_ST.map(([k,l])=>`<option value="${k}" ${t.s===k?"selected":""}>${l}</option>`).join("")}</select></div>
  <div class="kbr"><label for="kbW">담당자</label><select class="in" id="kbW" ${dis}><option value="">미지정</option>${ids.map(u=>`<option value="${esc(u)}" ${t.who===u?"selected":""}>${esc(pNm(u))}</option>`).join("")}</select></div>
  <div class="kbr"><label for="kbD">마감일</label><input class="in" type="date" id="kbD" value="${esc(t.due||"")}" ${dis}></div>
  <div class="kbr"><label for="kbP">우선순위</label><select class="in" id="kbP" ${dis}>${Object.entries(KB_PR).map(([k,l])=>`<option value="${k}" ${(t.pr||"m")===k?"selected":""}>${l}</option>`).join("")}</select></div>
  <h4>설명</h4><textarea class="in" id="kbDe" rows="3" maxlength="2000" placeholder="작업 내용을 적어 주세요" ${dis}>${esc(t.d||"")}</textarea>
  <h4>📎 첨부파일 <em id="kbFc"></em></h4><div id="kbFl"></div>${ed?`<label class="kbdrop" id="kbDp">파일을 끌어놓거나 <u>선택</u> <small>(파일당 10MB, 최대 ${KB_FILES}개 · 이미지는 자동 압축)</small><input type="file" id="kbFi" multiple hidden></label>`:""}
- <h4>💬 댓글 <em id="kbCc"></em></h4><div id="kbCl"></div></div>
- ${ed?`<div class="kbci"><input class="in" id="kbCi" maxlength="500" placeholder="댓글을 입력하고 Enter" aria-label="댓글"><button class="btn sm" id="kbCs" type="button">등록</button></div>`:""}
- ${ed?`<div class="kbdel"><button class="btn sec sm dg" id="kbDel" type="button">작업 삭제</button></div>`:""}`;
+ <h4>💬 댓글 <em id="kbCc"></em></h4><div class="kbcg"><div id="kbCl"></div>${ed?`<div class="kbci"><input class="in" id="kbCi" maxlength="500" placeholder="댓글 입력" aria-label="댓글"><button class="btn sec sm" id="kbCs" type="button">등록</button></div>`:""}</div></div>
+ ${ed?`<div class="kbft">${kbNew?"<span></span>":`<button class="btn sec sm dg" id="kbDel" type="button">작업 삭제</button>`}<span class="kbfb"><button class="btn sec" id="kbCn" type="button">취소</button><button class="btn" id="kbSv" type="button">저장</button></span></div>`:""}`;
  kbLists()
 }
 function kbLists(){
@@ -1663,7 +1676,7 @@ function kbLists(){
  $("#kbFc").textContent=F.length?F.length+"개":"";$("#kbCc").textContent=C.length?C.length+"개":"";
  $("#kbFl").innerHTML=F.map(f=>`<div class="kbf"><span class="kbfi">${esc(kbExt(f.n))}</span><a class="kbfa" data-kbp="${esc(f.path)}" ${imgSrc(f.path)?`href="${esc(imgSrc(f.path))}"`:""} target="_blank" rel="noopener noreferrer"><b>${esc(f.n)}</b><small>${kbSize(f.z||0)}</small></a>${ed?`<button class="x" data-kbfd="${esc(f.id)}" type="button" aria-label="파일 삭제">×</button>`:""}</div>`).join("");
  imgUrls(F.map(f=>f.path)).then(()=>document.querySelectorAll("#kbFl [data-kbp]").forEach(a=>{const u=imgSrc(a.dataset.kbp);if(u)a.href=u}));
- $("#kbCl").innerHTML=C.map(c=>`<div class="kbcm">${avHtml({name:pNm(c.u),photo:(profiles[c.u]||{}).photo})}<div class="kbcb"><b>${esc(pNm(c.u))}</b><small>${kbAt(c.at)}</small>${ed&&(c.u===me||isAdm)?`<button class="x" data-kbcd="${esc(c.id)}" type="button" aria-label="댓글 삭제">×</button>`:""}<p>${linkify(c.m)}</p></div></div>`).join("")||`<small class="ikm">아직 댓글이 없습니다.</small>`
+ $("#kbCl").innerHTML=C.map(c=>`<div class="kbcm">${avHtml({name:pNm(c.u),photo:(profiles[c.u]||{}).photo})}<div class="kbcb"><b>${esc(pNm(c.u))}</b><small>${kbAt(c.at)}</small>${ed&&(c.u===me||isAdm)?`<button class="x" data-kbcd="${esc(c.id)}" type="button" aria-label="댓글 삭제">×</button>`:""}<p>${linkify(c.m)}</p></div></div>`).join("")||`<small class="ikm kbnc">아직 댓글이 없습니다.</small>`
 }
 async function kbImg(file){const bm=await createImageBitmap(file),r=Math.min(1,1600/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*r)),h=Math.max(1,Math.round(bm.height*r)),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);if(bm.close)bm.close();return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("변환 실패")),"image/jpeg",.8))}
 async function kbAddFiles(files){
@@ -1679,26 +1692,30 @@ async function kbAddFiles(files){
    out.push({id,n:name,z:blob.size,path});room--}
   catch(e){toast("업로드하지 못했습니다: "+f.name)}
  }
- if(!out.length)return;await kbSave(t=>{t.files=[...(t.files||[]),...out]});kbLists();toast(out.length+"개 파일을 첨부했습니다")
+ if(!out.length)return;if(kbNew)kbNew.files=[...kbNew.files,...out];else await kbSave(t=>{t.files=[...(t.files||[]),...out]});kbLists();toast(out.length+"개 파일을 첨부했습니다")
 }
 document.addEventListener("click",e=>{
  const t=e.target;if(!t.closest)return;
  if(t.closest("#kbMine")){kbMine=!kbMine;render();return}
- const nb=t.closest("#kbNew,[data-kbadd]");if(nb){const p=cur();if(!p)return;if(!pEditId(p.id)){roBlock();return}const id=rid();p.tasks=[...kbList(p),{id,t:"새 작업",s:nb.dataset.kbadd||"todo",who:myUid()||"",due:"",pr:"m",d:"",files:[],cm:[],at:Date.now()}];persist(p);render();kbOpen(id);const i=$("#kbT");if(i){i.focus();i.select()}return}
+ const nb=t.closest("#kbNew,[data-kbadd]");if(nb){const p=cur();if(!p)return;if(!pEditId(p.id)){roBlock();return}kbOpen(rid(),true,nb.dataset.kbadd||"todo");return}
  const c=t.closest("[data-kb]");if(c&&!t.closest("#dlgKb")){kbOpen(c.dataset.kb);return}
- if(!t.closest("#dlgKb")){if(t.id==="dlgKb")$("#dlgKb").close();return}
- if(t.closest("#kbX")){$("#dlgKb").close();return}
- const fd=t.closest("[data-kbfd]");if(fd){const f=(kbTask().files||[]).find(x=>x.id===fd.dataset.kbfd);if(!f)return;confirmDel("첨부파일을 삭제할까요?",`“${f.n}” 파일이 삭제됩니다.`,async()=>{await kbSave(t=>{t.files=(t.files||[]).filter(x=>x.id!==f.id)});kbLists();if(db&&db.storage)db.storage.remove([f.path]).catch(()=>{})});return}
- const cd=t.closest("[data-kbcd]");if(cd){kbSave(t=>{t.cm=(t.cm||[]).filter(x=>x.id!==cd.dataset.kbcd)}).then(kbLists);return}
+ if(!t.closest("#dlgKb")){if(t.id==="dlgKb")kbClose();return}
+ if(t.closest("#kbX,#kbCn")){kbClose();return}
+ if(t.closest("#kbSv")){kbCommit();return}
+ const fd=t.closest("[data-kbfd]");if(fd){const f=(kbTask().files||[]).find(x=>x.id===fd.dataset.kbfd);if(!f)return;confirmDel("첨부파일을 삭제할까요?",`“${f.n}” 파일이 삭제됩니다.`,async()=>{if(kbNew)kbNew.files=kbNew.files.filter(x=>x.id!==f.id);else await kbSave(t=>{t.files=(t.files||[]).filter(x=>x.id!==f.id)});kbLists();if(db&&db.storage)db.storage.remove([f.path]).catch(()=>{})});return}
+ const cd=t.closest("[data-kbcd]");if(cd){if(kbNew){kbNew.cm=kbNew.cm.filter(x=>x.id!==cd.dataset.kbcd);kbLists()}else kbSave(t=>{t.cm=(t.cm||[]).filter(x=>x.id!==cd.dataset.kbcd)}).then(kbLists);return}
  if(t.closest("#kbCs")){kbComment();return}
  if(t.closest("#kbDel")){const tk=kbTask();if(!tk)return;confirmDel("작업을 삭제할까요?",`“${tk.t}” 작업과 첨부파일·댓글이 모두 삭제됩니다.`,async()=>{const ps=(tk.files||[]).map(f=>f.path);await kbSave((t,L)=>L.filter(x=>x.id!==tk.id));$("#dlgKb").close();kbId=null;if(ps.length&&db&&db.storage)db.storage.remove(ps).catch(()=>{})})}
 });
-function kbComment(){const i=$("#kbCi"),v=i&&i.value.trim();if(!v)return;i.value="";kbSave(t=>{t.cm=[...(t.cm||[]),{id:rid(),u:myUid(),m:v.slice(0,500),at:Date.now()}]}).then(()=>{kbLists();const l=$("#kbCl");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"nearest"})})}
+function kbComment(){const i=$("#kbCi"),v=i&&i.value.trim();if(!v)return;i.value="";const c={id:rid(),u:myUid(),m:v.slice(0,500),at:Date.now()};
+ const fin=()=>{kbLists();const l=$("#kbCl");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"nearest"})};
+ if(kbNew){kbNew.cm=[...kbNew.cm,c];fin()}else kbSave(t=>{t.cm=[...(t.cm||[]),c]}).then(fin)}
 document.addEventListener("keydown",e=>{const t=e.target;if(!t.closest)return;if(t.id==="kbCi"&&e.key==="Enter"&&!e.isComposing){e.preventDefault();kbComment()}else if(t.matches&&t.matches("[data-kb]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();kbOpen(t.dataset.kb)}});
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#dlgKb"))return;
  if(t.id==="kbFi"){kbAddFiles(t.files);t.value="";return}
  const m={kbT:["t",v=>v.trim()||"제목 없음"],kbS:["s",v=>v],kbW:["who",v=>v],kbD:["due",v=>v],kbP:["pr",v=>v],kbDe:["d",v=>v]}[t.id];
- if(m)kbSave(tk=>{tk[m[0]]=m[1](t.value)})});
+ if(m)kbDr[m[0]]=m[1](t.value)});
+document.addEventListener("cancel",e=>{if(e.target&&e.target.id==="dlgKb"){e.preventDefault();kbClose()}},true);
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".kbc");if(c){kbDrag=c.dataset.kb;c.classList.add("drag");try{e.dataTransfer.setData("text/plain",kbDrag);e.dataTransfer.effectAllowed="move"}catch(_){}}});
 document.addEventListener("dragend",()=>{kbDrag=null;document.querySelectorAll(".kbc.drag,.kbcol.over").forEach(n=>n.classList.remove("drag","over"))});
 document.addEventListener("dragover",e=>{const dp=e.target.closest&&e.target.closest("#kbDp");if(dp){e.preventDefault();dp.classList.add("over");return}const c=e.target.closest&&e.target.closest(".kbcol");if(c&&kbDrag){e.preventDefault();document.querySelectorAll(".kbcol.over").forEach(n=>n!==c&&n.classList.remove("over"));c.classList.add("over")}});
