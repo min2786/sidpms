@@ -138,7 +138,8 @@ dialog h2{margin:0 0 16px}
 .seg button{border:0;background:var(--surf);padding:8px 14px;font-weight:600;color:var(--ink2)}
 .seg button[aria-pressed=true]{background:var(--gt);color:var(--gd)}
 .seg .lic{display:none}.seg button[data-ly]{display:inline-flex;align-items:center;justify-content:center}
-@media(max-width:560px){.seg button[data-ly] .lic{display:block}.seg button[data-ly] .ltx{display:none}.seg button[data-ly]{padding:7px 12px}}
+@media(max-width:900px){.seg button[data-ly] .lic{display:block}.seg button[data-ly] .ltx{display:none}.seg button[data-ly]{padding:7px 12px}}
+@media(min-width:561px) and (max-width:900px){.ctl{flex-wrap:nowrap;gap:6px}.ctl h2{min-width:0;white-space:nowrap;font-size:16px;margin:0 2px 0 0;flex:none}.ctl .ib{width:30px;height:30px;padding:0}.ctl .pill{padding:5px 10px;white-space:nowrap}.ctl .seg{flex:none}.ctl .seg button{padding:7px 10px;white-space:nowrap}.ctl .csp{flex:1 1 0;min-width:0}}
 .card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surf)}
 .card h3{margin:0;font-size:15px}
 .dgrid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:stretch}
