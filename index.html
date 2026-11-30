@@ -331,7 +331,6 @@ input[type=range]::-moz-range-track{background:transparent}
 .create b svg{width:20px;height:20px}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}.tiles>.tile{flex:1 1 160px}
 .tile{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
-.tiles>.tile.car{flex:0 0 280px;width:280px;display:flex;flex-direction:row;align-items:center;gap:10px;padding:6px 14px}.tile.car .carimg{flex:none;width:76px;height:auto;display:block;align-self:center}.tile .cr{width:100%;min-width:0}.tile .cr strong{font-size:14px;color:var(--gd)}.tile .cr em{font-style:normal;font-size:11px;color:var(--ink2);margin-left:6px;font-weight:600}.tile.car small{margin-bottom:0;font-size:10px}.bat{height:5px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.bat i{display:block;height:100%;background:var(--g);border-radius:5px}
 .tile small{display:block;color:var(--ink2);font-size:11px;margin-bottom:2px}.tile strong{font-size:15px;overflow-wrap:anywhere}
 .fab svg{display:block;margin:auto}
 .lcard>*{align-self:stretch}.lcard>img{align-self:flex-start}.lcard h2{margin:14px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}.lcard p{text-align:left;font-size:14px;line-height:1.55;margin:0 0 26px}.lcard .lnk{text-align:center}
@@ -558,7 +557,6 @@ function schedCard(p){
  <div class="half"><div class="mh"><h3>메모</h3><span class="msv" id="memoSt"></span></div><textarea class="paper" id="memo" maxlength="5000" placeholder="자유롭게 메모하세요" aria-label="메모" ${hasUrl(p.memo)?"hidden":""}>${esc(p.memo||"")}</textarea><div class="paper mview" id="memoView" tabindex="0" role="textbox" aria-label="메모 (링크는 클릭하면 새 창으로 열립니다. 본문을 누르면 편집)" ${hasUrl(p.memo)?"":"hidden"}>${linkify(p.memo)}</div></div></section>`;
 }
 function ddOf(p){if(isO(p))return["","ok"];const l=pd(p.end)-dn(new Date());return l>0?[`D-${l}`,l<=7?"soon":"ok"]:l===0?["D-DAY","soon"]:[`D+${-l}`,"late"]}
-const EV_KM=420; /* 완충 기준 주행거리(km) — 필요 시 수정 */
 const GR={L:["#e5484d","시간이 가장 오래 걸리는 업데이트"],M:["#f5a524","보통의 업데이트"],S:["#30a46c","간단한 업데이트"]},US=["긴급","진행","대기","취소","완료"],USC=["제작중","대기","완료"],MS=["진행중","일시멈춤","완료"];
 let uNew={grade:"S",status:"대기"};
 const rid=()=>Math.random().toString(36).slice(2,10);
@@ -1452,9 +1450,7 @@ function planView(){
  const items=plans.filter(x=>x.kind===k&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  const mF=dn(new Date(Y,M,1)),mL=dn(new Date(Y,M+1,0)),inM=items.filter(x=>pd(x.end)>=mF&&pd(x.start)<=mL),up=items.find(x=>pd(x.end)>=today);
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
- const dim=new Date(Y,M+1,0).getDate(),remD=mF>today?dim:mL<today?0:mL-today+1,pctB=Math.round(remD/dim*100),rng=Math.round(EV_KM*remD/dim);
- const carT=`<div class="tile car"><img class="carimg" src="car.png" alt="" width="76" height="41" decoding="async"><div class="cr"><small>현재 충전량</small><strong>${pctB}%<em>${rng}km</em></strong><div class="bat" title="남은 ${remD}일 / ${dim}일"><i style="width:${pctB}%"></i></div></div></div>`;
- const tiles=k==="work"?[[null,carT],["이번 달 일정",`${inM.length}건`],["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))],["이번 달 휴가",fmtD(inM.reduce((a,x)=>a+pdays(x),0))+"일"],["다가오는 휴가",upT]];
+ const tiles=k==="work"?[["이번 달 일정",`${inM.length}건`],["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))],["이번 달 휴가",fmtD(inM.reduce((a,x)=>a+pdays(x),0))+"일"],["다가오는 휴가",upT]];
  const off=(new Date(Y,M,1).getDay()-ws+7)%7,n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
  let g=`<div class="cal" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
  for(let w=0;w<n;w++){
