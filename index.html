@@ -117,6 +117,7 @@ dialog h2{margin:0 0 16px}
 .who{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;height:44px;background:var(--surf);width:100%;text-align:left}
 .who:hover{border-color:var(--g)}
 .gr[data-pid] .gname{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grip{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:4;width:22px;height:34px;display:flex;align-items:center;justify-content:center;color:#b8bdb2;cursor:grab;touch-action:none}.gr:hover .grip{color:var(--g)}
+.plist .pitem{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pitem.pcdrag{position:relative;z-index:30;opacity:.92;box-shadow:0 12px 30px rgba(20,40,10,.3);transition:none!important;cursor:grabbing;pointer-events:none}.pitem.pcdrop{outline:2px dashed var(--g);outline-offset:2px}
 .gr.tldrag{position:relative;z-index:30;opacity:.92;box-shadow:0 8px 22px rgba(20,40,10,.28);background:var(--surf);border-radius:12px}.gr.tldrag .grip{cursor:grabbing}.gr.tlb .gname{box-shadow:0 -2px 0 var(--g)}.gr.tla .gname{box-shadow:0 2px 0 var(--g)}.gr.tlb,.gr.tla{position:relative}
 .who .dot{width:10px;height:26px;border-radius:5px;flex:none}
 .who div{min-width:0;line-height:1.25}.who strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}.who small{color:var(--ink2);font-size:10px;white-space:nowrap}
@@ -533,7 +534,7 @@ function calendar(){
  return h+"</div></div>";
 }
 const tlKey=()=>"pms_tlord_"+((typeof myUid==="function"&&myUid())||""),tlGet=()=>{try{const a=JSON.parse(localStorage.getItem(tlKey())||"[]");return Array.isArray(a)?a:[]}catch(_){return[]}};
-const tlCmp=()=>{const o=tlGet(),ix=id=>{const i=o.indexOf(id);return i<0?1e9:i};return(a,b)=>ix(a.id)-ix(b.id)||a.start.localeCompare(b.start)};
+const tlCmp=()=>{const o=tlGet(),ix=id=>{const i=o.indexOf(id);return i<0?1e9:i};return(a,b)=>ix(a.id)-ix(b.id)||(a.start||"").localeCompare(b.start||"")};
 let tlD=null,tlDragAt=0;
 const tlClean=()=>{if(!tlD)return;const g=document.querySelector("#gantt");if(g)g.querySelectorAll(".gr").forEach(r=>{r.classList.remove("tldrag","tlb","tla");r.style.transform=""});tlD=null};
 document.addEventListener("pointerdown",e=>{if(view!=="dashboard"||layout!=="tl"||!e.target.closest)return;const g=e.target.closest("#gantt .gr[data-pid] .gname");if(!g)return;const grip=!!e.target.closest(".grip");if(e.pointerType==="touch"&&!grip)return;if(e.pointerType==="mouse"&&e.button>0)return;const row=g.parentNode;tlD={row,id:row.dataset.pid,y0:e.clientY,pid:e.pointerId,on:false,idx:-1}});
@@ -562,7 +563,7 @@ const isM=p=>p.type==="maintenance",isK=p=>p.type==="marketing",isO=p=>p.type===
 const dayKey=o=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+o))};
 function projectsView(){
  if(detailId){const p=cur();if(p){const h=detailView(p);return pEdit(projects.find(x=>x.id===p.id)||p)?h:`<div class="ro"><div class="robar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>읽기 전용</b> · 이 프로젝트의 멤버로 지정된 사람만 수정할 수 있습니다.</span></div>${h}</div>`}detailId=null}
- const L=[...projects].sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+ const L=[...projects].sort(tlCmp());
  const avOf=p=>{const M=mbrOf(p.id).map(m=>({name:m.name,photo:m.photo})),L2=M.length?M:[{name:userName()||"?"}],sh=L2.slice(0,2),x=L2.length-sh.length;return `<div class="avs" title="${esc(L2.map(m=>m.name||"").join(", "))}">${sh.map(m=>`<span class="av">${m.photo?`<img src="${esc(m.photo)}" alt="">`:esc((m.name||"?").trim().charAt(0).toUpperCase())}</span>`).join("")}${x>0?`<span class="av more">${x}+</span>`:""}</div>`};
  const FOLD='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',FLAG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>';
  const stOf=p=>{if(isO(p)||p.mstate){const m=p.mstate||"진행중";return [m,m==="일시멈춤"?"hold":m==="완료"?"done":"act"]}const g=pg(p),t=dayKey(0);return g>=100?["완료","done"]:p.start&&p.start>t?["예정","plan"]:p.end&&p.end<t?["지연","late"]:["진행중","act"]};
@@ -571,6 +572,17 @@ function projectsView(){
  const sec=(t,arr,hint,k)=>`<section class="psec"><div class="psh"><h3>${t}</h3><span>${arr.length}</span></div><div class="plist">${arr.map(cardOf).join("")}${NEWC(k)}</div></section>`;
  return L.length?sec("일반 프로젝트",L.filter(p=>!isM(p)&&!isK(p)),"",'general')+sec("관리형 프로젝트",L.filter(isM),"",'maintenance')+sec("마케팅 프로젝트",L.filter(isK),"",'marketing'):`<div class="empty">아직 프로젝트가 없습니다. 왼쪽의 Create new project 버튼으로 추가해 보세요.</div>`;
 }
+let pcD=null,pcAt=0;
+const pcClean=()=>{if(!pcD)return;clearTimeout(pcD.tm);document.querySelectorAll(".pitem").forEach(c=>{c.classList.remove("pcdrag","pcdrop");c.style.transform=""});pcD=null},pcStart=()=>{pcD.on=true;pcD.c.classList.add("pcdrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
+document.addEventListener("pointerdown",e=>{if(view!=="projects"||detailId||!e.target.closest)return;const c=e.target.closest(".plist .pitem");if(!c||(e.pointerType==="mouse"&&e.button>0))return;pcClean();pcD={c,id:c.dataset.id,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,touch:e.pointerType!=="mouse",tgt:null,tm:0};if(pcD.touch)pcD.tm=setTimeout(()=>{if(pcD&&pcD.c===c&&!pcD.on)pcStart()},380)});
+document.addEventListener("pointermove",e=>{const d=pcD;if(!d||e.pointerId!==d.pid)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;if(!d.on){const m=Math.hypot(dx,dy);if(d.touch){if(m>10)pcClean();return}if(m<7)return;pcStart()}
+ d.c.style.transform=`translate(${dx}px,${dy}px)`;let best=null,bd=1e12;[...d.c.parentNode.querySelectorAll(".pitem")].forEach(c=>{if(c===d.c)return;c.classList.remove("pcdrop");const b=c.getBoundingClientRect(),q=(b.left+b.width/2-e.clientX)**2+(b.top+b.height/2-e.clientY)**2;if(q<bd){bd=q;best=c}});d.tgt=best;if(best)best.classList.add("pcdrop")});
+document.addEventListener("touchmove",e=>{if(pcD&&pcD.on&&e.cancelable)e.preventDefault()},{passive:false});
+const pcEnd=(e,ok)=>{const d=pcD;if(!d||e.pointerId!==d.pid)return;clearTimeout(d.tm);if(d.on){pcAt=Date.now();if(ok&&d.tgt){const A=[...d.c.parentNode.querySelectorAll(".pitem")].map(c=>c.dataset.id),f=A.indexOf(d.id),t=A.indexOf(d.tgt.dataset.id);A.splice(f,1);A.splice(t,0,d.id);const F=projects.slice().sort(tlCmp()).map(p=>p.id),vs=new Set(A),slots=[];F.forEach((id,i)=>{if(vs.has(id))slots.push(i)});A.forEach((id,k)=>{F[slots[k]]=id});try{localStorage.setItem(tlKey(),JSON.stringify(F))}catch(_){}pcClean();render();return}}pcClean()};
+document.addEventListener("pointerup",e=>pcEnd(e,true));document.addEventListener("pointercancel",e=>pcEnd(e,false));
+document.addEventListener("click",e=>{if(Date.now()-pcAt<450){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("selectstart",e=>{if(pcD&&pcD.on)e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(pcD&&(pcD.on||pcD.touch)&&e.target.closest&&e.target.closest(".pitem"))e.preventDefault()});
 const RO_OK="[data-kb],#kbMine,.fold,.fold *,[data-kk],[data-kv],[data-uf],[data-upg],[data-dm],[data-instab],[data-insper],[data-usort],[data-mma=print],[data-mma=help],[data-mma=share],[data-mma=mail],[data-mma=dl],a,summary";
 function roInit(){const r=$("#main .ro");if(!r)return;r.querySelectorAll("input,textarea,select").forEach(e=>{e.disabled=true});r.querySelectorAll("textarea.mni").forEach(e=>{e.readOnly=true})}
 document.addEventListener("click",e=>{const t=e.target,r=t.closest&&t.closest(".ro");if(!r)return;const b=t.closest("button,[data-dedit],[data-lk],.mp,#memoView,label");if(!b||!r.contains(b))return;if(b.matches(RO_OK)||b.closest(RO_OK))return;e.preventDefault();e.stopPropagation();roBlock()},true);
