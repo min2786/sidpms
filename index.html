@@ -195,7 +195,7 @@ dialog h2{margin:0 0 16px}
 .nkbody{flex:1;min-height:0;display:flex}.nkside{width:150px;flex:none;overflow:auto;background:#f3f5f1;border-right:1px solid var(--line);padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}.nkside.off{display:none}
 .nkth{cursor:pointer;text-align:center;border-radius:8px;padding:4px}.nkth canvas{display:block;width:120px;height:auto;box-shadow:0 1px 5px rgba(0,0,0,.25);background:#fff}.nkth small{font-size:11px;color:var(--ink2)}.nkth.on{background:var(--g)}.nkth.on small{color:#fff;font-weight:700}
 .nkadd{border:1.5px dashed var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:12px;color:var(--gd);width:100%}.nkadd.dg{color:#b3402a}
-.nkscroll{flex:1;min-width:0;overflow:auto;padding:16px;background:#e7eaee}.nkpage{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 22px rgba(20,30,50,.22);line-height:0}
+.nkscroll{touch-action:pan-x pan-y;flex:1;min-width:0;overflow:auto;padding:16px;background:#e7eaee}.nkpage{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 22px rgba(20,30,50,.22);line-height:0}
 .nkpage canvas{position:absolute;left:0;top:0;touch-action:none}#nkLive{cursor:crosshair}.nkpage[data-tool=er] #nkLive{cursor:cell}.nkpage[data-tool=tx] #nkLive{cursor:text}
 .nktx{position:absolute;border:1.5px dashed var(--g);background:rgba(255,255,255,.75);resize:none;overflow:hidden;padding:0;margin:0;outline:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;z-index:3}
 @media(max-width:820px){.nktb{flex-wrap:nowrap;overflow-x:auto}.nked{height:calc(100vh - 170px);min-height:460px}.nkside{width:92px;padding:8px 6px}.nkth canvas{width:70px}.nkscroll{padding:8px}.nkti{width:110px}}
@@ -1591,18 +1591,27 @@ function nkEraseAt(x,y){const d=nkData();if(!d)return;const r=NPW.er[nk.wi],r2=r
  const near=s=>{const p=s.p;for(let i=0;i<p.length;i+=3){let ax=p[i],ay=p[i+1];if((ax-x)**2+(ay-y)**2<=r2)return true;if(i+3<p.length){const bx=p[i+3],by=p[i+4],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;if(L>0){let t=((x-ax)*dx+(y-ay)*dy)/L;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx-x,cy=ay+t*dy-y;if(cx*cx+cy*cy<=r2)return true}}}return false};
  const ks=d.strokes.filter(s=>!near(s)),kt=d.texts.filter(t=>{const b=nkTBox(t);return!(x>=t.x-r&&x<=t.x+b.w+r&&y>=t.y-r&&y<=t.y+b.h+r)});
  if(ks.length!==d.strokes.length||kt.length!==d.texts.length){if(!nk.er.pushed){nkPush();nk.er.pushed=true}d.strokes=ks;d.texts=kt;nk.er.changed=true;nkRedraw()}}
-function nkDown(e){const live=$("#nkLive");if(!live||e.target!==live)return;if(e.button>0&&e.pointerType==="mouse")return;nkTxCommit();
+const nkTp=new Map();let nkRaf=0;
+function nkZoomAt(nz,cx,cy){const sc=$("#nkScroll"),pg=$("#nkPage");if(!sc||!pg)return;nz=Math.max(.25,Math.min(3,nz));if(Math.abs(nz-nk.zoom)<.001)return;const r=pg.getBoundingClientRect(),z=nk.zoom,lx=(cx-r.left)/z,ly=(cy-r.top)/z;nk.zoom=nz;nkSize();nkRedraw();const r2=pg.getBoundingClientRect();sc.scrollLeft+=r2.left+lx*nz-cx;sc.scrollTop+=r2.top+ly*nz-cy}
+function nkPinchStart(){const[a,b]=[...nkTp.values()];if(nk.cur){nk.cur=null;const c=$("#nkLive"),x=c.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore()}nk.pan=null;nk.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:nk.zoom}}
+function nkPinchMove(){if(!nk.pinch||nkTp.size<2)return;const[a,b]=[...nkTp.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,nz=nk.pinch.z0*d/nk.pinch.d0;cancelAnimationFrame(nkRaf);nkRaf=requestAnimationFrame(()=>nkZoomAt(nz,cx,cy))}
+document.addEventListener("wheel",e=>{if(view!=="note"||!nk.nb||!e.ctrlKey||!e.target.closest||!e.target.closest("#nkScroll"))return;e.preventDefault();nkZoomAt(nk.zoom*Math.exp(-e.deltaY*.01),e.clientX,e.clientY)},{passive:false});
+function nkDown(e){const live=$("#nkLive");if(!live||e.target!==live)return;if(e.button>0&&e.pointerType==="mouse")return;
+ if(e.pointerType==="touch"){nkTp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(nkTp.size===2){nkTxCommit();live.setPointerCapture(e.pointerId);e.preventDefault();nkPinchStart();return}if(nkTp.size>2)return}
+ nkTxCommit();
  if(e.pointerType==="touch"&&!nk.finger){const s=$("#nkScroll");nk.pan={id:e.pointerId,x:e.clientX,y:e.clientY,l:s.scrollLeft,t:s.scrollTop};live.setPointerCapture(e.pointerId);e.preventDefault();return}
  const d=nkData();if(!d)return;e.preventDefault();live.setPointerCapture(e.pointerId);const[x,y]=nkXY(e);
  if(nk.tool==="tx"){const i=nkHit(d,x,y);if(i>=0){nk.drag={i,sx:x,sy:y,ox:d.texts[i].x,oy:d.texts[i].y,moved:false,id:e.pointerId}}else{nkTxOpen({x,y,s:"",c:nk.col,sz:NPW.tx[nk.wi]},-1)}return}
  if(nk.tool==="er"){nk.er={id:e.pointerId,pushed:false,changed:false};nkEraseAt(x,y);return}
  const pr=e.pointerType==="pen"&&e.pressure>0?e.pressure:.5;nk.cur={id:e.pointerId,t:nk.tool,c:nk.col,w:NPW[nk.tool][nk.wi],p:[Math.round(x*10)/10,Math.round(y*10)/10,Math.round(pr*100)/100]};nk.cur.pen=e.pointerType==="pen";live.style.opacity=nk.tool==="hl"?.35:1;nkLiveDraw()}
 function nkLiveDraw(){const c=$("#nkLive");if(!c||!nk.cur)return;const x=c.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();nkStroke(x,nk.cur,false)}
-function nkMove(e){if(nk.pan&&e.pointerId===nk.pan.id){const s=$("#nkScroll");s.scrollLeft=nk.pan.l-(e.clientX-nk.pan.x);s.scrollTop=nk.pan.t-(e.clientY-nk.pan.y);return}
+function nkMove(e){if(nkTp.has(e.pointerId)){nkTp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(nk.pinch){nkPinchMove();return}}
+ if(nk.pan&&e.pointerId===nk.pan.id){const s=$("#nkScroll");s.scrollLeft=nk.pan.l-(e.clientX-nk.pan.x);s.scrollTop=nk.pan.t-(e.clientY-nk.pan.y);return}
  if(nk.cur&&e.pointerId===nk.cur.id){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],p=nk.cur.p;(evs.length?evs:[e]).forEach(ev=>{const[x,y]=nkXY(ev),lx=p[p.length-3],ly=p[p.length-2];if((x-lx)**2+(y-ly)**2<1.2)return;const pr=ev.pointerType==="pen"&&ev.pressure>0?ev.pressure:.5;p.push(Math.round(x*10)/10,Math.round(y*10)/10,Math.round(pr*100)/100)});nkLiveDraw();return}
  if(nk.er&&e.pointerId===nk.er.id){const[x,y]=nkXY(e);nkEraseAt(x,y);return}
  if(nk.drag&&e.pointerId===nk.drag.id){const d=nkData(),[x,y]=nkXY(e),g=nk.drag;if(!g.moved&&Math.hypot(x-g.sx,y-g.sy)<4)return;if(!g.moved){nkPush();g.moved=true}d.texts=d.texts.map((t,j)=>j===g.i?{...t,x:g.ox+x-g.sx,y:g.oy+y-g.sy}:t);nkRedraw()}}
-function nkUp(e){if(nk.pan&&e.pointerId===nk.pan.id){nk.pan=null;return}
+function nkUp(e){if(nkTp.delete(e.pointerId)&&nk.pinch){if(nkTp.size<2)nk.pinch=null;return}
+ if(nk.pan&&e.pointerId===nk.pan.id){nk.pan=null;return}
  if(nk.cur&&e.pointerId===nk.cur.id){const s=nk.cur;nk.cur=null;const d=nkData(),live=$("#nkLive");if(live){const x=live.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,live.width,live.height);x.restore()}if(!d)return;delete s.id;delete s.pen;nkPush();d.strokes=[...d.strokes,s];const bg=$("#nkBg").getContext("2d");nkStroke(bg,s,true);nkDirty();nkSync();return}
  if(nk.er&&e.pointerId===nk.er.id){const c=nk.er.changed;nk.er=null;if(c){nkDirty();nkSync()}return}
  if(nk.drag&&e.pointerId===nk.drag.id){const g=nk.drag;nk.drag=null;const d=nkData();if(g.moved){nkDirty();nkSync()}else if(d&&d.texts[g.i])nkTxOpen(d.texts[g.i],g.i)}}
