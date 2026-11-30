@@ -190,6 +190,8 @@ dialog h2{margin:0 0 16px}
 .nkc{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);padding:0}.nkc[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--g)}
 .nkw{width:30px;height:30px;border:0;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}.nkw i{display:block;border-radius:50%;background:var(--ink2)}.nkw[aria-pressed=true]{background:var(--gt)}.nkw[aria-pressed=true] i{background:var(--gd)}
 .nksel{border:1px solid var(--line);border-radius:10px;height:34px;padding:0 8px;background:#fff;flex:none;font-size:13px}.nkzv{min-width:44px;text-align:center;font-size:12px;font-weight:700;color:var(--ink2);flex:none}.nksv{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap;flex:none;padding-left:8px}
+.nkfb .b{display:none}.nked.fs .nkfb .a{display:none}.nked.fs .nkfb .b{display:inline;color:#b3402a}.nked.fs .nkfb{background:#fdecea}
+.nked.fs{position:fixed;inset:0;z-index:60;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0}body.nkfs{overflow:hidden}
 .nkbody{flex:1;min-height:0;display:flex}.nkside{width:150px;flex:none;overflow:auto;background:#f3f5f1;border-right:1px solid var(--line);padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}.nkside.off{display:none}
 .nkth{cursor:pointer;text-align:center;border-radius:8px;padding:4px}.nkth canvas{display:block;width:120px;height:auto;box-shadow:0 1px 5px rgba(0,0,0,.25);background:#fff}.nkth small{font-size:11px;color:var(--ink2)}.nkth.on{background:var(--g)}.nkth.on small{color:#fff;font-weight:700}
 .nkadd{border:1.5px dashed var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:12px;color:var(--gd);width:100%}.nkadd.dg{color:#b3402a}
@@ -1508,7 +1510,7 @@ $("#pYes").onclick=async()=>{
 /* ===== Note (GoodNotes-style) ===== */
 const NKW=794,NKH=1123,NCOL=["#1f2937","#e5484d","#2563eb","#16a34a","#f59e0b","#9333ea","#facc15"],NCOV=["#7cb518","#2e9e6b","#14a8a0","#3b82f6","#6366f1","#a855f7","#ec4899","#f97316","#64748b"];
 const NTPL=[["blank","빈 종이"],["lined","줄 노트"],["grid","격자"],["dots","점 노트"]],NPW={pen:[2,4,8],hl:[12,18,28],er:[8,16,28],tx:[16,22,34]};
-let notes=[],nk={nb:null,pi:0,tool:"pen",col:NCOL[0],wi:1,zoom:null,side:true,finger:false,pg:{},h:{},dirty:{},nbDirty:false,tm:null,ed:null,drag:null,cur:null,er:null,pan:null,q:"",edit:null,cov:NCOV[0],ntpl:"blank"};
+let notes=[],nk={focus:false,fsReq:false,nb:null,pi:0,tool:"pen",col:NCOL[0],wi:1,zoom:null,side:true,finger:false,pg:{},h:{},dirty:{},nbDirty:false,tm:null,ed:null,drag:null,cur:null,er:null,pan:null,q:"",edit:null,cov:NCOV[0],ntpl:"blank"};
 const nkMine=()=>notes.filter(n=>!n.uid||!myUid()||n.uid===myUid()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
 const nkNb=()=>notes.find(n=>n.id===nk.nb),nkPg=()=>{const n=nkNb();return n&&n.pages[nk.pi]},nkData=()=>{const p=nkPg();return p&&nk.pg[p.id]};
 const nkIc={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',hl:'<path d="M9 15l6-7 3 3-7 6H9z"/><path d="M4 20h9"/>',er:'<path d="M9 20h10"/><path d="M5 14l8-8 5 5-6 6H8z"/>',tx:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',un:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',re:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'};
@@ -1520,7 +1522,7 @@ function nkLib(){const L=nkMine();
  <div class="nkgrid">${L.map(n=>`<div class="nkcard" data-nkopen="${esc(n.id)}" data-t="${esc((n.title||"").toLowerCase())}"><div class="nkcov" style="--c:${esc(n.color||NCOV[0])}"><i></i><b>${esc(n.title||"제목 없음")}</b></div><div class="nkmt"><span>${esc(n.title||"제목 없음")}</span><small>${(n.pages||[]).length}페이지 · ${new Date(n.updatedAt||n.at||Date.now()).toLocaleDateString("ko-KR")}</small></div><div class="nkact"><button data-nkedit="${esc(n.id)}" type="button" aria-label="이름·표지 수정">✎</button><button data-nkdel="${esc(n.id)}" type="button" aria-label="삭제">🗑</button></div></div>`).join("")}</div>
  ${L.length?"":'<p class="ikm" style="margin-top:18px">아직 노트가 없습니다. “+ 새 노트”로 시작해 보세요.</p>'}</div>`}
 function nkEditor(){const n=nkNb(),p=nkPg();
- return `<div class="nked"><div class="nktb"><button class="nkb" data-nkback type="button" title="노트 목록">‹ 목록</button><input class="nkti" id="nkTitle" value="${esc(n.title||"")}" maxlength="60" aria-label="노트 제목">
+ return `<div class="nked${nk.focus?" fs":""}"><div class="nktb"><button class="nkb" data-nkback type="button" title="노트 목록">‹ 목록</button><input class="nkti" id="nkTitle" value="${esc(n.title||"")}" maxlength="60" aria-label="노트 제목">
  <span class="nksep"></span><button class="nkb" data-nkundo type="button" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소">${nkI("un")}</button><button class="nkb" data-nkredo type="button" title="다시 실행 (Ctrl+Shift+Z)" aria-label="다시 실행">${nkI("re")}</button>
  <span class="nksep"></span>${[["pen","펜"],["hl","형광펜"],["er","지우개"],["tx","텍스트"]].map(([k,t])=>`<button class="nkb tl" data-nktool="${k}" type="button" title="${t}" aria-label="${t}">${nkI(k)}</button>`).join("")}
  <span class="nksep"></span><span class="nkcols">${NCOL.map(c=>`<button class="nkc" data-nkcol="${c}" type="button" style="background:${c}" aria-label="색 ${c}"></button>`).join("")}</span>
@@ -1528,7 +1530,7 @@ function nkEditor(){const n=nkNb(),p=nkPg();
  <span class="nksep"></span><select class="nksel" id="nkTpl" aria-label="종이 양식">${NTPL.map(([k,t])=>`<option value="${k}"${p&&p.tpl===k?" selected":""}>${t}</option>`).join("")}</select>
  <button class="nkb" data-nkfinger type="button" title="켜면 손가락으로도 그려요. 끄면 손가락은 화면 이동만 해요.">✋</button>
  <span class="nksep"></span><button class="nkb" data-nkzoom="-1" type="button" aria-label="축소">−</button><span class="nkzv" id="nkZv"></span><button class="nkb" data-nkzoom="1" type="button" aria-label="확대">＋</button><button class="nkb" data-nkfit type="button" title="너비에 맞춤">맞춤</button>
- <span class="nksep"></span><button class="nkb" data-nkpng type="button" title="현재 페이지를 이미지로 저장">PNG</button><button class="nkb" data-nkside type="button" title="페이지 목록">▤</button><span class="nksv" id="nkSv"></span></div>
+ <span class="nksep"></span><button class="nkb nkfb" data-nkfocus type="button" title="사이드바 없이 전체 화면으로 필기"><span class="a">⛶ 필기모드</span><span class="b">✕ 필기모드 종료</span></button><button class="nkb" data-nkpng type="button" title="현재 페이지를 이미지로 저장">PNG</button><button class="nkb" data-nkside type="button" title="페이지 목록">▤</button><span class="nksv" id="nkSv"></span></div>
  <div class="nkbody"><aside class="nkside" id="nkSide"></aside><div class="nkscroll" id="nkScroll"><div class="nkpage" id="nkPage"><canvas id="nkBg"></canvas><canvas id="nkLive"></canvas></div></div></div></div>`}
 function nkPaint(c,tpl,d,skip){c.fillStyle="#fff";c.fillRect(0,0,NKW,NKH);c.lineWidth=1;
  if(tpl==="lined"){c.strokeStyle="#d9e0ea";c.beginPath();for(let y=96;y<NKH-30;y+=32){c.moveTo(0,y+.5);c.lineTo(NKW,y+.5)}c.stroke();c.strokeStyle="#f3b4b4";c.beginPath();c.moveTo(72.5,0);c.lineTo(72.5,NKH);c.stroke()}
@@ -1543,6 +1545,11 @@ function nkStroke(c,s,commit){const p=s.p,n=p.length/3;if(!n)return;c.save();c.s
 const nkFont=sz=>`${sz}px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
 function nkText(c,t){c.save();c.font=nkFont(t.sz);c.fillStyle=t.c;c.textBaseline="top";String(t.s).split("\n").forEach((l,i)=>c.fillText(l,t.x,t.y+i*t.sz*1.35));c.restore()}
 function nkTBox(t){const c=$("#nkBg");if(!c)return{w:40,h:t.sz*1.35};const x=c.getContext("2d");x.save();x.font=nkFont(t.sz);const ls=String(t.s).split("\n"),w=Math.max(...ls.map(l=>x.measureText(l).width));x.restore();return{w,h:ls.length*t.sz*1.35}}
+function nkFocus(on){on=!!on;if(nk.focus===on&&document.body.classList.contains("nkfs")===on)return;nkTxCommit();nk.focus=on;document.body.classList.toggle("nkfs",on);const e=$(".nked");if(e)e.classList.toggle("fs",on);
+ try{if(on&&document.documentElement.requestFullscreen){nk.fsReq=true;document.documentElement.requestFullscreen().catch(()=>{nk.fsReq=false})}else if(!on&&document.fullscreenElement){nk.fsReq=false;document.exitFullscreen().catch(()=>{})}}catch(_){}
+ if(!on)nk.fsReq=false;setTimeout(()=>{if(!$("#nkScroll"))return;nkFit();nkSize();nkRedraw()},60)}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&nk.fsReq&&nk.focus){nk.fsReq=false;nkFocus(false)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nk.focus&&view==="note"&&!document.querySelector("dialog[open]")&&!(e.target.tagName==="TEXTAREA")){nkFocus(false)}});
 function nkSize(){const pg=$("#nkPage");if(!pg)return;const z=nk.zoom,d=window.devicePixelRatio||1;pg.style.width=NKW*z+"px";pg.style.height=NKH*z+"px";
  ["#nkBg","#nkLive"].forEach(s=>{const c=$(s);c.width=Math.round(NKW*z*d);c.height=Math.round(NKH*z*d);c.style.width=NKW*z+"px";c.style.height=NKH*z+"px";c.getContext("2d").setTransform(z*d,0,0,z*d,0,0)});const v=$("#nkZv");if(v)v.textContent=Math.round(z*100)+"%"}
 function nkRedraw(){const c=$("#nkBg"),p=nkPg();if(!c||!p)return;nkPaint(c.getContext("2d"),p.tpl,nkData(),nk.ed?nk.ed.i:-1)}
@@ -1608,18 +1615,18 @@ async function nkSaveDlg(){const t=$("#nbName").value.trim()||"제목 없는 노
  $("#dlgNb").close();try{if(db)await db.collection("notes").doc(n.id).set(nkDoc(n));else toast("데이터베이스에 연결되지 않았습니다. 이번 세션에서만 저장됩니다.")}catch(e){toast("노트를 저장하지 못했습니다.")}
  if(!nk.edit){nk.nb=n.id;nk.pi=0;nk.zoom=null;nk.h={};nk.pg={}}render()}
 function nkDelNb(id){const n=notes.find(x=>x.id===id);if(!n)return;confirmDel("노트를 삭제할까요?",`“${n.title||"제목 없음"}” 노트와 모든 페이지가 삭제됩니다.`,async()=>{notes=notes.filter(x=>x.id!==id);if(nk.nb===id)nk.nb=null;render();try{if(db){await db.collection("notes").doc(id).delete();for(const p of n.pages)await db.doc("notepg/"+p.id).delete()}}catch(e){toast("삭제하지 못했습니다.")}})}
-async function nkBack(){nkTxCommit();await nkFlush();nk.nb=null;nk.zoom=null;render()}
+async function nkBack(){nkTxCommit();nkFocus(false);await nkFlush();nk.nb=null;nk.zoom=null;render()}
 function nkAddPage(){nkTxCommit();const n=nkNb(),cur=nkPg();if(!n)return;const p={id:newId(),tpl:cur?cur.tpl:"blank"};n.pages=[...n.pages.slice(0,nk.pi+1),p,...n.pages.slice(nk.pi+1)];nk.pg[p.id]={strokes:[],texts:[]};nk.pi++;nk.dirty[p.id]=1;nkSaveNb();nkSide();nkRedraw();nkSync()}
 function nkDelPage(){const n=nkNb(),p=nkPg();if(!n||!p||n.pages.length<2)return;confirmDel("이 페이지를 삭제할까요?",`${nk.pi+1}페이지의 필기가 모두 삭제됩니다.`,async()=>{const id=p.id;n.pages=n.pages.filter(x=>x.id!==id);delete nk.pg[id];delete nk.h[id];delete nk.dirty[id];nk.pi=Math.min(nk.pi,n.pages.length-1);nkSaveNb();nkSide();await nkLoad(nk.pi);nkRedraw();nkSync();try{if(db)await db.doc("notepg/"+id).delete()}catch(e){}})}
 function nkPng(){nkTxCommit();const p=nkPg(),d=nkData();if(!p||!d)return;const c=document.createElement("canvas");c.width=NKW*2;c.height=NKH*2;const x=c.getContext("2d");x.setTransform(2,0,0,2,0,0);nkPaint(x,p.tpl,d);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${(nkNb().title||"note").replace(/[\\/:*?"<>|]/g,"_")}-${nk.pi+1}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})}
-document.addEventListener("click",e=>{if(view!=="note"){return}const t=e.target.closest&&e.target.closest("[data-nknew],[data-nkopen],[data-nkedit],[data-nkdel],[data-nkback],[data-nkundo],[data-nkredo],[data-nktool],[data-nkcol],[data-nkwi],[data-nkpick],[data-nkadd],[data-nkpdel],[data-nkzoom],[data-nkfit],[data-nkfinger],[data-nkside],[data-nkpng]");if(!t)return;const D=t.dataset;
+document.addEventListener("click",e=>{if(view!=="note"){return}const t=e.target.closest&&e.target.closest("[data-nknew],[data-nkopen],[data-nkedit],[data-nkdel],[data-nkback],[data-nkundo],[data-nkredo],[data-nktool],[data-nkcol],[data-nkwi],[data-nkpick],[data-nkadd],[data-nkpdel],[data-nkzoom],[data-nkfit],[data-nkfinger],[data-nkside],[data-nkpng],[data-nkfocus]");if(!t)return;const D=t.dataset;
  if("nknew"in D)return nkOpenDlg();if(D.nkedit){e.stopPropagation();return nkOpenDlg(D.nkedit)}if(D.nkdel){e.stopPropagation();return nkDelNb(D.nkdel)}
  if(D.nkopen){nk.nb=D.nkopen;nk.pi=0;nk.zoom=null;nk.h={};nk.pg={};nk.dirty={};render();return}
  if("nkback"in D)return nkBack();if("nkundo"in D)return nkUndo(false);if("nkredo"in D)return nkUndo(true);
  if(D.nktool){nkTxCommit();nk.tool=D.nktool;return nkSync()}if(D.nkcol){nk.col=D.nkcol;if(nk.tool==="er")nk.tool="pen";return nkSync()}if(D.nkwi){nk.wi=+D.nkwi;return nkSync()}
  if(D.nkpick){return nkShow(+D.nkpick)}if("nkadd"in D)return nkAddPage();if("nkpdel"in D)return nkDelPage();
  if(D.nkzoom){nk.zoom=Math.max(.25,Math.min(2.5,Math.round((nk.zoom+(+D.nkzoom)*.2)*20)/20));nkSize();nkRedraw();return}if("nkfit"in D){nkFit();nkSize();nkRedraw();return}
- if("nkfinger"in D){nk.finger=!nk.finger;return nkSync()}if("nkside"in D){nk.side=!nk.side;nkSync();return}if("nkpng"in D)return nkPng()});
+ if("nkfocus"in D)return nkFocus(!nk.focus);if("nkfinger"in D){nk.finger=!nk.finger;return nkSync()}if("nkside"in D){nk.side=!nk.side;nkSync();return}if("nkpng"in D)return nkPng()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nbcov]");if(b){nk.cov=b.dataset.nbcov;document.querySelectorAll("[data-nbcov]").forEach(x=>x.setAttribute("aria-pressed",x===b))}});
 document.addEventListener("input",e=>{if(e.target.id==="nkQ"){nk.q=e.target.value;const q=nk.q.trim().toLowerCase();document.querySelectorAll(".nkcard").forEach(c=>c.hidden=!!q&&!c.dataset.t.includes(q))}});
 document.addEventListener("change",e=>{if(view!=="note")return;if(e.target.id==="nkTitle"){const n=nkNb();if(n){n.title=e.target.value.trim()||"제목 없는 노트";nkSaveNb()}}
@@ -1637,7 +1644,7 @@ function render(){
  const g=$("#gantt");if(g&&scope==="month"){const o=dn(new Date())-dn(new Date(mon.getFullYear(),mon.getMonth(),1));g.scrollLeft=o>=0?Math.max(0,o*52-120):0}
  hydrateImgs();mmInit();foldInit();if(view==="settings")pushInit();if(view==="meeting")recInit();if(view==="admin"&&adm.st==="idle")admLoad();if(view==="req")reqInit();if(view==="help")helpInit();if(view==="note")nkInit();
 }
-function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","meeting","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit()}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
+function route(){const h=location.hash.slice(1);view=["dashboard","projects","plan","note","meeting","admin","settings","req","help"].includes(h)?h:"dashboard";if(nk.nb&&view!=="note"){try{nkTxCommit();nkFocus(false)}catch(_){}nkFlush()}if(view!=="projects"){detailId=null;jEdit=vEdit=null}dateEdit=null;render()}
 addEventListener("hashchange",route);
 
 /* dialog */
