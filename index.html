@@ -235,7 +235,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .mnlk{display:block;position:relative;margin:4px 0 0 28px;width:120px;height:90px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#eef0ee;text-decoration:none;cursor:pointer}.mnlk img{width:100%;height:100%;object-fit:cover;display:block}.mnlk span{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 3px;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mnim{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 0 28px}.mn .mnim .th{width:70px;height:70px;border-radius:9px}.mn .mnim .thx{width:18px;height:18px;font-size:12px;top:2px;right:2px}
 .mmt{position:relative}.mmsw{position:relative;display:inline-block}.mmsh{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:170px;background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(20,24,30,.18);padding:6px;display:none}.mmsh.on{display:block}.mmsh button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink)}.mmsh button:hover{background:var(--gt);color:var(--gd)}
-.mmhl{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink2)}.mmhl li{margin-bottom:6px}.mmhl b{color:var(--ink);margin-right:4px}.mmhint{display:block;margin-top:8px;color:var(--ink2);font-size:12px}
+#dlgN{max-width:520px;width:calc(100% - 32px)}.nbody{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.7;font-size:14px;max-height:55vh;overflow:auto;margin:4px 0 14px}.mmhl{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink2)}.mmhl li{margin-bottom:6px}.mmhl b{color:var(--ink);margin-right:4px}.mmhint{display:block;margin-top:8px;color:var(--ink2);font-size:12px}
 @media(max-width:560px){.mm{height:650px}.mmt button.mb{padding:6px 9px}}
 .jcard{margin-top:16px}.jcard .jform textarea{min-height:90px}
 .top h1 .ib{width:34px;height:34px;font-size:18px;flex:none}
@@ -378,6 +378,7 @@ input[type=range]::-moz-range-track{background:transparent}
  <div class="err" id="pErr" role="alert"></div>
  <div class="acts"><button class="btn del" id="pDel" hidden>삭제</button><button class="btn sec" id="pNo">취소</button><button class="btn" id="pYes">저장</button></div></dialog>
 <dialog id="dlgImg"><div class="lbf"><img id="bigImg" alt=""></div><button type="button" class="lbn lbp" id="lbPrev" aria-label="이전 사진">‹</button><button type="button" class="lbn lbx" id="lbNext" aria-label="다음 사진">›</button><span class="lbc" id="lbCnt"></span></dialog><input type="file" id="uFile" accept="image/*" multiple hidden>
+<dialog id="dlgN"><h2 id="nTitle">공지사항</h2><div id="nBody" class="nbody"></div><div class="acts"><button class="btn sec" id="nSnooze" type="button"></button><button class="btn" id="nClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgH"><h2>노드 사용 설명서</h2><ul class="mmhl"><li><b>글 입력</b> 노드를 더블클릭하면 입력할 수 있어요. Esc 또는 다른 곳을 누르면 끝나요.</li><li><b>단독 노드</b> 상단 "+ 단독 노드" 버튼이나 빈 곳 더블클릭으로 어디에도 연결되지 않은 노드를 만들어요. 나중에 네모를 끌어 연결할 수 있어요.</li><li><b>노드 추가</b> Enter = 같은 단계, Tab = 하위 노드 (입력 중이 아니어도 선택한 노드에서 동작).</li><li><b>선택·삭제</b> 빈 곳을 끌어 반투명 사각형으로 여러 노드를 선택(Shift/Ctrl = 추가), Del 키 또는 상단 삭제 버튼으로 삭제.</li><li><b>이동</b> 노드를 끌어 옮겨요. 여러 개를 선택했다면 함께 움직여요.</li><li><b>연결</b> 노드 양쪽 작은 네모를 다른 노드의 앞/끝으로 끌어 연결해요. 뒤쪽 네모를 빈 곳에 놓으면 새 하위 노드가 생겨요. 하위 노드는 여러 상위에 연결할 수 있고, 연결선을 누르면 해제돼요.</li><li><b>색상</b> 중심에서 갈라진 가지(A, B, C…)마다 색이 달라요. A와 그 하위(A-1, A-2…)는 같은 색이며, 색 버튼은 선택한 노드의 가지 전체에 적용돼요.</li><li><b>이미지</b> 노드에 끌어다 놓거나 선택 후 Ctrl+V.</li><li><b>미리보기</b> 유튜브/웹 주소를 쓰면 120px 미리보기가 나와요.</li><li><b>내보내기</b> 인쇄, 공유(메일·이미지 다운로드).</li></ul><div class="acts"><button class="btn" id="hClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgM"><h2 id="mTitle">멤버 관리</h2><div id="mBody"></div><div class="acts"><button class="btn" id="mClose" type="button">닫기</button></div></dialog>
 <dialog id="dlgC"><h2 id="cTitle">삭제할까요?</h2><p id="cMsg" style="margin:0;color:var(--ink2)"></p><div class="acts"><button class="btn sec" id="cNo">취소</button><button class="btn" id="cYes" style="background:#b3402a">삭제</button></div></dialog>
@@ -1087,10 +1088,10 @@ function admSeries(field){ // 기간별 마지막 값
 const sumSt=s=>Object.values(s||{}).reduce((a,o)=>a+(+o.bytes||0),0);
 const gauge=(v,l,label)=>{const r=Math.round(v/l*100);return `<div class="pbar wide" title="${r}%" style="margin-top:8px"><i style="width:${Math.min(100,r)}%;${r>=90?"background:#d23a40":r>=70?"background:#f5a524":""}"></i></div><small class="ikm">${label} · ${r}% 사용</small>`};
 function adminView(){
- const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["perm","권한 관리"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}<button class="btn sec sm" data-admreload>새로고침</button></div>`;
+ const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["perm","권한 관리"],["sys","시스템 설정"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}${A.tab==="sys"?"":`<button class="btn sec sm" data-admreload>새로고침</button>`}</div>`;
  if(A.st==="idle"||A.st==="loading")return `<div id="admwrap">${tabs}<div class="empty">불러오는 중…</div></div>`;
  if(A.st==="error")return `<div id="admwrap">${tabs}<section class="card"><h3>관리자 페이지를 열 수 없습니다</h3><p class="ikm" style="font-size:14px;line-height:1.6">${esc(A.err)}</p></section></div>`;
- return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():admPerm()}</div>`;
+ return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():A.tab==="sys"?admSys():admPerm()}</div>`;
 }
 function admUsage(){
  const u=adm.usage,st=sumSt(u.storage),cols=Object.entries(u.cols||{}).sort((a,b)=>b[1].bytes-a[1].bytes),bks=Object.entries(u.storage||{});
@@ -1142,6 +1143,30 @@ document.addEventListener("change",async e=>{
  if(t.dataset.admrole){try{await db.rpc("pms_set_role",{target:t.dataset.admrole,new_role:t.value});const m=adm.members.find(x=>x.id===t.dataset.admrole);if(m)m.role=t.value==="none"?null:t.value;toast("역할이 저장되었습니다")}catch(x){toast(/마지막 관리자/.test(String(x.message))?"마지막 관리자는 변경할 수 없습니다.":"저장하지 못했습니다: "+(x.message||x));try{adm.members=await db.rpc("pms_members")}catch(_){}render()}return}
  if(t.dataset.admacl){const[pid,uid]=t.dataset.admacl.split("|"),cur_=(acls[pid]||{}).members||{},m={...cur_,[uid]:t.value};if(t.value==="none")delete m[uid];acls[pid]={members:m};try{await db.collection("acl").doc(pid).set({members:m,updatedAt:Date.now()});toast("공유 설정이 저장되었습니다")}catch(x){toast("저장하지 못했습니다.")}render()}
 });
+/* notice popup */
+let notice={on:false,title:"",body:"",hours:24,at:0},noticeLoaded=false,nDraft=null;
+const NH=[[1,"1시간"],[3,"3시간"],[6,"6시간"],[12,"12시간"],[24,"24시간"],[48,"2일"],[72,"3일"],[168,"7일"]],nhL=h=>(NH.find(x=>x[0]===+h)||[0,h+"시간"])[1];
+const nKey="pms_notice";
+function nGet(){try{return JSON.parse(localStorage.getItem(nKey)||"{}")}catch(_){return {}}}
+let nSess=0;
+function noticeShow(force){const d=$("#dlgN");if(!d||!notice.on||!(notice.body||"").trim())return;if(!force){const g=nGet();if(nSess===notice.at||(g.at===notice.at&&g.until>Date.now()))return}if(d.open)return;
+ $("#nTitle").textContent=(notice.title||"").trim()||"공지사항";$("#nBody").textContent=notice.body;$("#nSnooze").textContent=nhL(notice.hours)+" 동안 닫기";$("#nSnooze").dataset.pv=force?"1":"";d.showModal()}
+function noticeUpd(){if(!noticeLoaded)return;if(!$("#dlgN").open)noticeShow();else if(!notice.on)$("#dlgN").close()}
+function admSys(){const n=nDraft||(nDraft={...notice});
+ return `<section class="card"><h3>공지사항</h3><p class="ikm" style="font-size:13px;line-height:1.6;margin:0 0 12px">사용 중이면 회원이 시스템에 접속할 때 팝업으로 내용을 보여줍니다. 내용을 수정해 저장하면 닫았던 회원에게도 다시 표시됩니다.</p>
+ <div class="fgrid" style="max-width:640px"><div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="nOn" style="width:18px;height:18px;margin:0" ${n.on?"checked":""}><label for="nOn" style="display:inline;cursor:pointer">공지사항 팝업 사용</label></div>
+ <label>제목 (선택)<input class="in" id="nTt" maxlength="60" placeholder="공지사항" value="${esc(n.title||"")}"></label>
+ <label>내용<textarea class="in" id="nTx" rows="8" maxlength="3000" placeholder="공지할 내용을 입력하세요">${esc(n.body||"")}</textarea></label>
+ <label>닫은 뒤 다시 표시되기까지의 시간<select class="in" id="nHr">${NH.map(([h,l])=>`<option value="${h}" ${+n.hours===h?"selected":""}>${l}</option>`).join("")}</select><small class="ikm">팝업 하단의 "○○ 동안 닫기" 버튼을 누르면 이 시간 동안 다시 뜨지 않습니다.</small></label></div>
+ <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nSave" type="button">저장</button><button class="btn sec" id="nPrev" type="button">미리보기</button></p>${notice.at?`<small class="ikm" style="display:block;margin-top:8px">마지막 저장 ${new Date(notice.at).toLocaleString("ko-KR")}</small>`:""}</section>`}
+const nRead=()=>({on:$("#nOn").checked,title:$("#nTt").value.trim(),body:$("#nTx").value.trim(),hours:+$("#nHr").value||24});
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#admwrap")&&/^n(Tt|Tx)$/.test(e.target.id||""))nDraft={...(nDraft||notice),...nRead()}});
+document.addEventListener("change",e=>{if(e.target.id==="nOn"||e.target.id==="nHr")nDraft={...(nDraft||notice),...nRead()}});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#nSave,#nPrev,#nSnooze,#nClose");if(!b)return;
+ if(b.id==="nSave"){const v=nRead();if(v.on&&!v.body){toast("공지 내용을 입력하세요");return}const n={...v,at:Date.now()};try{if(!db)throw 0;await db.doc("settings/notice").set(n);notice=n;nDraft={...n};nSess=n.at;toast("공지사항이 저장되었습니다")}catch(x){toast("공지사항을 저장하지 못했습니다.")}render();return}
+ if(b.id==="nPrev"){const v=nRead();if(!v.body){toast("공지 내용을 입력하세요");return}const o=notice;notice={...v,at:o.at};noticeShow(true);notice=o;return}
+ if(b.id==="nSnooze"){if(!b.dataset.pv){try{localStorage.setItem(nKey,JSON.stringify({at:notice.at,until:Date.now()+notice.hours*3600000}))}catch(_){}}$("#dlgN").close();return}
+ if(b.id==="nClose"){nSess=notice.at;$("#dlgN").close()}});
 /* plan */
 const PT={work:{"회의":5,"마감":7,"출장":6,"교육":2,"기타":4},vacation:{"연차":0,"반차":1,"병가":7,"경조사":6,"기타":4}};
 const PK={work:"회사 업무 스케줄",vacation:"개인 휴가 스케줄"};
@@ -1416,6 +1441,7 @@ async function startCloud(){
  db.collection("acl").onSnapshot(s=>{acls={};s.docs.forEach(d=>acls[d.id]=d.data());if(!$("#dlgM").open&&view==="projects"&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();if(view==="admin"&&adm.st==="ready"&&adm.tab==="perm"&&!(document.activeElement&&document.activeElement.tagName==="SELECT"))render()},fail);
  db.collection("meetings").onSnapshot(s=>{meetings=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="meeting"&&!mtEdit&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
  db.collection("plans").onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="plan"&&!$("#dlgP").open&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
+ db.doc("settings/notice").onSnapshot(s=>{if(s.exists)notice={on:false,title:"",body:"",hours:24,at:0,...s.data()};noticeLoaded=true;noticeUpd()},()=>{});
  db.doc("settings/main").onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};applyTheme()}settingsLoaded=true;if(view!=="settings")render()},fail);
 }
 (async()=>{
