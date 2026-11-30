@@ -116,6 +116,8 @@ dialog h2{margin:0 0 16px}
 .gname{position:sticky;left:0;z-index:3;width:210px;flex:none;background:var(--surf);padding:6px 12px 6px 10px}
 .who{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;height:44px;background:var(--surf);width:100%;text-align:left}
 .who:hover{border-color:var(--g)}
+.gr[data-pid] .gname{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grip{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:4;width:22px;height:34px;display:flex;align-items:center;justify-content:center;color:#b8bdb2;cursor:grab;touch-action:none}.gr:hover .grip{color:var(--g)}
+.gr.tldrag{position:relative;z-index:30;opacity:.92;box-shadow:0 8px 22px rgba(20,40,10,.28);background:var(--surf);border-radius:12px}.gr.tldrag .grip{cursor:grabbing}.gr.tlb .gname{box-shadow:0 -2px 0 var(--g)}.gr.tla .gname{box-shadow:0 2px 0 var(--g)}.gr.tlb,.gr.tla{position:relative}
 .who .dot{width:10px;height:26px;border-radius:5px;flex:none}
 .who div{min-width:0;line-height:1.25}.who strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}.who small{color:var(--ink2);font-size:10px;white-space:nowrap}
 .tl{position:relative;flex:none;height:56px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:var(--cw) 100%}
@@ -530,17 +532,28 @@ function calendar(){
  });
  return h+"</div></div>";
 }
+const tlKey=()=>"pms_tlord_"+((typeof myUid==="function"&&myUid())||""),tlGet=()=>{try{const a=JSON.parse(localStorage.getItem(tlKey())||"[]");return Array.isArray(a)?a:[]}catch(_){return[]}};
+const tlCmp=()=>{const o=tlGet(),ix=id=>{const i=o.indexOf(id);return i<0?1e9:i};return(a,b)=>ix(a.id)-ix(b.id)||a.start.localeCompare(b.start)};
+let tlD=null,tlDragAt=0;
+const tlClean=()=>{if(!tlD)return;const g=document.querySelector("#gantt");if(g)g.querySelectorAll(".gr").forEach(r=>{r.classList.remove("tldrag","tlb","tla");r.style.transform=""});tlD=null};
+document.addEventListener("pointerdown",e=>{if(view!=="dashboard"||layout!=="tl"||!e.target.closest)return;const g=e.target.closest("#gantt .gr[data-pid] .gname");if(!g)return;const grip=!!e.target.closest(".grip");if(e.pointerType==="touch"&&!grip)return;if(e.pointerType==="mouse"&&e.button>0)return;const row=g.parentNode;tlD={row,id:row.dataset.pid,y0:e.clientY,pid:e.pointerId,on:false,idx:-1}});
+document.addEventListener("pointermove",e=>{const d=tlD;if(!d||e.pointerId!==d.pid)return;const dy=e.clientY-d.y0;if(!d.on){if(Math.abs(dy)<7)return;d.on=true;d.row.classList.add("tldrag");try{d.row.setPointerCapture(e.pointerId)}catch(_){}}
+ e.preventDefault();d.row.style.transform=`translateY(${dy}px)`;const R=[...document.querySelectorAll("#gantt .gr[data-pid]")].filter(r=>r!==d.row);R.forEach(r=>r.classList.remove("tlb","tla"));let i=0;R.forEach(r=>{const b=r.getBoundingClientRect();if(b.top+b.height/2<e.clientY)i++});d.idx=i;if(R.length){if(i<R.length)R[i].classList.add("tlb");else R[R.length-1].classList.add("tla")}},{passive:false});
+const tlEnd=(e,ok)=>{const d=tlD;if(!d||e.pointerId!==d.pid)return;if(d.on&&ok&&d.idx>=0){const V=[...document.querySelectorAll("#gantt .gr[data-pid]")].map(r=>r.dataset.pid).filter(x=>x!==d.id);V.splice(d.idx,0,d.id);const F=projects.slice().sort(tlCmp()).map(p=>p.id),vs=new Set(V),slots=[];F.forEach((id,i)=>{if(vs.has(id))slots.push(i)});V.forEach((id,k)=>{F[slots[k]]=id});try{localStorage.setItem(tlKey(),JSON.stringify(F))}catch(_){}tlDragAt=Date.now();tlClean();render();return}if(d.on)tlDragAt=Date.now();tlClean()};
+document.addEventListener("pointerup",e=>tlEnd(e,true));document.addEventListener("pointercancel",e=>tlEnd(e,false));
+document.addEventListener("click",e=>{if(Date.now()-tlDragAt<450){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("selectstart",e=>{if(tlD&&tlD.on)e.preventDefault()});
 function timeline(){
  const today=dn(new Date());let first,n,cw;
  if(scope==="month"){first=dn(new Date(mon.getFullYear(),mon.getMonth(),1));n=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate();cw=52}
  else if(scope==="week"){first=dn(ws0());n=7;cw=120}
  else{first=dn(mon);n=1;cw=420}
  const last=first+n-1,U=i=>new Date((first+i)*864e5);
- const P=projects.filter(p=>p.start&&(p.end||isO(p))&&(isO(p)||pd(p.end)>=first)&&pd(p.start)<=last).sort((a,b)=>a.start.localeCompare(b.start));
+ const P=projects.filter(p=>p.start&&(p.end||isO(p))&&(isO(p)||pd(p.end)>=first)&&pd(p.start)<=last).sort(tlCmp());
  const days=Array.from({length:n},(_,i)=>{const k=U(i).getUTCDay();return `<div class="d ${first+i===today?"today":""} ${dcls(k)}"><span>${KN[k]} ${U(i).getUTCDate()}</span></div>`}).join("");
  const now=today>=first&&today<=last?`<div class="now" style="left:${(today-first)*cw+cw/2-1}px"></div>`:"";
  const rows=P.map(p=>{const M=isO(p),s=pd(p.start),e=M?last:pd(p.end),c=PAL[(p.color||0)%PAL.length],pct=pg(p),a=Math.max(s,first)-first,b=Math.min(e,last)-first+1;
-  return `<div class="gr"><div class="gname"><button class="who" data-id="${esc(p.id)}"><span class="dot" style="background:${c[0]}"></span><div><strong>${esc(p.name)}</strong><small>${M?fmt(p.start)+" ~ 관리":fmt(p.start)+" – "+fmt(p.end)}</small></div></button></div><div class="tl" style="width:${n*cw}px">${now}<button class="tbar${M?" thin":""}" data-id="${esc(p.id)}" title="${esc(p.name)}" style="left:${a*cw+2}px;width:${(b-a)*cw-4}px;background:${c[0]};color:${c[1]}"><i></i><span>${esc(p.name)}</span></button>${!M&&b<n?`<em class="pc" style="left:${b*cw+8}px">${pct}%</em>`:""}</div></div>`}).join("");
+  return `<div class="gr" data-pid="${esc(p.id)}"><div class="gname"><span class="grip" title="끌어서 순서 변경" aria-label="끌어서 순서 변경"><svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span><button class="who" data-id="${esc(p.id)}"><span class="dot" style="background:${c[0]}"></span><div><strong>${esc(p.name)}</strong><small>${M?fmt(p.start)+" ~ 관리":fmt(p.start)+" – "+fmt(p.end)}</small></div></button></div><div class="tl" style="width:${n*cw}px">${now}<button class="tbar${M?" thin":""}" data-id="${esc(p.id)}" title="${esc(p.name)}" style="left:${a*cw+2}px;width:${(b-a)*cw-4}px;background:${c[0]};color:${c[1]}"><i></i><span>${esc(p.name)}</span></button>${!M&&b<n?`<em class="pc" style="left:${b*cw+8}px">${pct}%</em>`:""}</div></div>`}).join("");
  return `<div class="gantt" id="gantt" style="--cw:${cw}px"><div class="gr gh"><div class="gname"></div><div class="tl" style="width:${n*cw}px">${days}</div></div>${rows||'<div class="empty">이 기간에 해당하는 프로젝트가 없습니다. 왼쪽의 Create new project 버튼으로 추가해 보세요.</div>'}</div>`;
 }
 function dashboardView(){return ctl()+(layout==="tl"?timeline():calendar())}
