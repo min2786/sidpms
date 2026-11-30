@@ -1502,7 +1502,7 @@ function planView(){
  const items=plans.filter(x=>x.kind===k&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  const mF=dn(new Date(Y,M,1)),mL=dn(new Date(Y,M+1,0)),inM=items.filter(x=>pd(x.end)>=mF&&pd(x.start)<=mL),up=items.find(x=>pd(x.end)>=today);
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
- const tiles=k==="work"?[["이번 달 일정",`${inM.length}건`],["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))],["이번 달 휴가",fmtD(inM.reduce((a,x)=>a+pdays(x),0))+"일"],["다가오는 휴가",upT]];
+ const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
  const off=(new Date(Y,M,1).getDay()-ws+7)%7,n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
  let g=`<div class="cal" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
  for(let w=0;w<n;w++){
