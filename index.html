@@ -242,7 +242,7 @@ nav a .nbadge{min-width:15px;height:15px;padding:0 4px;margin-left:-8px;font-siz
 @media(max-width:820px){.bpa,.btag{display:none}.pgrid{grid-template-columns:1fr}.nbadge,nav a .nbadge{position:absolute;top:0;right:calc(50% - 26px);margin:0}.nlist{max-height:none}}
 .hchat{display:flex;flex-direction:column;max-width:760px;height:calc(100vh - 150px);min-height:420px}.hlog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px 12px}.hmsg{display:flex;gap:8px;max-width:88%}.hmsg.me{align-self:flex-end}.hmsg.me span{background:var(--g);color:#fff;padding:9px 14px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.hav{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gt);color:var(--gd);display:grid;place-items:center;font-style:normal;font-weight:800}.hb>span{display:block;background:var(--surf);border:1px solid var(--line);padding:10px 14px;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}.hlink{display:inline-block;margin:6px 0 0 4px;font-size:12.5px;font-weight:700;color:var(--gd)}.hrel{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hrel small{color:var(--ink2);font-size:11px}.hrel button,.hsug button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}.hrel button:hover,.hsug button:hover{border-color:var(--g);background:var(--gt)}.hsug{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}.hform{display:flex;gap:8px}.hform .in{flex:1}
 @media(max-width:820px){.hchat{height:calc(100vh - 210px)}.hmsg{max-width:96%}}
-#dlgMem{width:min(440px,94vw)}.mmph{display:flex;align-items:center;gap:8px}#mmAv .av,#spAv .av{width:56px;height:56px;margin:0;font-size:20px;border:0}.mact{white-space:nowrap}.mact .btn+.btn{margin-left:6px}.mcell{display:flex;align-items:center;gap:10px}.mcell .av{margin:0;flex:none}.mown .lbl small{display:inline}.mown{padding-bottom:10px;border-bottom:1px solid var(--line)}.mbadge{flex:none;padding:4px 10px;border-radius:999px;background:var(--g);color:#fff;font-size:11px;font-weight:800;white-space:nowrap}.mmhl{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink2)}.mmhl li{margin-bottom:6px}.mmhl b{color:var(--ink);margin-right:4px}.mmhint{display:block;margin-top:8px;color:var(--ink2);font-size:12px}
+#dlgMem{width:min(440px,94vw)}.mmph{display:flex;align-items:center;gap:8px}#mmAv .av,#spAv .av{width:56px;height:56px;margin:0;font-size:20px;border:0}.mact{white-space:nowrap}.mact .btn+.btn{margin-left:6px}.mcell{display:flex;align-items:center;gap:10px}.mcell .av{margin:0;flex:none}.mown .lbl small{display:inline}.mown{padding-bottom:10px;border-bottom:1px solid var(--line)}.mbadge{flex:none;padding:4px 10px;border-radius:999px;background:var(--g);color:#fff;font-size:11px;font-weight:800;white-space:nowrap}.sgrp{display:flex;flex-direction:column;gap:16px;max-width:680px}.sset h3{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mmhl{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink2)}.mmhl li{margin-bottom:6px}.mmhl b{color:var(--ink);margin-right:4px}.mmhint{display:block;margin-top:8px;color:var(--ink2);font-size:12px}
 @media(max-width:560px){.mm{height:650px}.mmt button.mb{padding:6px 9px}}
 .jcard{margin-top:16px}.jcard .jform textarea{min-height:90px}
 .top h1 .ib{width:34px;height:34px;font-size:18px;flex:none}
@@ -647,17 +647,20 @@ function detailView(p){
   </section>`}`;
 }
 function settingsView(){
- return profCard()+`<div class="fgrid"><div><div class="lbl">테마 색상</div><div class="swrow">${THEMES.map((t,i)=>`<button class="sw" data-t="${i}" aria-pressed="${(settings.theme||0)===i}" aria-label="${t.n}" title="${t.n}" style="background:${t.g}"></button>`).join("")}</div></div>${myUid()?"":`<label>사용자 이름<input class="in" id="sWs" value="${esc(userName())}"></label>`}
+ const prof=profCard()||`<section class="card sset"><h3>내 프로필</h3><div class="fgrid" style="max-width:none"><label>사용자 이름<input class="in" id="sWs" value="${esc(userName())}"></label><small class="ikm">로그인하면 사진, 직급, 부서 등 프로필을 등록할 수 있습니다. 이름은 아래 시스템 옵션의 저장 버튼으로 저장됩니다.</small></div></section>`;
+ return `<div class="sgrp">${prof}
+ <section class="card sset"><h3>시스템 옵션</h3><div class="fgrid" style="max-width:none"><div><div class="lbl">테마 색상</div><div class="swrow">${THEMES.map((t,i)=>`<button class="sw" data-t="${i}" aria-pressed="${(settings.theme||0)===i}" aria-label="${t.n}" title="${t.n}" style="background:${t.g}"></button>`).join("")}</div></div>
  <label>한 주의 시작 요일<select class="in" id="sWk"><option value="0">일요일</option><option value="1" ${settings.weekStart===1?"selected":""}>월요일</option></select></label>
  <div><button class="btn" id="sSave">변경사항 저장</button></div>
  <hr style="border:0;border-top:1px solid var(--line);width:100%">
- <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec sm" href="#req" style="text-decoration:none">기능추가 요청</a><a class="btn sec sm" href="#admin" style="text-decoration:none">관리자 페이지 열기</a></p>
  <div id="pushBox"><div class="lbl">알림</div><small style="color:var(--ink2)">확인 중…</small></div>
+ <hr style="border:0;border-top:1px solid var(--line);width:100%">
+ <div><div class="lbl">바로가기</div><p style="margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec sm" href="#req" style="text-decoration:none">기능추가 요청</a><a class="btn sec sm" href="#help" style="text-decoration:none">사용 안내</a><a class="btn sec sm" href="#admin" style="text-decoration:none">관리자 페이지</a></p></div>
  ${(sbCfg()||{}).builtin?"":` <hr style="border:0;border-top:1px solid var(--line);width:100%">
  <div><div class="lbl">데이터베이스 연결 (Supabase)</div><small style="color:var(--ink2)">연결하지 않으면 Claude 클라우드 저장을 사용합니다. 입력값은 이 브라우저에만 저장됩니다.</small></div>
  <label>Project URL<input class="in" id="sbUrl" placeholder="https://xxxx.supabase.co" value="${esc((sbCfg()||{}).url||"")}"></label>
  <label>anon public key<input class="in" id="sbKey" type="password" placeholder="eyJ..." value="${esc((sbCfg()||{}).key||"")}"></label>
- <div style="display:flex;gap:8px"><button class="btn" id="sbSave">연결 저장</button><button class="btn sec" id="sbOff">연결 해제</button></div>`}</div>`;
+ <div style="display:flex;gap:8px"><button class="btn" id="sbSave">연결 저장</button><button class="btn sec" id="sbOff">연결 해제</button></div>`}</div></section></div>`;
 }
 const URLRE=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
 const hasUrl=t=>!!t&&(URLRE.lastIndex=0,URLRE.test(t));
@@ -1338,7 +1341,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 /* my profile (Settings) */
 let spPh;
 function profCard(){const u=myUid();if(!u)return"";const p=profiles[u]||{},ph=spPh===undefined?p.photo:spPh,me=getSession()||{};
- return `<section class="card" id="profcard" style="max-width:640px;margin-bottom:16px"><h3>내 프로필</h3><div class="fgrid" style="max-width:none">
+ return `<section class="card sset" id="profcard"><h3>내 프로필</h3><div class="fgrid" style="max-width:none">
  <div class="mmph"><span id="spAv">${avHtml({name:p.name||userName(),photo:ph})}</span><label class="btn sec sm" for="spFile" style="cursor:pointer">사진 ${ph?"변경":"등록"}</label><input type="file" id="spFile" accept="image/*" hidden><button class="btn sec sm" id="spPhDel" type="button" ${ph?"":"hidden"}>사진 삭제</button></div>
  <label>이름<input class="in" id="spName" maxlength="30" value="${esc(p.name||userName())}"></label>
  <label>이메일<input class="in" value="${esc(p.email||me.email||"")}" disabled></label>
