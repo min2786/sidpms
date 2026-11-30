@@ -1224,7 +1224,7 @@ let preads={};const NOTE_DAYS=30;
 const pNotes=()=>{const lim=Date.now()-NOTE_DAYS*864e5;return plans.filter(x=>x.at&&x.at>=lim&&x.start).sort((a,b)=>b.at-a.at)};
 const pUnread=()=>pNotes().filter(x=>!preads[x.id]).length;
 function badgeUpd(){const n=pUnread(),b=$("#planBadge");if(!b)return;b.textContent=n>99?"99+":n;b.hidden=!n}
-function noteBox(){const L=pNotes(),n=L.filter(x=>!preads[x.id]).length,d=at=>{const t=new Date(at);return String(t.getFullYear()).slice(2)+"."+String(t.getMonth()+1).padStart(2,"0")+"."+String(t.getDate()).padStart(2,"0")};
+function noteBox(){const L=pNotes().sort((a,b)=>(!!preads[a.id]-!!preads[b.id])||b.at-a.at),n=L.filter(x=>!preads[x.id]).length,d=at=>{const t=new Date(at);return String(t.getFullYear()).slice(2)+"."+String(t.getMonth()+1).padStart(2,"0")+"."+String(t.getDate()).padStart(2,"0")};
  return `<section class="pbox pn"><div class="row-ctl"><h2>새 일정 알림${n?` <span class="nbadge sm">${n}</span>`:""}</h2>${n?`<button class="btn sec sm" data-nread="all" type="button">모두 읽음</button>`:""}</div>
  <div class="nlist">${L.length?L.map(x=>{const c=pcol(x),rd=!!preads[x.id];return `<div class="nrow ${rd?"rd":""}"><span class="nic" style="background:${rd?"#d9dcd5":c[0]};color:${rd?"#8a8f98":c[1]}" title="${esc(x.type)}">${esc(x.type)}</span><div class="ntx" title="${esc(x.title)}"><b>${esc(x.title)}</b><small>${d(x.at)} 등록</small></div><button data-nread="${esc(x.id)}" type="button" ${rd?`class="nrb off" title="다시 누르면 안 읽음으로 되돌립니다" aria-pressed="true"`:`class="nrb" aria-pressed="false"`}>읽음</button></div>`}).join(""):`<small class="ikm">새 일정 알림이 없습니다.</small>`}</div></section>`}
 let preadBusy=0;
