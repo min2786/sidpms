@@ -78,3 +78,11 @@ GitHub Secrets (이미 등록한 `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`와 함�
 2. Supabase → Authentication → Providers → Google 켜기, Client ID와 Secret 입력.
 3. Supabase → Authentication → URL Configuration: Site URL과 Redirect URLs에 `https://min2786.github.io/sidpms/` 추가.
 
+
+## 수동 백업 · 복구
+
+관리자 페이지 → 시스템 설정 → "백업 · 복구"에서 ZIP 백업을 내려받고 같은 파일로 복구할 수 있습니다.
+- ZIP 구성: `manifest.json`, `db/<컬렉션>.json`(pms_docs 전체), `files/<경로>`(Storage `pms-images` 버킷의 모든 파일)
+- 복구는 같은 항목을 덮어쓰고(upsert) 백업 이후 만든 항목은 삭제하지 않습니다.
+- 로그인 계정(auth)·역할·가입 승인 정보는 포함되지 않습니다. 이 정보까지 필요하면 Supabase 대시보드 백업(Pro 플랜) 또는 `pg_dump`를 함께 사용하세요.
+- 복구 시 DB 웹훅(푸시 알림)이 설정되어 있으면 변경된 항목마다 알림이 갈 수 있습니다.

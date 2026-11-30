@@ -390,6 +390,10 @@ input[type=range]::-moz-range-track{background:transparent}
 .kbdrop{display:block;border:1.5px dashed #cfd6c2;border-radius:10px;padding:12px;text-align:center;color:var(--ink2);font-size:12.5px;cursor:pointer}.kbdrop.over{border-color:var(--g);background:var(--gt)}.kbdrop u{color:var(--gd)}.kbdrop small{display:block;margin-top:2px}
 .kbcm{display:flex;gap:10px;margin-bottom:10px}.kbcm .av{flex:none;margin:0}.kbcb{flex:1;min-width:0;background:var(--bg);border-radius:4px 12px 12px 12px;padding:8px 12px;position:relative}.kbcb small{color:var(--ink2);margin-left:6px}.kbcb p{margin:2px 0 0;word-break:break-all;white-space:pre-wrap}.kbcb .x{position:absolute;top:4px;right:6px;font-size:16px}
 .kbci{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}.kbci .in{flex:1}.kbdel{padding:0 18px 12px;text-align:right}
+.bkgrp{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.bkgrp>b{font-size:14px}.bkchk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}.bkchk input{margin:0}
+.bkfile{display:inline-flex;align-items:center;gap:8px;border:1px dashed #cfd6c2;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--ink2)}.bkfile input{display:none}.bkfile:hover{border-color:var(--g);color:var(--gd)}
+.bkinfo{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:var(--ink2)}.bkinfo b{color:var(--ink)}.bkerr{color:#c0392b}
+.bkprog{padding-top:8px;border-top:1px solid var(--line)}.bkbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:6px}.bkbar i{display:block;height:100%;background:var(--g);transition:width .2s}
 </style>
 </head>
 <body>
@@ -1109,13 +1113,91 @@ let nSess=0;
 function noticeShow(force){const d=$("#dlgN");if(!d||!notice.on||!(notice.body||"").trim())return;if(!force){const g=nGet();if(nSess===notice.at||(g.at===notice.at&&g.until>Date.now()))return}if(d.open)return;
  $("#nTitle").textContent=(notice.title||"").trim()||"공지사항";$("#nBody").textContent=notice.body;$("#nSnooze").textContent=nhL(notice.hours)+" 동안 닫기";$("#nSnooze").dataset.pv=force?"1":"";d.showModal()}
 function noticeUpd(){if(!noticeLoaded)return;if(!$("#dlgN").open)noticeShow();else if(!notice.on)$("#dlgN").close()}
+/* ===== 수동 백업 / 복구 (ZIP) ===== */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipDT(d){return[((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF]}
+async function zipBuild(entries,onP){ // entries: [{name, data:Uint8Array|Blob}]  (저장만 하고 압축은 하지 않음)
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;const[tm,dt]=zipDT(new Date());
+ for(let i=0;i<entries.length;i++){const e=entries[i],buf=new Uint8Array(e.data instanceof Blob?await e.data.arrayBuffer():e.data),nm=enc.encode(e.name),crc=crc32(buf),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,buf.length,true);h.setUint32(22,buf.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,nm,buf);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,buf.length,true);c.setUint32(24,buf.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(c.buffer,nm);off+=30+nm.length+buf.length;if(onP)onP(i+1,entries.length)}
+ let cds=0;cd.forEach(x=>cds+=x.byteLength||x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e.buffer],{type:"application/zip"})}
+async function zipRead(file){
+ const tl=Math.min(file.size,66000),tail=new DataView(await file.slice(file.size-tl).arrayBuffer());let p=-1;
+ for(let i=tl-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){p=i;break}
+ if(p<0)throw new Error("ZIP 파일이 아닙니다.");
+ const n=tail.getUint16(p+10,true),cdSize=tail.getUint32(p+12,true),cdOff=tail.getUint32(p+16,true);
+ if(n===0xFFFF||cdOff===0xFFFFFFFF)throw new Error("지원하지 않는 ZIP 형식입니다(ZIP64).");
+ const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),dec=new TextDecoder(),map=new Map();let q=0;
+ for(let i=0;i<n;i++){if(cd.getUint32(q,true)!==0x02014b50)throw new Error("ZIP 목록이 손상되었습니다.");
+  const method=cd.getUint16(q+10,true),crc=cd.getUint32(q+16,true),cs=cd.getUint32(q+20,true),us=cd.getUint32(q+24,true),nl=cd.getUint16(q+28,true),el=cd.getUint16(q+30,true),cl=cd.getUint16(q+32,true),lo=cd.getUint32(q+42,true),name=dec.decode(new Uint8Array(cd.buffer,q+46,nl));
+  map.set(name,{method,crc,cs,us,lo});q+=46+nl+el+cl}
+ const read=async name=>{const e=map.get(name);if(!e)throw new Error("백업 파일에 없는 항목입니다: "+name);const lh=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer()),st=e.lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);let b=file.slice(st,st+e.cs);
+  if(e.method===8){if(!window.DecompressionStream)throw new Error("이 브라우저는 압축된 ZIP을 읽을 수 없습니다. 앱에서 만든 백업 파일을 사용해 주세요.");b=await new Response(b.stream().pipeThrough(new window.DecompressionStream("deflate-raw"))).blob()}else if(e.method!==0)throw new Error("지원하지 않는 압축 방식입니다.");
+  if(crc32(new Uint8Array(await b.arrayBuffer()))!==e.crc)throw new Error("파일이 손상되었습니다: "+name);return b};
+ return{names:[...map.keys()],read}}
+let bkS={busy:false,file:null,man:null,msg:"",pct:0,err:""};
+function bkProg(msg,pct){bkS.msg=msg;if(pct!=null)bkS.pct=pct;const m=$("#bkMsg"),b=$("#bkBar");if(m)m.textContent=msg;if(b&&pct!=null)b.style.width=pct+"%"}
+const bkMB=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
+function bkDl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
+async function bkMake(){
+ if(!isAdm||!db||!db.bk||bkS.busy)return;const withF=$("#bkF").checked;bkS={...bkS,busy:true,err:""};$("#bkMake").disabled=true;if($("#bkRun"))$("#bkRun").disabled=true;
+ try{
+  bkProg("데이터를 불러오는 중…",2);const rows=await db.bk.docs(n=>bkProg(`데이터를 불러오는 중… ${n}건`,5));
+  const byCol={};rows.forEach(r=>{(byCol[r.col]=byCol[r.col]||[]).push({id:r.id,data:r.data,updated_at:r.updated_at})});
+  let files=[];if(withF){bkProg("파일 목록을 확인하는 중…",8);files=await db.bk.list("")}
+  const total=files.reduce((a,f)=>a+(f.size||0),0),entries=[],enc=new TextEncoder();
+  Object.entries(byCol).forEach(([c,a])=>entries.push({name:`db/${c}.json`,data:enc.encode(JSON.stringify(a))}));
+  let done=0,fail=[];for(const f of files){try{entries.push({name:"files/"+f.path,data:await db.bk.get(f.path)})}catch(e){fail.push(f.path)}done++;bkProg(`파일을 내려받는 중… ${done}/${files.length}`,10+Math.round(done/Math.max(1,files.length)*75))}
+  const man={app:"sid-pms",version:1,createdAt:new Date().toISOString(),createdBy:(getSession()||{}).email||"",origin:location.origin+location.pathname,docs:rows.length,collections:Object.fromEntries(Object.entries(byCol).map(([c,a])=>[c,a.length])),files:files.length-fail.length,fileBytes:total,withFiles:withF,failedFiles:fail};
+  entries.unshift({name:"manifest.json",data:enc.encode(JSON.stringify(man,null,1))});
+  bkProg("ZIP 파일을 만드는 중…",90);const z=await zipBuild(entries,(i,n)=>bkProg(`ZIP 파일을 만드는 중… ${i}/${n}`,90+Math.round(i/n*9)));
+  const d=new Date(),pad=n=>String(n).padStart(2,"0");bkDl(z,`sid-pms-backup-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.zip`);
+  bkProg(`완료 · 데이터 ${rows.length}건, 파일 ${man.files}개, ${bkMB(z.size)}${fail.length?` · 내려받지 못한 파일 ${fail.length}개`:""}`,100);toast("백업 파일을 만들었습니다")
+ }catch(e){bkS.err=String(e.message||e);bkProg("백업하지 못했습니다: "+bkS.err,0);toast("백업하지 못했습니다")}
+ finally{bkS.busy=false;const m=$("#bkMake");if(m)m.disabled=false;const r=$("#bkRun");if(r)r.disabled=false}
+}
+async function bkPick(f){
+ bkS={...bkS,file:null,man:null,err:""};if(!f){render();return}
+ try{const z=await zipRead(f),man=JSON.parse(await(await z.read("manifest.json")).text());if(man.app!=="sid-pms")throw new Error("sid-PMS 백업 파일이 아닙니다.");bkS.file=f;bkS.man=man;bkS.z=z}
+ catch(e){bkS.err=String(e.message||e)}
+ render()}
+async function bkRestore(){
+ if(!isAdm||!db||!db.bk||bkS.busy||!bkS.z)return;const z=bkS.z,man=bkS.man;bkS.busy=true;$("#bkMake").disabled=true;$("#bkRun").disabled=true;
+ try{
+  const cols=Object.keys(man.collections||{});let rows=[];
+  for(const c of cols){bkProg(`데이터를 읽는 중… ${c}`,3);const a=JSON.parse(await(await z.read(`db/${c}.json`)).text());a.forEach(x=>rows.push({col:c,id:x.id,data:x.data}))}
+  const fl=z.names.filter(n=>n.startsWith("files/")&&!n.endsWith("/"));let i=0,fail=0;
+  for(const n of fl){try{const b=await z.read(n);await db.storage.upload(n.slice(6),new Blob([b],{type:b.type||"application/octet-stream"}))}catch(e){fail++}i++;bkProg(`파일을 복구하는 중… ${i}/${fl.length}`,5+Math.round(i/Math.max(1,fl.length)*60))}
+  bkProg(`데이터를 복구하는 중… 0/${rows.length}`,70);
+  for(let k=0;k<rows.length;k+=100){await db.bk.put(rows.slice(k,k+100));bkProg(`데이터를 복구하는 중… ${Math.min(k+100,rows.length)}/${rows.length}`,70+Math.round(Math.min(k+100,rows.length)/rows.length*29))}
+  bkProg(`복구 완료 · 데이터 ${rows.length}건, 파일 ${fl.length-fail}개${fail?` (실패 ${fail}개)`:""}. 화면을 새로고침하면 모두 반영됩니다.`,100);toast("복구를 완료했습니다")
+ }catch(e){bkProg("복구하지 못했습니다: "+String(e.message||e),0);toast("복구하지 못했습니다")}
+ finally{bkS.busy=false;const m=$("#bkMake");if(m)m.disabled=false;const r=$("#bkRun");if(r)r.disabled=false}
+}
+function bkCard(){
+ const m=bkS.man;
+ return `<section class="card" id="bkCard" style="margin-top:16px"><h3>백업 · 복구</h3>
+ <p class="ikm" style="font-size:13px;line-height:1.6;margin:0 0 12px">프로젝트·일정·노트·요청 게시판 등 모든 데이터와 업로드한 파일(이미지·첨부)을 하나의 ZIP 파일로 내려받고, 같은 파일로 복구할 수 있습니다. 로그인 계정·권한·가입 승인 정보는 포함되지 않습니다.</p>
+ <div class="bkgrp"><b>백업 만들기</b><label class="bkchk"><input type="checkbox" id="bkF" checked> 파일(이미지·첨부)까지 포함</label><div><button class="btn" id="bkMake" type="button" ${bkS.busy?"disabled":""}>백업 ZIP 다운로드</button></div></div>
+ <div class="bkgrp"><b>복구하기</b><label class="bkfile"><input type="file" id="bkFile" accept=".zip,application/zip"> <span>${bkS.file?esc(bkS.file.name):"백업 ZIP 파일 선택"}</span></label>
+ ${bkS.err&&!bkS.busy?`<small class="bkerr">${esc(bkS.err)}</small>`:""}
+ ${m?`<div class="bkinfo"><b>${new Date(m.createdAt).toLocaleString("ko-KR")}</b> 백업${m.createdBy?` · ${esc(m.createdBy)}`:""}<br>데이터 ${m.docs}건 (${Object.entries(m.collections||{}).map(([c,n])=>`${esc(c)} ${n}`).join(", ")}) · 파일 ${m.files}개${m.fileBytes?` (${bkMB(m.fileBytes)})`:""}${m.withFiles?"":" · 파일 미포함"}</div><div><button class="btn dg" id="bkRun" type="button" ${bkS.busy?"disabled":""}>이 백업으로 복구</button></div>`:""}</div>
+ <div class="bkprog"><div class="bkbar"><i id="bkBar" style="width:${bkS.pct}%"></i></div><small id="bkMsg" class="ikm">${esc(bkS.msg)}</small></div></section>`}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;if(t.closest("#bkMake")){bkMake();return}
+ if(t.closest("#bkRun")){const m=bkS.man;if(!m)return;confirmDel("이 백업으로 복구할까요?",`${new Date(m.createdAt).toLocaleString("ko-KR")} 백업의 데이터 ${m.docs}건과 파일 ${m.files}개로 덮어씁니다. 같은 항목은 백업 내용으로 바뀌고, 백업 이후에 새로 만든 항목은 그대로 남습니다. 복구 전에 현재 상태를 먼저 백업해 두세요.`,bkRestore,"복구")}});
+document.addEventListener("change",e=>{if(e.target.id==="bkFile")bkPick(e.target.files[0])});
 function admSys(){const n=nDraft||(nDraft={...notice});
  return `<section class="card"><h3>공지사항</h3><p class="ikm" style="font-size:13px;line-height:1.6;margin:0 0 12px">사용 중이면 회원이 시스템에 접속할 때 팝업으로 내용을 보여줍니다. 내용을 수정해 저장하면 닫았던 회원에게도 다시 표시됩니다.</p>
  <div class="fgrid" style="max-width:640px"><div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="nOn" style="width:18px;height:18px;margin:0" ${n.on?"checked":""}><label for="nOn" style="display:inline;cursor:pointer">공지사항 팝업 사용</label></div>
  <label>제목 (선택)<input class="in" id="nTt" maxlength="60" placeholder="공지사항" value="${esc(n.title||"")}"></label>
  <label>내용<textarea class="in" id="nTx" rows="8" maxlength="3000" placeholder="공지할 내용을 입력하세요">${esc(n.body||"")}</textarea></label>
  <label>닫은 뒤 다시 표시되기까지의 시간<select class="in" id="nHr">${NH.map(([h,l])=>`<option value="${h}" ${+n.hours===h?"selected":""}>${l}</option>`).join("")}</select><small class="ikm">팝업 하단의 "○○ 동안 닫기" 버튼을 누르면 이 시간 동안 다시 뜨지 않습니다.</small></label></div>
- <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nSave" type="button">저장</button><button class="btn sec" id="nPrev" type="button">미리보기</button></p>${notice.at?`<small class="ikm" style="display:block;margin-top:8px">마지막 저장 ${new Date(notice.at).toLocaleString("ko-KR")}</small>`:""}</section>`}
+ <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nSave" type="button">저장</button><button class="btn sec" id="nPrev" type="button">미리보기</button></p>${notice.at?`<small class="ikm" style="display:block;margin-top:8px">마지막 저장 ${new Date(notice.at).toLocaleString("ko-KR")}</small>`:""}</section>${bkCard()}`}
 const nRead=()=>({on:$("#nOn").checked,title:$("#nTt").value.trim(),body:$("#nTx").value.trim(),hours:+$("#nHr").value||24});
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#admwrap")&&/^n(Tt|Tx)$/.test(e.target.id||""))nDraft={...(nDraft||notice),...nRead()}});
 document.addEventListener("change",e=>{if(e.target.id==="nOn"||e.target.id==="nHr")nDraft={...(nDraft||notice),...nRead()}});
@@ -1179,6 +1261,7 @@ const KB=[
 ["프로젝트 만들기","만들기 만들어 새 프로젝트 생성 create","왼쪽 메뉴의 **Create new project** 버튼이나 Projects 페이지의 각 구분(일반/관리형/마케팅) 첫 번째 점선 카드를 누르세요. 카드를 누르면 그 구분이 미리 선택된 만들기 창이 열립니다. 이름, 유형, 기간을 정하고 저장하면 됩니다.","#projects"],
 ["프로젝트 상태(진행중/일시멈춤/완료) 바꾸기","상태 진행중 일시멈춤 완료 멈춤 끝 종료 변경 알약","프로젝트 페이지 왼쪽 **프로젝트 상태** 카드에 진행중 / 일시멈춤 / 완료 버튼이 있습니다. 누르면 Projects 목록 카드의 상태 알약에도 바로 반영됩니다.","#projects"],
 ["D-day는 어디서 보나요?","디데이 d-day 남은 날 마감 기한 종료일","Projects 카드의 제목 아래에 종료일까지 남은 날이 D-day로 표시됩니다.","#projects"],
+["데이터 백업과 복구는 어떻게 하나요?","백업 복구 zip 다운로드 파일 이미지 첨부 관리자 시스템 설정","관리자 페이지 → **시스템 설정** 맨 아래 **백업 · 복구**에서 합니다. **백업 ZIP 다운로드**를 누르면 모든 데이터와 업로드한 파일(이미지·첨부)이 하나의 ZIP으로 내려받아집니다(파일 포함 여부 선택 가능). 복구는 **백업 ZIP 파일 선택** 후 **이 백업으로 복구**를 누릅니다. 같은 항목은 백업 내용으로 덮어쓰고, 백업 이후에 새로 만든 항목은 그대로 남습니다. 복구 전에 현재 상태를 먼저 백업해 두세요. 로그인 계정·권한·가입 승인 정보는 포함되지 않습니다.","#admin"],
 ["작업 보드(칸반)는 어떻게 쓰나요?","작업 보드 칸반 태스크 할일 댓글 파일 첨부 담당자 마감일 우선순위 끌어서","일반 프로젝트의 상세 화면(일일 진행일지 위)에 **작업 보드**가 있습니다. **+ 작업 추가**로 카드를 만들고, 카드를 끌어서 할 일 / 진행 중 / 완료로 옮깁니다. 카드를 누르면 오른쪽에 상세 패널이 열려 담당자·마감일·우선순위·설명을 수정하고, 파일을 끌어놓아 첨부하고(파일당 10MB, 작업당 10개, 이미지는 자동 압축), 댓글을 남길 수 있습니다. **내 작업만**을 누르면 내게 지정된 카드만 보입니다. 프로젝트 멤버가 아닌 회원은 읽기 전용으로 볼 수만 있습니다.","#projects"],
 ["프로젝트에 멤버를 공유하려면?","멤버 멤버추가 공유 열람 권한 초대 관리 아바타 프로필 사람","프로젝트 페이지 **프로젝트 상태** 카드의 '멤버' 줄에서 **관리** 버튼을 누르면 전체 회원이 이름 칩으로 나열되고, 눌러서 선택·해제하거나 전체 선택/전체 취소 후 저장할 수 있습니다. 멤버는 동그란 아이콘(이름 첫 글자)으로 보이고, 회원이 한 번 로그인해야 목록에 나타납니다. 모든 회원은 모든 프로젝트를 읽기 전용으로 볼 수 있고, 선택한 멤버(와 만든 사람, 관리자)만 글을 추가·수정·삭제할 수 있습니다. 선택되지 않은 회원에게는 '읽기 전용' 안내가 표시됩니다.","#projects"],
 ["섹션을 접고 펴려면?","접기 펴기 접고 + - 플러스 마이너스 섹션 숨기기 토글","프로젝트 페이지의 각 섹션 제목 앞 **+ / −** 아이콘을 누르면 접고 펼 수 있고, 상태는 기억됩니다. 프로젝트 상태 섹션은 해당되지 않습니다.","#projects"],
@@ -1667,7 +1750,7 @@ $("#save").onclick=async()=>{
  if(view!=="dashboard")location.hash="dashboard";else render();toast("프로젝트가 생성되었습니다");
 };
 let pendingDel=null;
-function confirmDel(title,msg,fn){pendingDel=fn;$("#cTitle").textContent=title;$("#cMsg").textContent=msg;$("#dlgC").showModal()}
+function confirmDel(title,msg,fn,yes){pendingDel=fn;$("#cYes").textContent=yes||"삭제";$("#cTitle").textContent=title;$("#cMsg").textContent=msg;$("#dlgC").showModal()}
 $("#cNo").onclick=()=>{pendingDel=null;$("#dlgC").close()};
 $("#cYes").onclick=async()=>{const f=pendingDel;pendingDel=null;$("#dlgC").close();if(f)await f()};
 $("#del").onclick=()=>{if(editId&&!pEditId(editId)){roBlock();return}const id=editId,p=projects.find(x=>x.id===id);confirmDel("이 프로젝트를 삭제할까요?",`“${p?p.name:""}” 프로젝트가 영구적으로 삭제됩니다.`,async()=>{
@@ -1778,7 +1861,13 @@ function makeSupabase(cfg){
  };
  const rpc=async(name,args)=>{const r=await fetch(`${cfg.url}/rest/v1/rpc/${name}`,{method:"POST",headers:await hdr(),body:JSON.stringify(args||{})});if(!r.ok){let m={};try{m=await r.json()}catch(x){}const e=new Error(m.message||m.hint||("RPC "+r.status));e.status=r.status;e.code=m.code;throw e}const t=await r.text();if(!t)return null;try{return JSON.parse(t)}catch(x){return null}};
  const fn=async(name,body)=>{const r=await fetch(`${cfg.url}/functions/v1/${name}`,{method:"POST",headers:await hdr(),body:JSON.stringify(body)});if(!r.ok){let m="";try{m=(await r.json()).error}catch(x){}throw new Error(m||"서버 함수 호출 실패("+r.status+") — Edge Function 배포를 확인하세요")}return r.json()};
- return{storage,fn,rpc,collection:col=>({onSnapshot:(cb,fail)=>watch(col,cb,fail),doc:id=>docRef(col,id||crypto.randomUUID())}),doc:path=>{const[c,i]=path.split("/");return docRef(c,i)}};
+ const bk={
+  async docs(onP){const out=[];for(let o=0;;o+=1000){const r=await fetch(`${T}?select=col,id,data,updated_at&order=col,id&limit=1000&offset=${o}`,{headers:await hdr()});await err(r);const a=await r.json();out.push(...a);if(onP)onP(out.length);if(a.length<1000)break}return out},
+  async list(prefix=""){const out=[];for(let o=0;;o+=1000){const r=await fetch(`${S}/object/list/${B}`,{method:"POST",headers:{...await sh(),"Content-Type":"application/json"},body:JSON.stringify({prefix,limit:1000,offset:o,sortBy:{column:"name",order:"asc"}})});await err(r);const a=await r.json();for(const x of a){const p=prefix?prefix+"/"+x.name:x.name;if(x.id===null||x.id===undefined)out.push(...await bk.list(p));else out.push({path:p,size:(x.metadata&&x.metadata.size)||0})}if(a.length<1000)break}return out},
+  async get(path){const r=await fetch(`${S}/object/authenticated/${B}/${path.split("/").map(encodeURIComponent).join("/")}`,{headers:await sh()});if(!r.ok)throw new Error("파일을 내려받지 못했습니다: "+path);return r.blob()},
+  async put(rows){const now=new Date().toISOString();for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100).map(x=>({col:String(x.col),id:String(x.id),data:x.data,updated_at:now}));const r=await fetch(`${T}?on_conflict=col,id`,{method:"POST",headers:{...await hdr(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(part)});await err(r)}}
+ };
+ return{storage,fn,rpc,bk,collection:col=>({onSnapshot:(cb,fail)=>watch(col,cb,fail),doc:id=>docRef(col,id||crypto.randomUUID())}),doc:path=>{const[c,i]=path.split("/");return docRef(c,i)}};
 }
 const SS="pms_session",getSession=()=>{try{return JSON.parse(localStorage.getItem(SS)||"null")}catch(x){return null}};
 const clearSession=()=>{try{localStorage.removeItem(SS)}catch(x){}};
