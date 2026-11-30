@@ -165,6 +165,8 @@ dialog h2{margin:0 0 16px}
 .ikin{display:grid;grid-template-columns:140px minmax(0,1fr) 64px;gap:8px}.ikin.p{grid-template-columns:140px minmax(0,1fr) minmax(0,1fr) 64px}.ikin .in{min-width:0;width:100%}
 @media(max-width:820px){.iaf{grid-template-columns:1fr 1fr}.iaf .aK,.iaf .aS{grid-column:1/-1}.iaf .btn{grid-column:1/-1;width:100%;padding:10px 0}.iaf.p .bT,.iaf.p .bU{grid-column:1/-1}.ikin,.ikin.p{grid-template-columns:1fr 1fr}.ikin .iR,.ikin .iD{grid-column:auto}.ikin .btn{grid-column:1/-1}.spk{margin-left:0}}
 .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:6px}.agrid .card{padding:16px}.astat{font-size:24px;font-weight:800;margin-top:4px;overflow-wrap:anywhere}.agrid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.adc{min-width:0}.adc b{display:block;font-size:13px}.admm select.in{padding:6px 8px;min-width:110px}
+.lvr{display:grid;grid-template-columns:110px 1fr 190px;gap:12px;align-items:center;padding:7px 0;font-size:13px}.lvn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvb{height:12px;border-radius:99px;background:#eceef2;overflow:hidden}.lvb i{display:block;height:100%;border-radius:99px;background:var(--g,#4f7cff)}.lvb i.over{background:#e5484d}.lvt{text-align:right;white-space:nowrap}.lvt em{font-style:normal;color:#7b8190;margin-left:4px}
+@media(max-width:820px){.lvr{grid-template-columns:70px 1fr;row-gap:2px}.lvt{grid-column:1/-1;text-align:left}}
 @media(max-width:820px){.agrid{grid-template-columns:1fr 1fr}.agrid2,.achs{grid-template-columns:1fr}.admm .hm{display:none}.admm select.in{min-width:0;width:100%}}
 .kk{margin-left:10px;border:0;border-radius:10px;background:#fee500;color:#181600;font-size:11px;font-weight:700;padding:4px 10px;vertical-align:middle}.kk:disabled{opacity:.5}.prow .kk.kp{margin:0 8px 0 0;flex:none;white-space:nowrap}
 .mseg{max-width:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}.mseg button{border:1.5px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 4px;font-weight:700;font-size:13px;color:var(--ink2)}.mseg button[data-mst="진행중"][aria-pressed=true]{border-color:#2e9e5b;background:#e3f4ea;color:#1f7a44}.mseg button[data-mst="일시멈춤"][aria-pressed=true]{border-color:#e5484d;background:#fde8e8;color:#b3262b}.mseg button[data-mst="완료"][aria-pressed=true]{border-color:#2b6fe0;background:#e6f0fd;color:#1a4fa8}
@@ -1297,11 +1299,16 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const RANKS=["사원","주임","대리","과장","차장","부장","이사","상무","전무","대표"];
 let memEd=null,memPh=undefined;
 const memName=m=>{const p=profiles[m.id]||{};return p.name||(m.email||"").split("@")[0]||"?"};
+function memLeave(M){const Y=new Date().getFullYear(),vac=plans.filter(x=>x.kind==="vacation"&&(x.type==="연차"||x.type==="반차")&&(x.start||"").slice(0,4)===String(Y));
+ const used=id=>vac.filter(x=>x.uid===id).reduce((a,x)=>a+pdays(x),0),un=vac.filter(x=>!M.some(m=>m.id===x.uid)).reduce((a,x)=>a+pdays(x),0);
+ const rows=M.map(m=>{const p=profiles[m.id]||{},t=p.leave!=null&&p.leave!==""?+p.leave:null,u=used(m.id),pc=t?Math.min(100,u/t*100):(u?100:0),cl=t&&u>t?" over":"";
+  return `<div class="lvr"><span class="lvn">${esc(memName(m))}</span><span class="lvb"><i class="${cl}" style="width:${pc.toFixed(1)}%"></i></span><span class="lvt">${fmtD(u)}일 / ${t!=null?fmtD(t)+"일":"미지정"}${t!=null?` <em>잔여 ${fmtD(Math.max(0,t-u))}일</em>`:""}</span></div>`}).join("");
+ return `<section class="card" style="margin-top:14px"><h3>연차 현황 <small class="ikm" style="display:inline">· ${Y}년 연차·반차 사용일수</small></h3>${rows||'<p class="ikm">회원이 없습니다.</p>'}${un?`<p class="ikm" style="font-size:12px;margin:10px 0 0">작성자가 기록되지 않은 기존 휴가 일정 ${fmtD(un)}일은 멤버별 그래프에 포함되지 않았습니다. (이후 등록분부터 작성자가 기록됩니다.)</p>`:""}</section>`}
 function admMem(){const M=adm.members||[],rows=M.map(m=>({m,p:profiles[m.id]||{}})).sort((a,b)=>memName(a.m).localeCompare(memName(b.m)));
  return `<section class="card"><h3>멤버 관리 <small class="ikm" style="display:inline">· 가입 회원 ${M.length}명</small></h3>
  <p class="ikm" style="font-size:13px;line-height:1.6;margin:0 0 10px">회원의 이름, 직급, 부서, 입사일, 연차 부여일수, 프로필 사진을 수정합니다. 이름과 프로필 사진은 프로젝트 멤버 표시 등에 그대로 쓰입니다.</p>
  <table class="ikT admm"><tr><th>회원</th><th>직급</th><th class="hm">부서</th><th class="hm">입사일</th><th>연차</th><th></th></tr>${rows.map(({m,p})=>`<tr><td><span class="mcell">${avHtml({name:memName(m),photo:p.photo})}<span><b>${esc(memName(m))}</b><small class="ikm" style="display:block">${esc(m.email||"")}</small></span></span></td><td>${esc(p.rank||"-")}</td><td class="hm">${esc(p.dept||"-")}</td><td class="hm">${p.joined?fmt(p.joined).slice(2):"-"}</td><td>${p.leave!=null&&p.leave!==""?esc(String(p.leave))+"일":"-"}</td><td class="mact"><button class="btn sec sm" data-memedit="${esc(m.id)}" type="button">수정</button>${m.id===myUid()?"":`<button class="btn sec sm dg" data-memdel="${esc(m.id)}" type="button">삭제</button>`}</td></tr>`).join("")||`<tr><td colspan="6">회원이 없습니다.</td></tr>`}</table>
- <p class="ikm" style="font-size:12px;line-height:1.6;margin:10px 0 0">프로필 정보는 로그인한 모든 회원이 읽을 수 있는 영역에 저장됩니다. 주민번호·연락처처럼 민감한 정보는 입력하지 마세요.</p></section>`}
+ <p class="ikm" style="font-size:12px;line-height:1.6;margin:10px 0 0">프로필 정보는 로그인한 모든 회원이 읽을 수 있는 영역에 저장됩니다. 주민번호·연락처처럼 민감한 정보는 입력하지 마세요.</p></section>${memLeave(M)}`}
 function memOpen(id){const m=(adm.members||[]).find(x=>x.id===id);if(!m)return;const p=profiles[id]||{};memEd=id;memPh=undefined;
  $("#mmTitle").textContent="멤버 정보 · "+(m.email||"");$("#mmName").value=p.name||memName(m);$("#mmRank").value=p.rank||"";$("#mmDept").value=p.dept||"";$("#mmJoin").value=p.joined||"";$("#mmLeave").value=p.leave!=null?p.leave:"";$("#mmErr").textContent="";memPv();$("#dlgMem").showModal()}
 function memPv(){const p=profiles[memEd]||{},ph=memPh===undefined?p.photo:memPh,nm=($("#mmName").value||"?");$("#mmAv").innerHTML=avHtml({name:nm,photo:ph});$("#mmPhDel").hidden=!ph}
@@ -1440,7 +1447,7 @@ $("#pYes").onclick=async()=>{
  if(!title&&k==="vacation")title=type+" 사용 신청합니다";
  if(!title||!s||!e){er.textContent="제목과 기간을 입력해 주세요.";return}
  if(e<s){er.textContent="종료일은 시작일 이후여야 합니다.";return}
- const old=plans.find(p=>p.id===planEdit),item={...(old||{}),id:planEdit||newId(),kind:k,title,type,start:s,end:e,note:$("#pN").value.trim(),at:old?old.at:Date.now()};if(k==="work")item.parts=[...plPick];else delete item.parts;
+ const old=plans.find(p=>p.id===planEdit),item={...(old||{}),id:planEdit||newId(),kind:k,title,type,start:s,end:e,note:$("#pN").value.trim(),at:old?old.at:Date.now()};if(k==="vacation"&&!item.uid&&myUid())item.uid=myUid();if(k==="work")item.parts=[...plPick];else delete item.parts;
  if(await savePlan(item)){plans=plans.some(p=>p.id===item.id)?plans.map(p=>p.id===item.id?item:p):[...plans,item];$("#dlgP").close();pmon=new Date(+s.slice(0,4),+s.slice(5,7)-1,1);render();toast(old?"일정이 수정되었습니다":"일정이 등록되었습니다")}
 };
 
