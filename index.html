@@ -60,7 +60,7 @@ main{padding:22px 28px 28px;min-width:0;display:flex;flex-direction:column;heigh
 .weeks{flex:1;display:flex;flex-direction:column}
 .wk{position:relative;flex:1 0 auto;border-top:1px solid var(--line)}
 .cell{border-left:1px solid var(--line);padding:6px 8px;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
-.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
+.cal.sq{min-height:0;flex:none}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
 .cell:hover{background:#fafcf5}
 .cell.o{color:#a4a99d;background:#fcfdfa}
 .cell em{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;padding:0 4px;font-weight:600}
@@ -1524,7 +1524,7 @@ function planView(){
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
  const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.uid===myUid()&&x.start.slice(0,4)===String(Y)&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
  const off=(new Date(Y,M,1).getDay()-ws+7)%7,n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
- let g=`<div class="cal" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
+ let g=`<div class="cal${k==="vacation"?" sq":""}" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
  for(let w=0;w<n;w++){
   const base=dn(new Date(Y,M,1-off+w*7)),lanes=[],bars=[];
   calItems.filter(x=>k==="work"||x.kind!=="vacation").forEach(x=>{const s0=pd(x.start),e0=pd(x.end);if(e0<base||s0>base+6)return;const a=Math.max(s0,base)-base,b=Math.min(e0,base+6)-base;let l=lanes.findIndex(z=>z<a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=b;
