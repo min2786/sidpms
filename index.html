@@ -825,10 +825,11 @@ const KT=[
 const PFT=[
  {k:"np",t:"새 프로젝트",s:"새 프로젝트가 만들어졌을 때 보내는 웹앱 알림",v:["프로젝트","유지관리"],dt:"새 프로젝트",d:"{프로젝트} {유지관리}",ex:{프로젝트:"SID 홈페이지",유지관리:"(유지관리)"}},
  {k:"up",t:"새 업데이트",s:"업데이트 보드에 새 업데이트가 등록되었을 때",v:["프로젝트","구분","내용"],dt:"{프로젝트} · {구분}",d:"{내용}",ex:{프로젝트:"SID 홈페이지",구분:"새 업데이트",내용:"메인 배너 교체"}},
- {k:"st",t:"업데이트 상태 변경",s:"업데이트 항목의 상태가 바뀌었을 때",v:["프로젝트","내용","이전","이후"],dt:"{프로젝트} · 상태 변경",d:"{내용}: {이전} → {이후}",ex:{프로젝트:"SID 홈페이지",내용:"메인 배너 교체",이전:"진행중",이후:"완료"}},
  {k:"ps",t:"프로젝트 상태 변경",s:"프로젝트 전체 상태가 바뀌었을 때",v:["프로젝트","이전","이후"],dt:"{프로젝트} · 프로젝트 상태",d:"{이전} → {이후}",ex:{프로젝트:"SID 홈페이지",이전:"진행중",이후:"완료"}},
- {k:"vr",t:"새 버전",s:"새 버전이 등록되었을 때",v:["프로젝트","버전","내용"],dt:"{프로젝트} · 새 버전 {버전}",d:"{내용}",ex:{프로젝트:"SID 홈페이지",버전:"v1.2.0",내용:"메인 배너 교체"}},
- {k:"ev",t:"새 일정",s:"프로젝트에 새 일정이 등록되었을 때",v:["프로젝트","날짜","내용"],dt:"{프로젝트} · 새 일정 ({날짜})",d:"{내용}",ex:{프로젝트:"SID 홈페이지",날짜:"2026-12-05",내용:"고객 미팅"}}];
+ {k:"ev",t:"프로젝트 새 일정",s:"프로젝트에 새 일정이 등록되었을 때",v:["프로젝트","날짜","내용"],dt:"{프로젝트} · 새 일정 ({날짜})",d:"{내용}",ex:{프로젝트:"SID 홈페이지",날짜:"2026-12-05",내용:"고객 미팅"}},
+ {k:"jr",t:"일일 진행일지",s:"프로젝트에 새 진행일지가 등록되었을 때",v:["프로젝트","날짜","내용"],dt:"{프로젝트} · 새 진행일지",d:"{내용}",ex:{프로젝트:"SID 홈페이지",날짜:"2026-12-01",내용:"시안 검토"}},
+ {k:"pw",t:"Plans 새 일정",s:"Plans 회사스케줄에 새 일정이 등록되었을 때",v:["회사명","유형","기간"],dt:"새 일정",d:"{회사명} · {유형}\n{기간}",ex:{회사명:"ABC㈜",유형:"촬영",기간:"26.12.08 ~ 26.12.10"}},
+ {k:"pv",t:"Plans 새 휴가",s:"휴가가 정식 등록(발행 포함)되었을 때",v:["이름","유형","기간"],dt:"새 휴가",d:"{이름} · {유형} {기간}",ex:{이름:"홍길동",유형:"연차",기간:"26.12.08 ~ 26.12.10"}}];
 let kf={items:[],active:{}},pfm={items:[],active:{}},kfEd=null,kfGrp="kakao";
 const KG={kakao:{doc:"settings/kakaoforms",T:KT,st:()=>kf,set:v=>{kf=v},push:false},push:{doc:"settings/pushforms",T:PFT,st:()=>pfm,set:v=>{pfm=v},push:true}};
 const kfAct=k=>{const id=kf.active&&kf.active[k];return id?kf.items.find(x=>x.id===id&&x.target===k):null};
@@ -1645,7 +1646,7 @@ async function pubPlan(id){
  },"발행","var(--gd)");
 }
 async function savePlan(x){
- const {id,...d}=x;d.updatedAt=Date.now();
+ const {id,...d}=x;d.updatedAt=Date.now();d.by=devId();
  try{if(db)await db.collection("plans").doc(id).set(d);else toast("데이터베이스에 연결되지 않았습니다. 이번 세션에서만 저장됩니다.");return true}
  catch(e){toast("저장하지 못했습니다. 보기 전용 권한일 수 있습니다.");return false}
 }
@@ -2352,7 +2353,7 @@ route();
 // ===== 웹푸시 알림 =====
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 const devId=()=>{try{let v=localStorage.getItem("pms_dev");if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem("pms_dev",v)}return v}catch(_){return"x"}};
-const PF=[["daily","매일 오전 9시 요약"],["np","새 프로젝트"],["up","새 업데이트·컨텐츠 (긴급 포함)"],["vr","새 버전업"],["ev","새 일정"],["st","상태 변경"]];
+const PF=[["daily","매일 오전 9시 요약"],["np","새 프로젝트"],["up","새 업데이트·컨텐츠 (긴급 포함)"],["ev","프로젝트 새 일정"],["jr","일일 진행일지"],["pw","Plans 새 일정"],["pv","Plans 새 휴가"]];
 const getPrefs=()=>{try{return JSON.parse(localStorage.getItem("pms_pf")||"{}")}catch(_){return{}}};
 const pushOK=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);

@@ -1,6 +1,6 @@
 // Supabase Edge Function: pms_docs 변경 시(Database Webhook) 호출되어 웹푸시를 즉시 발송합니다.
 import webpush from "npm:web-push@3.6.7";
-import {diffProject,fill} from "./diff.js";
+import {diffProject,diffPlan,fill} from "./diff.js";
 
 const env=(k:string)=>Deno.env.get(k)||"";
 const URL_=env("SUPABASE_URL"),KEY=env("SUPABASE_SERVICE_ROLE_KEY");
@@ -11,8 +11,13 @@ Deno.serve(async req=>{
   if(!env("WEBHOOK_SECRET")||req.headers.get("x-webhook-secret")!==env("WEBHOOK_SECRET"))return new Response("forbidden",{status:403});
   let p:any;try{p=await req.json()}catch{return new Response("bad request",{status:400})}
   const rec=p.record;
-  if(p.table!=="pms_docs"||!rec||rec.col!=="projects")return new Response("skip");
-  const raw=diffProject(p.old_record&&p.old_record.data,rec.data,p.type==="INSERT");
+  if(p.table!=="pms_docs"||!rec||(rec.col!=="projects"&&rec.col!=="plans"))return new Response("skip");
+  const isPlan=rec.col==="plans";
+  let who="";
+  if(isPlan&&rec.data&&rec.data.kind==="vacation"&&rec.data.uid){
+    try{const pr=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.profiles&id=eq.${encodeURIComponent(rec.data.uid)}&select=data`,{headers:H});const pj=pr.ok?await pr.json():[];who=(pj[0]&&pj[0].data&&(pj[0].data.name||""))||""}catch{}
+  }
+  const raw=isPlan?diffPlan(p.old_record&&p.old_record.data,rec.data,p.type==="INSERT",who):diffProject(p.old_record&&p.old_record.data,rec.data,p.type==="INSERT");
   if(!raw.length)return new Response("no change");
   // 관리자 "양식 설정 > 웹앱 발송 양식"에서 선택한 제목/내용 양식이 있으면 적용 (없으면 기본 문구)
   let pfm:any={};
@@ -31,9 +36,9 @@ Deno.serve(async req=>{
     if(!mine.length)return;
     const one=mine.length===1;
     const payload=JSON.stringify({
-      title:one?mine[0].title:`${rec.data.name||"프로젝트"} · 변경 ${mine.length}건`,
+      title:one?mine[0].title:`${isPlan?"Plans":(rec.data.name||"프로젝트")} · 변경 ${mine.length}건`,
       body:one?mine[0].body:mine.slice(0,4).map(i=>"• "+i.body).join("\n"),
-      url:"./#projects",tag:"sid-"+rec.id});
+      url:isPlan?"./#plan":"./#projects",tag:"sid-"+rec.id});
     try{await webpush.sendNotification(d.sub,payload);sent++}
     catch(e:any){if(e.statusCode===404||e.statusCode===410){gone++;await fetch(`${URL_}/rest/v1/pms_docs?col=eq.push&id=eq.${encodeURIComponent(s.id)}`,{method:"DELETE",headers:H})}}
   }));

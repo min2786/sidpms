@@ -11,12 +11,22 @@ export function diffProject(oldD,newD,isInsert){
   for(const u of newD.updates||[]){
     const o=oldU.get(u.id);
     if(!o)out.push({k:"up",f:"up",v:{프로젝트:nm,구분:u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
-    else if(o.status!==u.status)out.push({k:"st",f:"st",v:{프로젝트:nm,내용:cut(u.text,40),이전:o.status||"-",이후:u.status||"-"},title:`${nm} · 상태 변경`,body:`${cut(u.text,40)}: ${o.status||"-"} → ${u.status||"-"}`});
+    // (업데이트 상태 변경은 알림에서 제외)
   }
-  const ov=ids(oldD.versions);
-  for(const v of newD.versions||[])if(!ov.has(v.id))out.push({k:"vr",f:"vr",v:{프로젝트:nm,버전:v.ver||"",내용:cut(v.t)},title:`${nm} · 새 버전 ${v.ver||""}`,body:cut(v.t)});
+  // (새 버전은 알림에서 제외)
   const oe=ids(oldD.events);
   for(const e of newD.events||[])if(!oe.has(e.id))out.push({k:"ev",f:"ev",v:{프로젝트:nm,날짜:e.day||"",내용:cut(e.t)},title:`${nm} · 새 일정 (${e.day||""})`,body:cut(e.t)});
+  const oj=ids(oldD.journal);
+  for(const x of newD.journal||[])if(x.id&&!oj.has(x.id))out.push({k:"jr",f:"jr",v:{프로젝트:nm,날짜:x.day||"",내용:cut(x.t)},title:`${nm} · 새 진행일지`,body:cut(x.t)});
   if(oldD.mstate&&newD.mstate&&oldD.mstate!==newD.mstate)out.push({k:"st",f:"ps",v:{프로젝트:nm,이전:oldD.mstate,이후:newD.mstate},title:`${nm} · 프로젝트 상태`,body:`${oldD.mstate} → ${newD.mstate}`});
   return out;
+}
+
+// Plans(일정/휴가) 문서: "정식 등록된 순간"(새로 생성되거나 휴가 계획이 발행됨)만 알림으로 만듭니다.
+export function diffPlan(oldD,newD,isInsert,who){
+  if(!newD||!newD.start||!newD.end||newD.plan)return [];
+  if(!(isInsert||!oldD||oldD.plan))return [];
+  const d=x=>String(x).slice(2).replace(/-/g,"."),r=newD.start===newD.end?d(newD.start):`${d(newD.start)} ~ ${d(newD.end)}`;
+  if(newD.kind==="vacation"){const ty=newD.type+(newD.type==="반차"&&newD.half?`(${newD.half})`:"");return [{k:"pv",f:"pv",v:{이름:who||"",유형:ty,기간:r},title:"새 휴가",body:`${who?who+" · ":""}${ty} ${r}`}]}
+  return [{k:"pw",f:"pw",v:{회사명:newD.title||"",유형:newD.type||"",기간:r},title:"새 일정",body:`${newD.title||""}${newD.type?" · "+newD.type:""}\n${r}`}];
 }
