@@ -20,6 +20,7 @@ for(const {data:p} of projects){
 }
 for(const {data:x} of plans)if(x&&x.start&&x.end&&x.start<=today&&today<=x.end)lines.push(`🗓 ${x.title}`);
 console.log("항목",lines.length,"구독",subs.length);
+if(lines.length){try{await fetch(`${U}/rest/v1/pms_docs`,{method:"POST",headers:{...H,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{col:"notifs",id:"daily-"+today,data:{k:"daily",sub:"",title:`SID 오늘 알림 (${lines.length}건)`,body:lines.slice(0,6).join("\n")+(lines.length>6?`\n외 ${lines.length-6}건`:""),url:"./#projects",by:"",at:Date.now(),src:"Dashboard"}}])})}catch(e){console.warn("알림 기록 실패",e.message)}}
 if(!lines.length||!subs.length)process.exit(0);
 const payload=JSON.stringify({title:`SID 오늘 알림 (${lines.length}건)`,body:lines.slice(0,6).join("\n")+(lines.length>6?`\n외 ${lines.length-6}건`:""),url:"./#projects",tag:"sid-"+today});
 let ok=0,gone=0;
