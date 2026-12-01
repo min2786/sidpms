@@ -60,7 +60,7 @@ main{padding:22px 28px 28px;min-width:0;display:flex;flex-direction:column;heigh
 .weeks{flex:1;display:flex;flex-direction:column}
 .wk{position:relative;flex:1 0 auto;border-top:1px solid var(--line)}
 .cell{border-left:1px solid var(--line);padding:6px 8px;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
-.cal.sq{min-height:0;flex:none}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
+.cal.sq{min-height:0;flex:none;width:50%;min-width:min(100%,360px)}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
 .cell:hover{background:#fafcf5}
 .cell.o{color:#a4a99d;background:#fcfdfa}
 .cell em{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;padding:0 4px;font-weight:600}
@@ -1533,7 +1533,7 @@ function planView(){
   let cells="",hasV=0;for(let c=0;c<7;c++){const d=new Date(Y,M,1-off+w*7+c),dv=dn(d),vs=k!=="vacation"?[]:calItems.filter(x=>x.kind==="vacation"&&pd(x.start)<=dv&&pd(x.end)>=dv);if(vs.length)hasV=1;
    const bg=vs.map(x=>{const c0=`color-mix(in srgb,${pcol(x)[0]} 62%,#fff)`;return x.type==="반차"&&x.start===x.end?(x.half==="오후"?`linear-gradient(to bottom right,transparent 50%,${c0} 50%)`:`linear-gradient(to bottom right,${c0} 50%,transparent 50%)`):`linear-gradient(${c0},${c0})`}).join(","),
    lb=vs.slice(0,2).map(x=>`<span class="cvl" data-pid="${esc(x.id)}">${esc(x.type+(x.type==="반차"&&x.half?`(${x.half})`:"")+(k==="work"&&x.uid&&profiles[x.uid]?"/"+pNm(x.uid):""))}</span>`).join("")+(vs.length>2?`<span class="cvl">+${vs.length-2}</span>`:"");
-   cells+=`<div class="cell ${d.getMonth()!==M?"o":""} ${dv===today?"t":""} ${dcls(d.getDay())}" data-d="${iso(d)}"${bg?` style="background-image:${bg}"`:""}><em>${d.getDate()===1?(d.getMonth()+1)+"월 1일":d.getDate()}</em>${lb?`<div class="cvs">${lb}</div>`:""}</div>`}
+   cells+=`<div class="cell ${d.getMonth()!==M?"o":""} ${dv===today?"t":""} ${dcls(d.getDay())}" data-d="${iso(d)}"${bg?` style="background-image:${bg}"`:""}><em>${d.getDate()===1?(d.getMonth()+1)+(k==="vacation"?"/1":"월 1일"):d.getDate()}</em>${lb?`<div class="cvs">${lb}</div>`:""}</div>`}
   g+=`<div class="wk" style="min-height:${Math.max(96,42+lanes.length*30)+(hasV?30:0)}px">${cells}<div class="ev">${bars.join("")}</div></div>`;
  }
  g+="</div></div>";
