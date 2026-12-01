@@ -2354,13 +2354,27 @@ async function authCall(cfg,path,body){
  if(!r.ok)throw Object.assign(new Error(j.error_description||j.msg||j.message||"요청에 실패했습니다."),{status:r.status});
  return j;
 }
+var _rf=null;
 async function freshToken(cfg){
  const s=getSession();if(!s)return null;
  if(s.expires_at-60>Date.now()/1000)return s.access_token;
- try{const r=await authCall(cfg,"token?grant_type=refresh_token",{refresh_token:s.refresh_token});return setSession(r).access_token}
- catch(e){if(e.status>=400&&e.status<500){clearSession();return null}return s.access_token}
+ if(_rf)return _rf;   // 동시에 여러 요청이 와도 갱신은 한 번만 (갱신 토큰은 1회용)
+ const run=async()=>{
+  const cur=getSession();if(!cur)return null;
+  if(cur.expires_at-60>Date.now()/1000)return cur.access_token;   // 다른 탭이 이미 갱신함
+  try{const r=await authCall(cfg,"token?grant_type=refresh_token",{refresh_token:cur.refresh_token});return setSession(r).access_token}
+  catch(e){
+   const now=getSession();
+   if(now&&now.refresh_token!==cur.refresh_token&&now.expires_at-60>Date.now()/1000)return now.access_token;   // 그 사이 다른 곳에서 갱신됨
+   if([400,401,403,422].includes(e.status)){clearSession();return null}   // 진짜 만료/무효일 때만 로그아웃 (429·서버오류·오프라인은 유지)
+   return cur.access_token;
+  }};
+ _rf=(navigator.locks?navigator.locks.request("pms_auth",run):run()).finally(()=>{_rf=null});
+ return _rf;
 }
 async function logout(){const c=sbCfg(),s=getSession();clearSession();if(c&&s){try{await fetch(c.url+"/auth/v1/logout",{method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+s.access_token}})}catch(x){}}location.reload()}
+try{document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const c=sbCfg();if(c&&getSession())freshToken(c).catch(()=>{})})}catch(_){}
+try{if(getSession()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(_){}
 function showLogin(cfg){
  let mode="in";const L=$("#login");L.hidden=false;
  const draw=(msg,ok)=>{
