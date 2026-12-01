@@ -1,8 +1,9 @@
 // GitHub Actions에서 매일 실행: 오늘 일정/마감 임박 항목을 모아 구독된 기기로 웹푸시 발송.
 import webpush from "web-push";
 const {SUPABASE_URL:U,SUPABASE_SERVICE_KEY:K,VAPID_PUBLIC:PUB,VAPID_PRIVATE:PRV}=process.env;
-const SUBJ=process.env.VAPID_SUBJECT||"mailto:admin@example.com",SITE=process.env.SITE_URL||"https://min2786.github.io/sidpms/";
+const SUBJ_RAW=(process.env.VAPID_SUBJECT||"").trim(),SUBJ=/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/.test(SUBJ_RAW)?SUBJ_RAW:"mailto:admin@example.com",SITE=process.env.SITE_URL||"https://min2786.github.io/sidpms/";
 if(!U||!K||!PUB||!PRV){console.error("환경변수(SUPABASE_URL/SUPABASE_SERVICE_KEY/VAPID_PUBLIC/VAPID_PRIVATE)가 필요합니다.");process.exit(1)}
+if(SUBJ_RAW&&SUBJ!==SUBJ_RAW)console.warn("VAPID_SUBJECT 값이 올바른 형식(mailto:이메일 또는 https://주소)이 아니어서 기본값을 사용합니다. GitHub Secret을 다시 입력해 주세요.");
 webpush.setVapidDetails(SUBJ,PUB,PRV);
 const H={apikey:K,Authorization:"Bearer "+K};
 const get=async c=>{const r=await fetch(`${U}/rest/v1/pms_docs?col=eq.${c}&select=id,data`,{headers:H});if(!r.ok)throw new Error(c+" "+r.status);return r.json()};
