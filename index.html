@@ -471,7 +471,7 @@ button.gd,button.thx,button.lbn,button.qx,button.nrx,.nkact button,.fab,.nkb,.nk
 </dialog>
 <dialog id="dlgE"><h2 id="eTitle">일정 추가</h2><div class="fgrid" style="max-width:none"><label>날짜<input class="in" id="eDay" type="date"></label><label>제목<input class="in" id="eText" maxlength="100" placeholder="예: 클라이언트 미팅"></label></div><div class="acts"><button class="btn sec" id="eNo">취소</button><button class="btn" id="eYes">저장</button></div></dialog>
 <dialog id="dlgP"><h2 id="pHead">일정 추가</h2><div class="fgrid" style="max-width:none">
- <div class="lvbox" id="pLv" hidden aria-live="polite"><div class="lvg"><div class="lvc rem"><small>남은 연차</small><b id="lvRem">-</b></div><div class="lvc"><small>사용 연차</small><b id="lvUsed">-</b></div><div class="lvc"><small>총 연차</small><b id="lvTot">-</b></div></div><p class="lvmsg" id="lvMsg"></p></div>
+ <div class="lvbox" id="pLv" hidden aria-live="polite"><div class="lvg"><div class="lvc rem"><small>신청 연차</small><b id="lvReq">-</b></div><div class="lvc"><small>사용 연차</small><b id="lvUsed">-</b></div><div class="lvc"><small>남은 연차</small><b id="lvRem">-</b></div></div><p class="lvmsg" id="lvMsg"></p></div>
  <label>제목<input class="in" id="pTitle" maxlength="80"></label>
  <label>유형<select class="in" id="pType"></select></label>
  <div class="two"><label id="pSL">시작일<input class="in" id="pS" type="date"></label><label id="pEL">종료일<input class="in" id="pE" type="date"></label><label id="pAL" hidden>오전/오후<select class="in" id="pAp"><option>오전</option><option>오후</option></select></label></div>
@@ -1495,11 +1495,11 @@ function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#d
  const me=myUid(),tr=(profiles[me]||{}).leave,total=tr!=null&&tr!==""&&!isNaN(+tr)?+tr:null,s=$("#pS").value,e=$("#pE").value,type=$("#pType").value,yr=(s||iso(new Date())).slice(0,4);
  const used=plans.filter(x=>x.kind==="vacation"&&x.uid===me&&x.id!==planEdit&&x.start&&x.start.slice(0,4)===yr&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0);
  const req=s&&e&&e>=s&&lvCnt({type})?pdays({kind:"vacation",type,start:s,end:e}):0,remain=total==null?null:total-used,over=remain!=null&&req>remain+1e-9;
- $("#lvRem").textContent=remain==null?"-":fmtD(remain)+"일";$("#lvUsed").textContent=fmtD(used)+"일";$("#lvTot").textContent=total==null?"미지정":fmtD(total)+"일";
+ $("#lvReq").textContent=fmtD(req)+"일";$("#lvUsed").textContent=fmtD(used)+"일";$("#lvRem").textContent=remain==null?"미지정":fmtD(remain)+"일";
  const m=$("#lvMsg");box.classList.toggle("over",over);
  if(over){m.textContent=`남은 연차(${fmtD(remain)}일)보다 많아 신청할 수 없습니다. 이번 신청 ${fmtD(req)}일`;m.className="lvmsg bad"}
  else if(total==null){m.textContent="관리자가 총 연차를 지정하지 않아 잔여 연차를 확인할 수 없습니다.";m.className="lvmsg"}
- else if(req>0){m.textContent=`이번 신청 ${fmtD(req)}일 · 신청 후 남은 연차 ${fmtD(remain-req)}일`;m.className="lvmsg"}
+ else if(req>0){m.textContent=`총 연차 ${fmtD(total)}일 · 신청 후 남은 연차 ${fmtD(remain-req)}일`;m.className="lvmsg"}
  else{m.textContent=lvCnt({type})?"":"병가·경조사·기타는 연차에서 차감되지 않습니다.";m.className="lvmsg"}
  $("#pYes").disabled=over;return{over,remain,req}}
 ["input","change"].forEach(t=>document.addEventListener(t,e=>{if(["pType","pS","pE"].includes(e.target.id)&&$("#dlgP").open)plLv()}));
