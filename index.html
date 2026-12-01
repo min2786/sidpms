@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 .bell{position:relative;width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--surf);color:var(--ink2);display:inline-grid;place-items:center;cursor:pointer;padding:0}.bell:hover,.bell[aria-expanded=true]{border-color:var(--g);color:var(--gd)}.bell svg{width:18px;height:18px}
 .bell .bcnt{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff3b30;color:#fff;font:800 10px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surf,#fff)}
@@ -1784,7 +1784,7 @@ $("#pYes").onclick=async()=>{
 };
 
 /* ===== Note (GoodNotes-style) ===== */
-const NFC=["#1f2937","#e5484d","#2563eb","#16a34a"],NKW=794,NKH=1123,NCOL=["#1f2937","#e5484d","#2563eb","#16a34a","#f59e0b","#9333ea","#facc15"],NCOV=["#7cb518","#2e9e6b","#14a8a0","#3b82f6","#6366f1","#a855f7","#ec4899","#f97316","#64748b"];
+const NKW=794,NKH=1123,NCOL=["#1f2937","#e5484d","#2563eb","#16a34a","#f59e0b","#9333ea","#facc15"],NCOV=["#7cb518","#2e9e6b","#14a8a0","#3b82f6","#6366f1","#a855f7","#ec4899","#f97316","#64748b"];
 const NKPK=[.35,1,1.8],nkPr=p=>Math.round(Math.max(.02,Math.min(1,.5+(p-.5)*NKPK[nk.pr]))*100)/100,nkCap=(el,id)=>{try{el.setPointerCapture(id)}catch(_){}};
 const NTPL=[["blank","빈 종이"],["lined","줄 노트"],["grid","격자"],["dots","점 노트"]],NPW={pen:[2,4,8],hl:[12,18,28],er:[8,16,28],tx:[16,22,34]};
 let notes=[],nk={fl:"",sel:null,pr:(()=>{try{const v=+localStorage.getItem("pms_nkpr");return v>=0&&v<=2&&localStorage.getItem("pms_nkpr")!==null?v:1}catch(_){return 1}})(),focus:false,fsReq:false,nb:null,pi:0,tool:"pen",col:NCOL[0],wi:1,zoom:null,side:true,finger:false,pg:{},h:{},dirty:{},nbDirty:false,tm:null,ed:null,drag:null,cur:null,er:null,pan:null,q:"",edit:null,cov:NCOV[0],ntpl:"blank"};
