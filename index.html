@@ -433,6 +433,20 @@ button.gd,button.thx,button.lbn,button.qx,button.nrx,.nkact button,.nkb,.nkw,.nk
 #dlgNkS{width:min(520px,94vw);max-height:92dvh;overflow:auto}#dlgNkS .nsrad{display:flex;gap:16px;flex-wrap:wrap}.nslab{display:flex;flex-direction:column;gap:6px;width:100%;font-size:13px;font-weight:600;color:var(--ink2)}.nkfrom{display:block;color:var(--gd);font-weight:600}
 .kbic{display:none;vertical-align:middle}@media(max-width:600px){.kbh .kbtx{display:none}.kbh .kbic{display:inline-block}.kbh #kbMine,.kbh #kbNew{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;font-size:20px;font-weight:700;line-height:1}.kbh .kbic{display:block}}
 #dlgM .mown .mrow .mbadge+.mbadge{margin-left:6px}.mbdel{background:#555a60;border:0;cursor:pointer;font-family:inherit}.mbdel:hover,.mbdel[aria-expanded=true]{background:#3f4348}.mdel{display:flex;gap:6px;align-items:center;margin-top:8px}.mdel .in{flex:1;min-width:0;color:var(--ink)}
+.pftree{display:grid;gap:12px}.pfg{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card,#fff)}
+.pfh,.pfr{display:flex;align-items:center;justify-content:space-between;gap:12px}.pfh{padding-bottom:6px}.pfh b{font-size:16px}.pfr{padding:9px 0}
+.pft{display:grid;gap:2px;min-width:0}.pft small{color:var(--ink2);font-size:12px;line-height:1.4}.pfr b{font-size:14px}
+.pfu{list-style:none;margin:0;padding:0 0 0 14px}.pfu.root{border-left:2px solid var(--line);margin-left:6px}
+.pfu .pfu{margin-left:8px;border-left:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 0 8px 12px}
+.pfu .pfu .pfn{flex:0 0 auto}.pfu .pfu .pfr{padding:4px 0;gap:10px}.pfu .pfu .pfr b{font-size:13px;font-weight:600}
+.pfn{position:relative}.pfu.root>.pfn::before{content:"";position:absolute;left:-14px;top:22px;width:12px;border-top:2px solid var(--line)}
+.pfn:has(>.pfr input:not(:checked))>.pfu,.pfg:has(>.pfh input:not(:checked))>.pfu{opacity:.38;pointer-events:none}
+.pfno{margin:2px 0 4px;font-size:12.5px;color:var(--ink2)}.pfbar{display:flex;gap:8px;margin:12px 0 4px}
+.pfsw{position:relative;display:inline-block;flex:0 0 auto;width:44px;height:26px}.pfsw.big{width:56px;height:32px}
+.pfsw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.pfsw i{position:absolute;inset:0;border-radius:99px;background:#cfd4da;transition:.18s}.pfsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.18s}
+.pfsw.big i::after{width:26px;height:26px}.pfsw input:checked+i{background:var(--tg,#7cb518)}.pfsw input:checked+i::after{transform:translateX(18px)}.pfsw.big input:checked+i::after{transform:translateX(24px)}
+.pfsw input:focus-visible+i{outline:2px solid var(--tg,#7cb518);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2353,8 +2367,28 @@ route();
 // ===== 웹푸시 알림 =====
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 const devId=()=>{try{let v=localStorage.getItem("pms_dev");if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem("pms_dev",v)}return v}catch(_){return"x"}};
-const PF=[["daily","매일 오전 9시 요약"],["np","새 프로젝트"],["up","새 업데이트·컨텐츠 (긴급 포함)"],["ev","프로젝트 새 일정"],["jr","일일 진행일지"],["pw","Plans 새 일정"],["pv","Plans 새 휴가"]];
-const getPrefs=()=>{try{return JSON.parse(localStorage.getItem("pms_pf")||"{}")}catch(_){return{}}};
+const PTREE=[
+ {g:"dashboard",l:"Dashboard",d:"대시보드",kids:[{k:"daily",l:"매일 오전 9시 요약",d:"오늘 일정과 마감 임박(D-3) 프로젝트를 한 번에"}]},
+ {g:"projects",l:"Projects",d:"프로젝트",kids:[
+  {k:"np",l:"새 프로젝트",d:"새 프로젝트(유지관리 포함)가 만들어졌을 때"},
+  {k:"up",l:"새 업데이트·컨텐츠",d:"프로젝트에 업데이트가 올라왔을 때",kids:[{k:"up:일반",l:"일반 업데이트"},{k:"up:긴급",l:"🚨 긴급 업데이트"}]},
+  {k:"ev",l:"프로젝트 새 일정",d:"프로젝트 캘린더에 일정이 추가되었을 때"},
+  {k:"jr",l:"일일 진행일지",d:"프로젝트에 진행일지가 올라왔을 때"}]},
+ {g:"plan",l:"Plans",d:"회사·개인 스케줄",kids:[
+  {k:"pw",l:"새 회사 일정",d:"회사 스케줄에 일정이 등록되었을 때",kids:["회의","촬영","출장","교육","기타"].map(x=>({k:"pw:"+x,l:x}))},
+  {k:"pv",l:"새 휴가",d:"휴가가 정식 등록(발행)되었을 때",kids:["연차","반차","기타"].map(x=>({k:"pv:"+x,l:x}))}]},
+ {g:"dailyrpt",l:"Daily report",d:"일일업무일지",none:"개인 기록이라 알림 대상이 없습니다"},
+ {g:"note",l:"Note",d:"노트",none:"알림 대상이 아직 없습니다"}
+];
+function getPrefs(){try{return JSON.parse(localStorage.getItem("pms_pf")||"{}")}catch(_){return{}}}
+var acctPf=null;
+function ppRef(){const u=myUid();return u&&db?db.doc("pushprefs/"+u):null}
+async function ppLoad(){const r=ppRef();if(!r)return null;try{if(r.get){const s=await r.get();return s.exists?(s.data()||{}).prefs||{}:null}return await new Promise(res=>{let u;u=r.onSnapshot(s=>{setTimeout(()=>u&&u(),0);res(s.exists?(s.data()||{}).prefs||{}:null)},()=>res(null))})}catch(_){return null}}
+function pfTree(pf){
+ const sw=(k,big)=>`<label class="pfsw${big?" big":""}"><input type="checkbox" data-pf="${k}" ${pf[k]===false?"":"checked"}><i></i></label>`;
+ const leaf=n=>`<li class="pfn"><div class="pfr"><span class="pft"><b>${n.l}</b>${n.d?`<small>${n.d}</small>`:""}</span>${sw(n.k)}</div>${n.kids?`<ul class="pfu">${n.kids.map(leaf).join("")}</ul>`:""}</li>`;
+ return `<div class="pftree">${PTREE.map(g=>`<section class="pfg"><div class="pfh"><span class="pft"><b>${g.l}</b><small>${g.d}</small></span>${g.none?"":sw("g:"+g.g,1)}</div>${g.none?`<p class="pfno">${g.none}</p>`:`<ul class="pfu root">${g.kids.map(leaf).join("")}</ul>`}</section>`).join("")}</div>
+ <div class="pfbar"><button class="btn sec sm" type="button" data-pfall="1">전체 켜기</button><button class="btn sec sm" type="button" data-pfall="0">전체 끄기</button></div>`}
 const pushOK=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -2376,13 +2410,17 @@ document.addEventListener("click",async e=>{const l=e.target.closest&&e.target.c
  if(u){const id=u.dataset.idunlink;confirmDel("Google 연결을 해제할까요?","해제하면 Google로 로그인할 수 없습니다. 이후 같은 Google 계정으로 로그인하면 새 계정으로 간주되어 관리자 승인이 다시 필요할 수 있습니다.",async()=>{try{await idCall("user/identities/"+encodeURIComponent(id),{method:"DELETE"});idn=idn.filter(i=>(i.identity_id||i.id)!==id);idDraw();toast("연결을 해제했습니다.")}catch(x){toast(idMsg(String(x.message||x)))}})}});
 async function pushInit(){
  const box=$("#pushBox");if(!box)return;
- const put=(msg,btn)=>{if(!$("#pushBox"))return;$("#pushBox").innerHTML=`<div class="lbl">알림</div><small style="color:var(--ink2);display:block;margin:4px 0 10px;line-height:1.5">매일 오전 9시에 오늘 일정과 마감 임박(D-3) 프로젝트를 푸시로 알려드립니다.</small>${msg?`<div style="font-size:13px;margin-bottom:10px;line-height:1.5">${msg}</div>`:""}${btn||""}`};
- if(!window.PUSH_PUBLIC_KEY)return put("알림 키가 아직 설정되지 않았습니다. (config.js의 PUSH_PUBLIC_KEY)");
- if(!pushOK()){return put(isIOS()&&!standalone()?"아이폰은 Safari 공유 버튼 → <b>홈 화면에 추가</b> 후, 홈 화면의 SID 앱에서 이 설정을 열어 주세요.":"이 브라우저는 웹푸시를 지원하지 않습니다.")}
+ const hd=`<div class="lbl">알림</div>`;
+ const draw=(dev,pf)=>{if(!$("#pushBox"))return;$("#pushBox").innerHTML=hd+`<small style="color:var(--ink2);display:block;margin:4px 0 12px;line-height:1.55">${myUid()?"아래 설정은 <b>이 계정</b>에 저장되어, 같은 계정으로 알림을 켠 모든 기기(PC·폰)에 똑같이 적용됩니다.":"로그인하지 않은 상태라 이 기기에만 저장됩니다."}</small><div class="pfdev">${dev}</div>${pfTree(pf)}`};
+ const pf=await ppLoad()||getPrefs();acctPf=pf;
+ const dev=(msg,btn)=>`${msg?`<div style="font-size:13px;margin-bottom:10px;line-height:1.5">${msg}</div>`:""}${btn||""}`;
+ if(!window.PUSH_PUBLIC_KEY)return draw(dev("알림 키가 아직 설정되지 않았습니다. (config.js의 PUSH_PUBLIC_KEY)"),pf);
+ if(!pushOK())return draw(dev(isIOS()&&!standalone()?"아이폰은 Safari 공유 버튼 → <b>홈 화면에 추가</b> 후, 홈 화면의 SID 앱에서 이 설정을 열어 주세요.":"이 브라우저는 웹푸시를 지원하지 않습니다."),pf);
  let sub=null;try{const r=await pushReg();sub=await r.pushManager.getSubscription()}catch(_){}
- if(Notification.permission==="denied")return put("알림이 차단되어 있습니다. 브라우저/기기 설정에서 이 사이트의 알림을 허용해 주세요.");
- if(sub){const pf=getPrefs();put("✅ 이 기기에서 알림을 받는 중입니다. (내가 올린 변경은 내 기기로 오지 않습니다)",`<div id="pfBox" style="display:grid;gap:8px;margin:0 0 12px">${PF.map(([k,l])=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" data-pf="${k}" ${pf[k]===false?"":"checked"} style="width:18px;height:18px;accent-color:var(--tg,#7cb518)">${l}</label>`).join("")}</div><div style="display:flex;gap:8px"><button class="btn sec" id="pushTest">테스트 알림</button><button class="btn sec" id="pushOff">알림 끄기</button></div>`)}
- else put("",'<button class="btn" id="pushOn">이 기기에서 알림 받기</button>');
+ if(Notification.permission==="denied")return draw(dev("알림이 차단되어 있습니다. 브라우저/기기 설정에서 이 사이트의 알림을 허용해 주세요."),pf);
+ if(sub){try{if(db){const j=sub.toJSON();await db.collection("push").doc(await pushId(j.endpoint)).set({sub:j,dev:devId(),uid:myUid()||"",prefs:pf,ua:navigator.userAgent.slice(0,120),at:Date.now()})}}catch(_){}
+  draw(dev("✅ 이 기기에서 알림을 받는 중입니다. (내가 올린 변경은 내 기기로 오지 않습니다)",'<div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sec" id="pushTest">테스트 알림</button><button class="btn sec" id="pushOff">이 기기 알림 끄기</button></div>'),pf)}
+ else draw(dev("이 기기는 아직 알림을 받지 않습니다. 한 번 켜 두면 위 설정이 그대로 적용됩니다.",'<button class="btn" id="pushOn" style="margin-bottom:14px">이 기기에서 알림 받기</button>'),pf);
 }
 async function pushOn(){
  try{
@@ -2390,15 +2428,18 @@ async function pushOn(){
   const r=await pushReg();let sub=await r.pushManager.getSubscription();
   if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.PUSH_PUBLIC_KEY)});
   const j=sub.toJSON();
-  if(db)await db.collection("push").doc(await pushId(j.endpoint)).set({sub:j,dev:devId(),prefs:getPrefs(),ua:navigator.userAgent.slice(0,120),at:Date.now()});
+  if(db)await db.collection("push").doc(await pushId(j.endpoint)).set({sub:j,dev:devId(),uid:myUid()||"",prefs:acctPf||getPrefs(),ua:navigator.userAgent.slice(0,120),at:Date.now()});
   toast("알림이 켜졌습니다")
  }catch(e){toast("알림을 켜지 못했습니다: "+(e&&e.message||e))}
  pushInit()
 }
 async function pushPrefs(){
- const pf={};document.querySelectorAll("[data-pf]").forEach(c=>pf[c.dataset.pf]=c.checked);
- try{localStorage.setItem("pms_pf",JSON.stringify(pf));const r=await pushReg(),sub=await r.pushManager.getSubscription();if(sub&&db){const j=sub.toJSON();await db.collection("push").doc(await pushId(j.endpoint)).set({sub:j,dev:devId(),prefs:pf,ua:navigator.userAgent.slice(0,120),at:Date.now()})}toast("알림 설정이 저장되었습니다")}catch(e){toast("저장하지 못했습니다")}
+ const pf={};document.querySelectorAll("[data-pf]").forEach(c=>{if(!c.checked)pf[c.dataset.pf]=false});acctPf=pf;
+ try{localStorage.setItem("pms_pf",JSON.stringify(pf));const r=ppRef();if(r)await r.set({prefs:pf,at:Date.now()});
+  try{const reg=await pushReg(),sub=await reg.pushManager.getSubscription();if(sub&&db){const j=sub.toJSON();await db.collection("push").doc(await pushId(j.endpoint)).set({sub:j,dev:devId(),uid:myUid()||"",prefs:pf,ua:navigator.userAgent.slice(0,120),at:Date.now()})}}catch(_){}
+  toast("알림 설정이 저장되었습니다")}catch(e){toast("저장하지 못했습니다")}
 }
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-pfall]");if(!a)return;document.querySelectorAll("[data-pf]").forEach(c=>c.checked=a.dataset.pfall==="1");pushPrefs()});
 document.addEventListener("change",e=>{if(e.target.matches("[data-pf]"))pushPrefs()});
 async function pushOff(){
  try{const r=await pushReg(),sub=await r.pushManager.getSubscription();if(sub){const ep=sub.endpoint;await sub.unsubscribe();if(db)await db.collection("push").doc(await pushId(ep)).delete()}toast("알림이 꺼졌습니다")}catch(e){toast("알림을 끄지 못했습니다")}

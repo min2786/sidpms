@@ -7,6 +7,8 @@ const URL_=env("SUPABASE_URL"),KEY=env("SUPABASE_SERVICE_ROLE_KEY");
 webpush.setVapidDetails(env("VAPID_SUBJECT")||"mailto:admin@example.com",env("VAPID_PUBLIC"),env("VAPID_PRIVATE"));
 const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
 
+const GRP:any={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"projects",pw:"plan",pv:"plan"};
+
 Deno.serve(async req=>{
   if(!env("WEBHOOK_SECRET")||req.headers.get("x-webhook-secret")!==env("WEBHOOK_SECRET"))return new Response("forbidden",{status:403});
   let p:any;try{p=await req.json()}catch{return new Response("bad request",{status:400})}
@@ -26,13 +28,16 @@ Deno.serve(async req=>{
     return t?{...i,title:fill(t.title,i.v)||i.title,body:fill(t.body,i.v)||i.body}:i});
   const r=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.push&select=id,data`,{headers:H});
   const subs=r.ok?await r.json():[];
+  // 계정별 알림 설정(pushprefs/<uid>): 같은 계정으로 로그인한 모든 기기가 같은 설정을 따릅니다. 없으면 기기 설정(prefs) 사용
+  const acct:any={};
+  try{const ar=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.pushprefs&select=id,data`,{headers:H});if(ar.ok)for(const a of await ar.json())acct[a.id]=(a.data&&a.data.prefs)||{}}catch{}
   const by=rec.data&&rec.data.by;
   let sent=0,gone=0;
   await Promise.all(subs.map(async(s:any)=>{
     const d=s.data||{};if(!d.sub)return;
     if(by&&d.dev===by)return;                       // 변경한 본인 기기는 제외
-    const pf=d.prefs||{};
-    const mine=items.filter(i=>pf[i.k]!==false);   // 기본값: 모두 켜짐
+    const pf=(d.uid&&acct[d.uid])||d.prefs||{};
+    const mine=items.filter(i=>pf["g:"+GRP[i.k]]!==false&&pf[i.k]!==false&&(!i.sub||pf[i.sub]!==false));   // 기본값: 모두 켜짐
     if(!mine.length)return;
     const one=mine.length===1;
     const payload=JSON.stringify({

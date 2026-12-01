@@ -9,7 +9,8 @@ const H={apikey:K,Authorization:"Bearer "+K};
 const get=async c=>{const r=await fetch(`${U}/rest/v1/pms_docs?col=eq.${c}&select=id,data`,{headers:H});if(!r.ok)throw new Error(c+" "+r.status);return r.json()};
 const kst=new Date(Date.now()+9*3600e3),iso=d=>d.toISOString().slice(0,10);
 const today=iso(kst),dd=n=>iso(new Date(kst.getTime()+n*864e5));
-const [projects,plans,subs]=await Promise.all([get("projects"),get("plans"),get("push")]);
+const [projects,plans,subs,pp]=await Promise.all([get("projects"),get("plans"),get("push"),get("pushprefs").catch(()=>[])]);
+const acct=Object.fromEntries(pp.map(a=>[a.id,(a.data&&a.data.prefs)||{}]));
 const lines=[];
 for(const {data:p} of projects){
   if(!p||p.type==="maintenance")continue;
@@ -23,7 +24,7 @@ if(!lines.length||!subs.length)process.exit(0);
 const payload=JSON.stringify({title:`SID 오늘 알림 (${lines.length}건)`,body:lines.slice(0,6).join("\n")+(lines.length>6?`\n외 ${lines.length-6}건`:""),url:"./#projects",tag:"sid-"+today});
 let ok=0,gone=0;
 for(const {id,data:s} of subs){
-  if(!s||!s.sub||(s.prefs&&s.prefs.daily===false))continue;
+  if(!s||!s.sub||(((s.uid&&acct[s.uid])||s.prefs||{}).daily===false)||(((s.uid&&acct[s.uid])||{})["g:dashboard"]===false))continue;
   try{await webpush.sendNotification(s.sub,payload);ok++}
   catch(e){if(e.statusCode===404||e.statusCode===410){gone++;await fetch(`${U}/rest/v1/pms_docs?col=eq.push&id=eq.${encodeURIComponent(id)}`,{method:"DELETE",headers:H})}else console.error("실패",e.statusCode||e.message)}
 }
