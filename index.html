@@ -514,7 +514,7 @@ let mon=new Date(),scope="month",layout="tl";
 
 let svT=0;
 function svFlash(t,k){let e=document.getElementById("svFl");if(!e){e=document.createElement("div");e.id="svFl";e.setAttribute("role","status");e.setAttribute("aria-live","polite");document.body.appendChild(e)}e.textContent=t;e.dataset.k=k||"";e.classList.add("on");clearTimeout(svT);svT=setTimeout(()=>e.classList.remove("on"),k==="busy"?12000:k==="err"?3200:1400)}
-function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2800)}
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2800)}
 function setCloud(s){const c=$("#cloud");c.className="cloud "+s;c.lastChild.textContent={on:"데이터베이스 연결됨",off:"연결 안 됨 · 저장되지 않음",connecting:"연결 중…"}[s]}
 function userName(){let e="";try{const x=getSession();e=x&&x.email?x.email.split("@")[0]:""}catch(_){}const pn=((typeof profiles!=="undefined"&&profiles[myUid()])||{}).name;const u=myUid();return (u?(pn||""):(settings.workspace||"").trim())||pn||e}
 const head=t=>`<div class="top"><div style="display:flex;align-items:center;gap:12px"><a href="#dashboard" data-home aria-label="대시보드로 이동" class="mlogo"><img style="height:30px;display:block" src="${$(".logo img").src}" alt="SID"></a><h1>${t}</h1></div><div class="ws">${settingsLoaded&&userName()?`<a class="nm" href="#settings" title="설정으로 이동" aria-label="설정으로 이동">${esc(userName())}</a>`:""}${window.__sb&&getSession()?'<button class="lo" data-logout>로그아웃</button>':""}</div></div>`;
