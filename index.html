@@ -1389,7 +1389,7 @@ const memName=m=>{const p=profiles[m.id]||{};return p.name||(m.email||"").split(
 let lvY=new Date().getFullYear(),lvSel=null;
 function lvSplit(x,Y){const m=Array(12).fill(0);if(x.type==="반차"&&x.start===x.end){if(+x.start.slice(0,4)===Y)m[+x.start.slice(5,7)-1]+=.5;return m}
  for(let d=pd(x.start);d<=pd(x.end);d++){const t=new Date(d*864e5),w=t.getUTCDay();if(w!==0&&w!==6&&t.getUTCFullYear()===Y)m[t.getUTCMonth()]++}return m}
-function memLeave(M){const Y=lvY,vac=plans.filter(x=>x.kind==="vacation"&&(x.type==="연차"||x.type==="반차")&&x.start&&x.end);
+function memLeave(M){const Y=lvY,vac=plans.filter(x=>x.kind==="vacation"&&lvCnt(x)&&x.start&&x.end);
  const sp=vac.map(x=>({x,m:lvSplit(x,Y)})).filter(o=>o.m.some(v=>v)),ids=new Set(M.map(m=>m.id));
  const mine=id=>sp.filter(o=>o.x.uid===id),sum=a=>a.reduce((p,v)=>p+v,0);
  const data=M.map(m=>{const p=profiles[m.id]||{},t=p.leave!=null&&p.leave!==""?+p.leave:null,mo=Array(12).fill(0);mine(m.id).forEach(o=>o.m.forEach((v,i)=>mo[i]+=v));return{m,p,t,mo,u:sum(mo)}});
@@ -1489,7 +1489,7 @@ let plPick=new Set();
 const plPeople=()=>Object.keys(profiles).map(id=>({id,name:pNm(id)})).sort((a,b)=>a.name.localeCompare(b.name));
 function partsH(x){const ids=(x.parts||[]).filter(i=>profiles[i]);if(x.kind!=="work"||!ids.length)return"";const sh=ids.slice(0,6);return `<span class="pchs">${sh.map(i=>`<i class="pch sm" title="${esc(pNm(i))}">${esc(pNm(i))}</i>`).join("")}${ids.length>6?`<i class="pch sm more">+${ids.length-6}</i>`:""}</span>`}
 function partsDraw(){const P=plPeople();$("#pParts").innerHTML=P.length?P.map(p=>`<button type="button" class="pch ${plPick.has(p.id)?"on":""}" data-ppick="${esc(p.id)}" aria-pressed="${plPick.has(p.id)}" title="${esc(p.name)}">${esc(p.name)}</button>`).join(""):`<small class="ikm">등록된 사원이 없습니다.</small>`;$("#pPcnt").textContent=P.length?`${plPick.size}명 선택 / 전체 ${P.length}명`:""}
-const lvCnt=x=>x.type==="연차"||x.type==="반차";
+const lvCnt=x=>x.type==="연차"||x.type==="반차"||x.type==="기타";
 function plHalf(){const h=$("#pType").value==="반차"&&$("#dlgP").dataset.kind==="vacation";$("#pSL").firstChild.textContent=h?"날짜":"시작일";$("#pEL").hidden=h;$("#pAL").hidden=!h;if(h)$("#pE").value=$("#pS").value}
 function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#dlgP"),vac=dlg.dataset.kind==="vacation";box.hidden=!vac;if(!vac){const y=$("#pYes");if(y)y.disabled=false;return null}
  const me=myUid(),tr=(profiles[me]||{}).leave,total=tr!=null&&tr!==""&&!isNaN(+tr)?+tr:null,s=$("#pS").value,e=$("#pE").value,type=$("#pType").value,yr=(s||iso(new Date())).slice(0,4);
@@ -1500,7 +1500,7 @@ function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#d
  if(over){m.textContent=`남은 연차(${fmtD(remain)}일)보다 많아 신청할 수 없습니다. 이번 신청 ${fmtD(req)}일`;m.className="lvmsg bad"}
  else if(total==null){m.textContent="관리자가 총 연차를 지정하지 않아 잔여 연차를 확인할 수 없습니다.";m.className="lvmsg"}
  else if(req>0){m.textContent=`총 연차 ${fmtD(total)}일 · 신청 후 남은 연차 ${fmtD(remain-req)}일`;m.className="lvmsg"}
- else{m.textContent=lvCnt({type})?"":"기타는 연차에서 차감되지 않습니다.";m.className="lvmsg"}
+ else{m.textContent="";m.className="lvmsg"}
  $("#pYes").disabled=over;return{over,remain,req}}
 ["input","change"].forEach(t=>document.addEventListener(t,e=>{if(["pType","pS","pE"].includes(e.target.id)&&$("#dlgP").open)plLv()}));
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ppick],#pAll,#pNone");if(!b||!$("#dlgP").open)return;
@@ -1521,7 +1521,7 @@ function planView(){
  const mF=dn(new Date(Y,M,1)),mL=dn(new Date(Y,M+1,0)),inM=items.filter(x=>pd(x.end)>=mF&&pd(x.start)<=mL),up=items.find(x=>pd(x.end)>=today);
  const calItems=k==="work"?plans.filter(x=>(x.kind==="work"||x.kind==="vacation")&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)):items;
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
- const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.uid===myUid()&&x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
+ const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.uid===myUid()&&x.start.slice(0,4)===String(Y)&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
  const off=(new Date(Y,M,1).getDay()-ws+7)%7,n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
  let g=`<div class="cal" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
  for(let w=0;w<n;w++){
