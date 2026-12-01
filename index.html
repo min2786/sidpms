@@ -1528,7 +1528,7 @@ function planView(){
   const base=dn(new Date(Y,M,1-off+w*7)),lanes=[],bars=[];
   calItems.forEach(x=>{const s0=pd(x.start),e0=pd(x.end);if(e0<base||s0>base+6)return;const a=Math.max(s0,base)-base,b=Math.min(e0,base+6)-base;let l=lanes.findIndex(z=>z<a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=b;
    const c=pcol(x),L=s0>=base?20:0,R=e0<=base+6?20:0;
-   bars.push(`<button class="bar" data-pid="${esc(x.id)}" title="${esc(x.kind==="vacation"?x.type:x.title)} (${fmt(x.start)} – ${fmt(x.end)})" style="grid-column:${a+1}/${b+2};grid-row:${l+1};background:${c[0]};color:${c[1]};border-radius:${L}px ${R}px ${R}px ${L}px">${typeIc(x)}<span class="bt">${x.kind==="vacation"?esc((k==="work"&&x.uid&&profiles[x.uid]?pNm(x.uid)+" ":"")+x.type+(x.type==="반차"&&x.half?`(${x.half})`:"")):esc(x.title)}</span>${barParts(x)}</button>`)});
+   bars.push(`<button class="bar" data-pid="${esc(x.id)}" title="${esc(x.kind==="vacation"?x.type:x.title)} (${fmt(x.start)} – ${fmt(x.end)})" style="grid-column:${a+1}/${b+2};grid-row:${l+1};background:${c[0]};color:${c[1]};border-radius:${L}px ${R}px ${R}px ${L}px">${typeIc(x)}<span class="bt">${x.kind==="vacation"?esc(x.type+(x.type==="반차"&&x.half?`(${x.half})`:"")+(k==="work"&&x.uid&&profiles[x.uid]?"/"+pNm(x.uid):"")):esc(x.title)}</span>${barParts(x)}</button>`)});
   let cells="";for(let c=0;c<7;c++){const d=new Date(Y,M,1-off+w*7+c);cells+=`<div class="cell ${d.getMonth()!==M?"o":""} ${dn(d)===today?"t":""} ${dcls(d.getDay())}" data-d="${iso(d)}"><em>${d.getDate()===1?(d.getMonth()+1)+"월 1일":d.getDate()}</em></div>`}
   g+=`<div class="wk" style="min-height:${Math.max(96,42+lanes.length*30)}px">${cells}<div class="ev">${bars.join("")}</div></div>`;
  }
