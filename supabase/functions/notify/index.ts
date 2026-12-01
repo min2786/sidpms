@@ -1,6 +1,6 @@
 // Supabase Edge Function: pms_docs 변경 시(Database Webhook) 호출되어 웹푸시를 즉시 발송합니다.
 import webpush from "npm:web-push@3.6.7";
-import {diffProject} from "./diff.js";
+import {diffProject,fill} from "./diff.js";
 
 const env=(k:string)=>Deno.env.get(k)||"";
 const URL_=env("SUPABASE_URL"),KEY=env("SUPABASE_SERVICE_ROLE_KEY");
@@ -12,8 +12,13 @@ Deno.serve(async req=>{
   let p:any;try{p=await req.json()}catch{return new Response("bad request",{status:400})}
   const rec=p.record;
   if(p.table!=="pms_docs"||!rec||rec.col!=="projects")return new Response("skip");
-  const items=diffProject(p.old_record&&p.old_record.data,rec.data,p.type==="INSERT");
-  if(!items.length)return new Response("no change");
+  const raw=diffProject(p.old_record&&p.old_record.data,rec.data,p.type==="INSERT");
+  if(!raw.length)return new Response("no change");
+  // 관리자 "양식 설정 > 웹앱 발송 양식"에서 선택한 제목/내용 양식이 있으면 적용 (없으면 기본 문구)
+  let pfm:any={};
+  try{const fr=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.settings&id=eq.pushforms&select=data`,{headers:H});const fj=fr.ok?await fr.json():[];pfm=(fj[0]&&fj[0].data)||{}}catch{}
+  const items=raw.map((i:any)=>{const id=pfm.active&&pfm.active[i.f],t=id&&(pfm.items||[]).find((x:any)=>x.id===id&&x.target===i.f);
+    return t?{...i,title:fill(t.title,i.v)||i.title,body:fill(t.body,i.v)||i.body}:i});
   const r=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.push&select=id,data`,{headers:H});
   const subs=r.ok?await r.json():[];
   const by=rec.data&&rec.data.by;
