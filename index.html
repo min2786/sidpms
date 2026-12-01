@@ -1379,7 +1379,8 @@ function reqView(){let L=reqs.filter(r=>rq.f==="all"||r.type===rq.f);const cnt=r
  <label>내용<textarea class="in" id="rB" rows="6" maxlength="3000" placeholder="${rq.type==="bug"?"발생한 화면, 재현 방법, 기대한 동작을 적어주세요":"필요한 이유와 원하는 동작을 적어주세요"}">${esc(d.b)}</textarea></label>
  <p class="rbt"><button class="btn" id="rSend" type="button">등록</button></p></section>`:""}
  ${L.length?L.map(reqCard).join(""):`<div class="empty">등록된 글이 없습니다.</div>`}</div>`}
-const reqRender=()=>{if(view==="req"&&!reqBusy())render()};
+function reqBadge(){const a=document.querySelector('a[href="#req"].reqlink');if(!a)return;const n=reqs.filter(r=>!(r.answer||"").trim()).length;let d=a.querySelector(".admdot");if(!n){if(d)d.remove();a.title="기능추가 요청";return}if(!d){d=document.createElement("i");d.className="admdot";a.appendChild(d)}d.textContent=n>9?"9+":n;a.title="기능추가 요청 · 답변 대기 "+n+"건"}
+const reqRender=()=>{reqBadge();if(view==="req"&&!reqBusy())render()};
 document.addEventListener("input",e=>{if(e.target.id==="rT")rq.draft.t=e.target.value;if(e.target.id==="rB")rq.draft.b=e.target.value});
 document.addEventListener("change",e=>{if(e.target.name==="rType"){rq.type=e.target.value;render()}});
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-rqf],[data-rqs],[data-rqw],#rSend,[data-rlike],[data-ropen],[data-rans],[data-rdel]");if(!t||view!=="req")return;const D=t.dataset;
