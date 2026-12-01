@@ -1519,15 +1519,16 @@ function planView(){
  const k=planTab,ws=settings.weekStart,Y=pmon.getFullYear(),M=pmon.getMonth(),today=dn(new Date());
  const items=plans.filter(x=>x.kind===k&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  const mF=dn(new Date(Y,M,1)),mL=dn(new Date(Y,M+1,0)),inM=items.filter(x=>pd(x.end)>=mF&&pd(x.start)<=mL),up=items.find(x=>pd(x.end)>=today);
+ const calItems=k==="work"?plans.filter(x=>(x.kind==="work"||x.kind==="vacation")&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)):items;
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
  const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.uid===myUid()&&x.start.slice(0,4)===String(Y)&&(x.type==="연차"||x.type==="반차")).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
  const off=(new Date(Y,M,1).getDay()-ws+7)%7,n=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
  let g=`<div class="cal" style="--cols:7"><div class="dow">${Array.from({length:7},(_,i)=>{const d=(i+ws)%7;return `<div class="${dcls(d)}">${KN[d]}</div>`}).join("")}</div><div class="weeks">`;
  for(let w=0;w<n;w++){
   const base=dn(new Date(Y,M,1-off+w*7)),lanes=[],bars=[];
-  items.forEach(x=>{const s0=pd(x.start),e0=pd(x.end);if(e0<base||s0>base+6)return;const a=Math.max(s0,base)-base,b=Math.min(e0,base+6)-base;let l=lanes.findIndex(z=>z<a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=b;
+  calItems.forEach(x=>{const s0=pd(x.start),e0=pd(x.end);if(e0<base||s0>base+6)return;const a=Math.max(s0,base)-base,b=Math.min(e0,base+6)-base;let l=lanes.findIndex(z=>z<a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=b;
    const c=pcol(x),L=s0>=base?20:0,R=e0<=base+6?20:0;
-   bars.push(`<button class="bar" data-pid="${esc(x.id)}" title="${esc(x.title)} (${fmt(x.start)} – ${fmt(x.end)})" style="grid-column:${a+1}/${b+2};grid-row:${l+1};background:${c[0]};color:${c[1]};border-radius:${L}px ${R}px ${R}px ${L}px">${typeIc(x)}<span class="bt">${esc(x.title)}</span>${barParts(x)}</button>`)});
+   bars.push(`<button class="bar" data-pid="${esc(x.id)}" title="${esc(x.kind==="vacation"?x.type:x.title)} (${fmt(x.start)} – ${fmt(x.end)})" style="grid-column:${a+1}/${b+2};grid-row:${l+1};background:${c[0]};color:${c[1]};border-radius:${L}px ${R}px ${R}px ${L}px">${typeIc(x)}<span class="bt">${x.kind==="vacation"?esc((k==="work"&&x.uid&&profiles[x.uid]?pNm(x.uid)+" ":"")+x.type+(x.type==="반차"&&x.half?`(${x.half})`:"")):esc(x.title)}</span>${barParts(x)}</button>`)});
   let cells="";for(let c=0;c<7;c++){const d=new Date(Y,M,1-off+w*7+c);cells+=`<div class="cell ${d.getMonth()!==M?"o":""} ${dn(d)===today?"t":""} ${dcls(d.getDay())}" data-d="${iso(d)}"><em>${d.getDate()===1?(d.getMonth()+1)+"월 1일":d.getDate()}</em></div>`}
   g+=`<div class="wk" style="min-height:${Math.max(96,42+lanes.length*30)}px">${cells}<div class="ev">${bars.join("")}</div></div>`;
  }
