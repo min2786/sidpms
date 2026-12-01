@@ -30,7 +30,7 @@ Deno.serve(async req=>{
   const by=rec.data&&rec.data.by;
   try{
     const at=Date.now();
-    const rows=items.map((i:any,n:number)=>({col:"notifs",id:`${at}-${String(rec.id).slice(0,20)}-${n}`,data:{k:i.k,sub:i.sub||"",title:i.title,body:i.body,url:isPlan?"./#plan":"./#projects",by:by||"",at,src:isPlan?"Plans":(rec.data.name||"")}}));
+    const rows=items.map((i:any,n:number)=>({col:"notifs",id:`${at}-${String(rec.id).slice(0,20)}-${n}`,data:{k:i.k,sub:i.sub||"",title:i.title,body:i.body,url:isPlan?"./#plan":"./#projects",by:by||"",at,src:isPlan?"Plans":(rec.data.name||""),...(isPlan?{plid:rec.id}:{pid:rec.id})}}));
     await fetch(`${URL_}/rest/v1/pms_docs`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});
     const old=new Date(at-30*864e5).toISOString();   // 30일 지난 기록 정리
     await fetch(`${URL_}/rest/v1/pms_docs?col=eq.notifs&updated_at=lt.${encodeURIComponent(old)}`,{method:"DELETE",headers:H});

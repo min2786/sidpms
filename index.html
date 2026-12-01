@@ -34,6 +34,7 @@
 .bpi.un::before{content:"";position:absolute;left:2px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#ff3b30}.bpi.rd .bpt b{font-weight:600;color:var(--ink2)}.bpi.rd .bic{opacity:.55}
 .bpi .brd{flex:none;border:1px solid var(--line);background:var(--surf,#fff);border-radius:99px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;color:var(--ink2);padding:0}.bpi .brd:hover{border-color:var(--g);color:var(--gd)}.bpi .brd svg{width:14px;height:14px}
 @media(max-width:520px){#bellPanel{left:8px!important;right:8px!important;width:auto}}
+.nfflash{outline:3px solid var(--tg,#7cb518);outline-offset:3px;border-radius:12px;animation:nfpulse 1.2s ease 2}@keyframes nfpulse{50%{outline-color:transparent}}
 #splash{position:fixed;inset:0;z-index:300;background:#fbfcf7;display:grid;place-items:center;align-content:center;gap:22px;transition:opacity .35s}#splash.out{opacity:0;pointer-events:none}#splash img{width:90px;height:auto;animation:spPop .6s ease both}#splash i{position:absolute;left:calc(50% - 13px);top:calc(50% + 46px);display:block;width:26px;height:26px;border:3px solid #dfe8c9;border-top-color:#7cb518;border-radius:50%;animation:spSpin .8s linear infinite}@keyframes spSpin{to{transform:rotate(360deg)}}@keyframes spPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#splash img,#splash i{animation:none}}
 :root{--bg:#f6f8f2;--surf:#fff;--side:#fbfcf8;--ink:#2b2d2f;--ink2:#6f7580;--line:#e4e8dc;--g:#7cb518;--gd:#4f7d0c;--gt:#eef6d8;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1417,13 +1418,21 @@ function bellDraw(){let P=$("#bellPanel");if(!P){P=document.createElement("div")
  P.innerHTML=`<div class="bph"><b>알림${n?` <span class="nbadge sm">${n}</span>`:""}</b>${n?'<button class="btn sec sm" data-nfall type="button">모두 읽음</button>':""}</div><div class="bpl">${L.length?L.map(x=>{const own=nfOwn(x),rd=own||!!nread[x.id],ic=x.sub==="up:긴급"?"🚨":NIC[x.k]||"🔔";return `<div class="bpi ${rd?"rd":"un"}" data-nfgo="${esc(x.id)}" role="button" tabindex="0"><span class="bic">${ic}</span><span class="bpt"><b>${esc(x.title||"")}</b><span>${esc(x.body||"")}</span><small>${nfAgo(x.at||0)}${x.src?" · "+esc(x.src):""}${own?" · 내가 올림":""}</small></span>${own?"":`<button class="brd" data-nfr="${esc(x.id)}" type="button" aria-label="${rd?"안 읽음으로 표시":"읽음 처리"}" title="${rd?"안 읽음으로 표시":"읽음 처리"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${rd?'<circle cx="12" cy="12" r="5"/>':'<path d="M5 12l5 5 9-10"/>'}</svg></button>`}</div>`}).join(""):'<div class="bpe">받은 알림이 없습니다</div>'}</div>`}
 function bellPos(){const P=$("#bellPanel"),b=document.querySelector(".bell");if(!P||!b)return;const r=b.getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+"px";P.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px";P.style.left="auto"}
 function bellToggle(open){bellOpen=open===undefined?!bellOpen:open;bellDraw();const P=$("#bellPanel");P.hidden=!bellOpen;if(bellOpen)bellPos();document.querySelectorAll(".bell").forEach(b=>b.setAttribute("aria-expanded",bellOpen))}
+function nfFocus(x){let el=null;
+ if(x.plid)el=document.querySelector('#main [data-pid="'+String(x.plid).replace(/"/g,'\\"')+'"]');
+ else{const key={jr:"진행일지",up:"업데이트",ev:"일정"}[x.k];if(key){const h=[...document.querySelectorAll("#main h2,#main h3")].find(e=>e.textContent.includes(key));if(h)el=h.closest("section,.card,.mh")||h}}
+ if(!el)return false;el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("nfflash");setTimeout(()=>el.classList.remove("nfflash"),2400);return true}
+function nfJump(x){
+ if(x.pid&&projects.some(p=>p.id===x.pid)){openDetail(x.pid);setTimeout(()=>nfFocus(x),120);return true}
+ if(x.plid){const pl=plans.find(p=>p.id===x.plid);if(pl&&pl.start){pmon=new Date(+pl.start.slice(0,4),+pl.start.slice(5,7)-1,1);planTab="work";const go=()=>{if(!nfFocus(x)&&pl.kind==="vacation"){planTab="vacation";render();setTimeout(()=>nfFocus(x),120)}};if(location.hash!=="#plan"){location.hash="plan"}else render();setTimeout(go,200);return true}}
+ return false}
 async function nfSave(){nreadBusy++;try{const ids=new Set(nfeed.map(x=>x.id)),keep=Object.keys(nread).filter(i=>ids.has(i));if(db&&myUid())await db.collection("notifreads").doc(myUid()).set({ids:keep,at:Date.now()})}catch(_){}nreadBusy--}
 function nfMark(id,v){if(id==="all")nfList().forEach(x=>{if(!nfOwn(x))nread[x.id]=true});else if(v===undefined?nread[id]:!v)delete nread[id];else nread[id]=true;bellUpd();nfSave()}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
  if(t.closest("[data-bell]")){bellToggle();return}
  const all=t.closest("[data-nfall]");if(all){nfMark("all");return}
  const r=t.closest("[data-nfr]");if(r){e.stopPropagation();nfMark(r.dataset.nfr);return}
- const g=t.closest("[data-nfgo]");if(g){const x=nfeed.find(z=>z.id===g.dataset.nfgo);nfMark(g.dataset.nfgo,true);bellToggle(false);if(x&&x.url){const h=String(x.url).split("#")[1];if(h)location.hash="#"+h}return}
+ const g=t.closest("[data-nfgo]");if(g){const x=nfeed.find(z=>z.id===g.dataset.nfgo);nfMark(g.dataset.nfgo,true);bellToggle(false);if(x&&!nfJump(x)&&x.url){const h=String(x.url).split("#")[1];if(h)location.hash="#"+h}return}
  if(bellOpen&&!t.closest("#bellPanel"))bellToggle(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bellOpen)bellToggle(false);if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-nfgo]")){e.preventDefault();e.target.click()}});
 addEventListener("resize",()=>{if(bellOpen)bellPos()});
