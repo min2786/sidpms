@@ -3,7 +3,7 @@ self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("push",e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||"SID",{body:d.body||"",icon:"icon-192.png",badge:"icon-192.png",tag:d.tag||"sid",data:{url:d.url||"./"}}));
+  e.waitUntil(self.registration.showNotification(d.title||"SID",{body:d.body||"",icon:"icon-192.png",badge:"icon-192.png",tag:d.tag||"sid",data:{url:d.url||"./"}}).then(()=>self.registration.getNotifications()).then(l=>{if(self.navigator&&self.navigator.setAppBadge)return self.navigator.setAppBadge(Math.max(1,l.length))}).catch(()=>{}));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
