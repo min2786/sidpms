@@ -1500,13 +1500,13 @@ function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#d
  if(over){m.textContent=`남은 연차(${fmtD(remain)}일)보다 많아 신청할 수 없습니다. 이번 신청 ${fmtD(req)}일`;m.className="lvmsg bad"}
  else if(total==null){m.textContent="관리자가 총 연차를 지정하지 않아 잔여 연차를 확인할 수 없습니다.";m.className="lvmsg"}
  else if(req>0){m.textContent=`총 연차 ${fmtD(total)}일 · 신청 후 남은 연차 ${fmtD(remain-req)}일`;m.className="lvmsg"}
- else{m.textContent=lvCnt({type})?"":"병가·경조사·기타는 연차에서 차감되지 않습니다.";m.className="lvmsg"}
+ else{m.textContent=lvCnt({type})?"":"기타는 연차에서 차감되지 않습니다.";m.className="lvmsg"}
  $("#pYes").disabled=over;return{over,remain,req}}
 ["input","change"].forEach(t=>document.addEventListener(t,e=>{if(["pType","pS","pE"].includes(e.target.id)&&$("#dlgP").open)plLv()}));
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ppick],#pAll,#pNone");if(!b||!$("#dlgP").open)return;
  if(b.id==="pAll")plPeople().forEach(p=>plPick.add(p.id));else if(b.id==="pNone")plPick.clear();else{const i=b.dataset.ppick;plPick.has(i)?plPick.delete(i):plPick.add(i)}partsDraw()});
 /* plan */
-const PT={work:{"회의":5,"마감":7,"출장":6,"교육":2,"기타":4},vacation:{"연차":0,"반차":1,"병가":7,"경조사":6,"기타":4}};
+const PT={work:{"회의":5,"마감":7,"출장":6,"교육":2,"기타":4},vacation:{"연차":0,"반차":1,"기타":4}};
 const PI={work:`<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>`,vacation:`<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>`};
 const PK={work:"회사 스케줄",vacation:"개인 스케줄"};
 let plRange="month",planTab="work",pmon=new Date(),plans=[],planEdit=null;
@@ -1539,7 +1539,7 @@ function planView(){
  <div class="tiles">${tiles.map(([a,b])=>a===null?b:`<div class="tile"><small>${a}</small><strong>${b}</strong></div>`).join("")}</div>
  <div class="pgrid"><div class="pmain">${g}</div><aside class="pside">${noteBox()}<section class="pbox pw"><div class="row-ctl"><h2>${plRange==="all"?"전체":plRange==="year"?Y+"년":(M+1)+"월"} ${k==="work"?"업무 일정":"휴가 일정"}</h2></div><div class="seg plseg">${[["month","이번 달"],["year","올해"],["all","전체"]].map(([v,l])=>`<button data-plr="${v}" aria-pressed="${plRange===v}" type="button">${l}</button>`).join("")}</div><div class="plside-rows">${rows||`<small class="ikm">${plRange==="all"?"등록된":plRange==="year"?"올해":"이번 달"} 일정이 없습니다.</small>`}</div></section></aside></div></div>`;
 }
-function fillTypes(k,sel){$("#pType").innerHTML=Object.keys(PT[k]).map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("")}
+function fillTypes(k,sel){$("#pType").innerHTML=[...Object.keys(PT[k]),...(sel&&!PT[k][sel]?[sel]:[])].map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("")}
 function openPlan(id,date){
  const x=id?plans.find(p=>p.id===id):null;planEdit=x?x.id:null;const k=x?x.kind:planTab;
  $("#pHead").textContent=(x?"수정 · ":"추가 · ")+PK[k];$("#pErr").textContent="";fillTypes(k,x&&x.type);
