@@ -60,7 +60,7 @@ main{padding:22px 28px 28px;min-width:0;display:flex;flex-direction:column;heigh
 .weeks{flex:1;display:flex;flex-direction:column}
 .wk{position:relative;flex:1 0 auto;border-top:1px solid var(--line)}
 .cell{border-left:1px solid var(--line);padding:6px 8px;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
-.cal.sq{min-height:0;flex:none;width:100%}.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr) minmax(0,1fr)}@media(max-width:1100px){.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr)}.pgrid.v3 .pside{grid-column:1/-1}}.plsum{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2);background:#f7faf2;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}.plsum b{color:var(--ink)}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
+.cal.sq{min-height:0;flex:none;width:100%}.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr) minmax(0,1fr)}@media(max-width:1100px){.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr)}.pgrid.v3 .pside{grid-column:1/-1}}.plsum{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2);background:#f7faf2;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}.plsum b{color:var(--ink)}.plnote{margin:0 0 8px;font-size:11px;line-height:1.45;color:#9a9f94}.pub{background:var(--gd);color:#fff;border:0;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;flex:none}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
 .cell:hover{background:#fafcf5}
 .cell.o{color:#a4a99d;background:#fcfdfa}
 .cell em{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;padding:0 4px;font-weight:600}
@@ -1322,7 +1322,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
  if(D.rdel){const r=reqs.find(x=>x.id===D.rdel);if(!r)return;confirmDel("글을 삭제할까요?","삭제한 글은 복구할 수 없습니다.",async()=>{try{await db.collection("requests").doc(r.id).delete();for(const l of rLk(r.id))db.collection("reqlikes").doc(l.id).delete().catch(()=>{});reqs=reqs.filter(x=>x.id!==r.id);rlikes=rlikes.filter(l=>l.rid!==r.id)}catch(x){toast("삭제하지 못했습니다.")}render()})}});
 /* new-plan notifications */
 let preads={},pdel={};const NOTE_DAYS=30;
-const pNotes=()=>{const lim=Date.now()-NOTE_DAYS*864e5;return plans.filter(x=>x.at&&x.at>=lim&&x.start&&!pdel[x.id]).sort((a,b)=>b.at-a.at)};
+const pNotes=()=>{const lim=Date.now()-NOTE_DAYS*864e5;return plans.filter(x=>x.at&&x.at>=lim&&x.start&&!x.plan&&!pdel[x.id]).sort((a,b)=>b.at-a.at)};
 const pUnread=()=>pNotes().filter(x=>!preads[x.id]).length;
 function badgeUpd(){const n=pUnread(),b=$("#planBadge");if(!b)return;b.textContent=n>99?"99+":n;b.hidden=!n}
 function noteBox(){const L=pNotes().sort((a,b)=>(!!preads[a.id]-!!preads[b.id])||b.at-a.at),n=L.filter(x=>!preads[x.id]).length,d=at=>{const t=new Date(at);return String(t.getFullYear()).slice(2)+"."+String(t.getMonth()+1).padStart(2,"0")+"."+String(t.getDate()).padStart(2,"0")};
@@ -1390,7 +1390,7 @@ const memName=m=>{const p=profiles[m.id]||{};return p.name||(m.email||"").split(
 let lvY=new Date().getFullYear(),lvSel=null;
 function lvSplit(x,Y){const m=Array(12).fill(0);if(x.type==="반차"&&x.start===x.end){if(+x.start.slice(0,4)===Y)m[+x.start.slice(5,7)-1]+=.5;return m}
  for(let d=pd(x.start);d<=pd(x.end);d++){const t=new Date(d*864e5),w=t.getUTCDay();if(w!==0&&w!==6&&t.getUTCFullYear()===Y)m[t.getUTCMonth()]++}return m}
-function memLeave(M){const Y=lvY,vac=plans.filter(x=>x.kind==="vacation"&&lvCnt(x)&&x.start&&x.end);
+function memLeave(M){const Y=lvY,vac=plans.filter(x=>x.kind==="vacation"&&!x.plan&&lvCnt(x)&&x.start&&x.end);
  const sp=vac.map(x=>({x,m:lvSplit(x,Y)})).filter(o=>o.m.some(v=>v)),ids=new Set(M.map(m=>m.id));
  const mine=id=>sp.filter(o=>o.x.uid===id),sum=a=>a.reduce((p,v)=>p+v,0);
  const data=M.map(m=>{const p=profiles[m.id]||{},t=p.leave!=null&&p.leave!==""?+p.leave:null,mo=Array(12).fill(0);mine(m.id).forEach(o=>o.m.forEach((v,i)=>mo[i]+=v));return{m,p,t,mo,u:sum(mo)}});
@@ -1494,11 +1494,12 @@ const lvCnt=x=>x.type==="연차"||x.type==="반차"||x.type==="기타";
 function plHalf(){const h=$("#pType").value==="반차"&&$("#dlgP").dataset.kind==="vacation";$("#pSL").firstChild.textContent=h?"날짜":"시작일";$("#pEL").hidden=h;$("#pAL").hidden=!h;if(h)$("#pE").value=$("#pS").value}
 function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#dlgP"),vac=dlg.dataset.kind==="vacation";box.hidden=!vac;if(!vac){const y=$("#pYes");if(y)y.disabled=false;return null}
  const me=myUid(),tr=(profiles[me]||{}).leave,total=tr!=null&&tr!==""&&!isNaN(+tr)?+tr:null,s=$("#pS").value,e=$("#pE").value,type=$("#pType").value,yr=(s||iso(new Date())).slice(0,4);
- const used=plans.filter(x=>x.kind==="vacation"&&x.uid===me&&x.id!==planEdit&&x.start&&x.start.slice(0,4)===yr&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0);
- const req=s&&e&&e>=s&&lvCnt({type})?pdays({kind:"vacation",type,start:s,end:e}):0,remain=total==null?null:total-used,over=remain!=null&&req>remain+1e-9;
+ const used=plans.filter(x=>x.kind==="vacation"&&x.uid===me&&x.id!==planEdit&&!x.plan&&x.start&&x.start.slice(0,4)===yr&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0);
+ const req=s&&e&&e>=s&&lvCnt({type})?pdays({kind:"vacation",type,start:s,end:e}):0,remain=total==null?null:total-used,over=!planDraft&&remain!=null&&req>remain+1e-9;
  $("#lvReq").textContent=fmtD(req)+"일";$("#lvUsed").textContent=fmtD(used)+"일";$("#lvRem").textContent=remain==null?"미지정":fmtD(remain)+"일";
  const m=$("#lvMsg");box.classList.toggle("over",over);
  if(over){m.textContent=`남은 연차(${fmtD(remain)}일)보다 많아 신청할 수 없습니다. 이번 신청 ${fmtD(req)}일`;m.className="lvmsg bad"}
+ else if(planDraft){m.textContent=req>0?`계획 ${fmtD(req)}일 · 연차에 반영되지 않으며, 발행하면 정식 등록됩니다.`:"휴가 계획은 연차에 반영되지 않으며, 발행하면 정식 등록됩니다.";m.className="lvmsg"}
  else if(total==null){m.textContent="관리자가 총 연차를 지정하지 않아 잔여 연차를 확인할 수 없습니다.";m.className="lvmsg"}
  else if(req>0){m.textContent=`총 연차 ${fmtD(total)}일 · 신청 후 남은 연차 ${fmtD(remain-req)}일`;m.className="lvmsg"}
  else{m.textContent="";m.className="lvmsg"}
@@ -1518,9 +1519,9 @@ const pdays=x=>x.kind==="vacation"?(x.type==="반차"&&x.start===x.end?0.5:workd
 const fmtD=n=>String(+n.toFixed(1)).replace(/\.0$/,"");
 function planView(){
  const k=planTab,ws=settings.weekStart,Y=pmon.getFullYear(),M=pmon.getMonth(),today=dn(new Date());
- const items=plans.filter(x=>x.kind===k&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+ const items=plans.filter(x=>x.kind===k&&x.start&&x.end&&!x.plan).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  const mF=dn(new Date(Y,M,1)),mL=dn(new Date(Y,M+1,0)),inM=items.filter(x=>pd(x.end)>=mF&&pd(x.start)<=mL),up=items.find(x=>pd(x.end)>=today);
- const calItems=k==="work"?plans.filter(x=>(x.kind==="work"||x.kind==="vacation")&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)):items;
+ const calItems=k==="work"?plans.filter(x=>(x.kind==="work"||x.kind==="vacation")&&x.start&&x.end&&!x.plan).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)):items;
  const upT=up?`${esc(up.title)} · ${fmt(up.start)}`:"없음";
  const tiles=k==="work"?[["다가오는 일정",upT]]:[[`${Y}년 사용 연차`,fmtD(items.filter(x=>x.uid===myUid()&&x.start.slice(0,4)===String(Y)&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0))+"일"+((lv=>lv!=null&&lv!==""?`<em class="ltot"> / 전체 ${fmtD(+lv)}일</em>`:"")((profiles[myUid()]||{}).leave))]];
  const TL=`<div class="tiles">${tiles.map(([a,b])=>a===null?b:`<div class="tile"><small>${a}</small><strong>${b}</strong></div>`).join("")}</div>`;
@@ -1539,20 +1540,27 @@ function planView(){
  }
  g+="</div></div>";
  const shown=plRange==="all"?items:plRange==="year"?items.filter(x=>x.start.slice(0,4)<=String(Y)&&x.end.slice(0,4)>=String(Y)):inM,rows=shown.length?[...shown].sort((a,b)=>b.start.localeCompare(a.start)||b.end.localeCompare(a.end)).map(x=>{const c=pcol(x),dd=pdays(x);return `<div class="prow ${pd(x.end)<today?"past":""}"><span class="dot" style="background:${c[0]}"></span><div class="tx"><b>${esc(x.title)}</b><small>${fmt(x.start)}${x.start!==x.end?" – "+fmt(x.end):""} · ${k==="vacation"?fmtD(dd)+"일":dd+"일"}${x.note?" · "+esc(x.note):""}</small>${partsH(x)}</div><span class="tag">${esc(x.type)}${x.type==="반차"&&x.half?`(${esc(x.half)})`:""}</span>${k==="vacation"?`<button class="kk kp" data-kp="${esc(x.id)}" title="카카오톡 나에게 보내기">카톡 전송</button>`:""}<button class="x ed" data-pedit="${esc(x.id)}" aria-label="수정" title="수정">✎</button><button class="x" data-pdel="${esc(x.id)}" aria-label="삭제" title="삭제">×</button></div>`}).join(""):`<div class="empty">이 달에 등록된 일정이 없습니다.</div>`;
- const me=myUid(),mine=items.filter(x=>x.uid===me&&pd(x.end)>=today),yrU=items.filter(x=>x.uid===me&&x.start.slice(0,4)===String(Y)&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0),lvT=(profiles[me]||{}).leave,lvTn=lvT!=null&&lvT!==""&&!isNaN(+lvT)?+lvT:null,planD=mine.filter(lvCnt).reduce((a,x)=>a+pdays(x),0);
- const planBox=`<section class="pbox ppl"><div class="row-ctl"><h2>휴가 계획</h2><button class="btn sec sm" data-padd type="button">+ 추가</button></div><div class="plsum"><span>계획 <b>${fmtD(planD)}일</b></span><span>남은 연차 <b>${lvTn==null?"미지정":fmtD(lvTn-yrU)+"일"}</b></span></div><div class="plside-rows">${mine.length?mine.map(x=>{const c=pcol(x),dd=pdays(x),left=pd(x.start)-today;return `<div class="prow"><span class="dot" style="background:${c[0]}"></span><div class="tx"><b>${esc(x.type)}${x.type==="반차"&&x.half?`(${esc(x.half)})`:""} · ${fmtD(dd)}일</b><small>${fmt(x.start)}${x.start!==x.end?" – "+fmt(x.end):""} · ${left>0?"D-"+left:left===0?"오늘":"진행 중"}</small></div><button class="x ed" data-pedit="${esc(x.id)}" aria-label="수정" title="수정">✎</button></div>`}).join(""):`<small class="ikm">예정된 휴가가 없습니다.</small>`}</div></section>`;
+ const me=myUid(),mine=plans.filter(x=>x.kind==="vacation"&&x.plan&&x.uid===me&&x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start)),yrU=items.filter(x=>x.uid===me&&x.start.slice(0,4)===String(Y)&&lvCnt(x)).reduce((a,x)=>a+pdays(x),0),lvT=(profiles[me]||{}).leave,lvTn=lvT!=null&&lvT!==""&&!isNaN(+lvT)?+lvT:null,planD=mine.filter(lvCnt).reduce((a,x)=>a+pdays(x),0);
+ const planBox=`<section class="pbox ppl"><div class="row-ctl"><h2>휴가 계획</h2><button class="btn sec sm" data-pplan type="button">+ 추가</button></div><div class="plsum"><span>계획 <b>${fmtD(planD)}일</b></span><span>남은 연차 <b>${lvTn==null?"미지정":fmtD(lvTn-yrU)+"일"}</b></span></div><p class="plnote">해당 칸에 등록된 휴가는 회사스케줄이나 정식 연차에 반영되지 않습니다. 각 연차에 발행을 누르면 자동 등록됩니다.</p><div class="plside-rows">${mine.length?mine.map(x=>{const c=pcol(x),dd=pdays(x);return `<div class="prow"><span class="dot" style="background:${c[0]}"></span><div class="tx"><b>${esc(x.type)}${x.type==="반차"&&x.half?`(${esc(x.half)})`:""} · ${fmtD(dd)}일</b><small>${fmt(x.start)}${x.start!==x.end?" – "+fmt(x.end):""}</small></div><button class="btn sm pub" data-ppub="${esc(x.id)}" type="button">발행</button><button class="x ed" data-pedit="${esc(x.id)}" aria-label="수정" title="수정">✎</button><button class="x" data-pdel="${esc(x.id)}" aria-label="삭제" title="삭제">×</button></div>`}).join(""):`<small class="ikm">계획된 휴가가 없습니다.</small>`}</div></section>`;
  const ptabs=["work","vacation"].map(t=>`<button data-ptab="${t}" aria-pressed="${k===t}" title="${PK[t]}" aria-label="${PK[t]}">${PI[t]}<span class="ltx">${PK[t]}</span></button>`).join("");
  return `<div id="planwrap"><div class="dctl"><div class="dl"><div class="seg">${ptabs}</div></div><div class="dn"><button class="ib" data-pm="-1" aria-label="이전 달">‹</button><h2><span class="yl">${Y}</span><span class="ys">${String(Y).slice(2)}</span>년 ${String(M+1).padStart(2,"0")}월</h2><button class="ib" data-pm="1" aria-label="다음 달">›</button><button class="pill" data-pm="0">오늘</button></div><div class="dr" aria-hidden="true" style="visibility:hidden;pointer-events:none"><div class="seg">${ptabs.replace(/ data-ptab="[a-z]+"/g,"").replace(/ aria-label="[^"]*"/g,"").replace(/ title="[^"]*"/g,"")}</div></div></div>
  <div class="pgrid${k==="vacation"?" v3":""}"><div class="pmain">${TL}${g}</div>${k==="vacation"?planBox:""}<aside class="pside">${k==="work"?noteBox():""}<section class="pbox pw"><div class="row-ctl"><h2>${plRange==="all"?"전체":plRange==="year"?Y+"년":(M+1)+"월"} ${k==="work"?"업무 일정":"휴가 일정"}</h2></div><div class="seg plseg">${[["month","이번 달"],["year","올해"],["all","전체"]].map(([v,l])=>`<button data-plr="${v}" aria-pressed="${plRange===v}" type="button">${l}</button>`).join("")}</div><div class="plside-rows">${rows||`<small class="ikm">${plRange==="all"?"등록된":plRange==="year"?"올해":"이번 달"} 일정이 없습니다.</small>`}</div></section></aside></div></div>`;
 }
 function fillTypes(k,sel){$("#pType").innerHTML=[...Object.keys(PT[k]),...(sel&&!PT[k][sel]?[sel]:[])].map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("")}
-function openPlan(id,date){
- const x=id?plans.find(p=>p.id===id):null;planEdit=x?x.id:null;const k=x?x.kind:planTab;
- $("#pHead").textContent=(x?"수정 · ":"추가 · ")+PK[k];$("#pErr").textContent="";fillTypes(k,x&&x.type);
+let planDraft=false;
+function openPlan(id,date,draft){
+ const x=id?plans.find(p=>p.id===id):null;planEdit=x?x.id:null;const k=x?x.kind:planTab;planDraft=x?!!x.plan:!!draft;
+ $("#pHead").textContent=(x?"수정 · ":"추가 · ")+(planDraft?"휴가 계획":PK[k]);$("#pErr").textContent="";fillTypes(k,x&&x.type);
  $("#pTitle").value=x?x.title:"";$("#pTitle").placeholder=k==="vacation"?'비워 두면 "휴가 사용 신청합니다"로 저장됩니다':"예: ㈜에스아이디";$("#pTL").firstChild.textContent=k==="vacation"?"제목":"회사명";
  const s=x?x.start:date||iso(new Date());$("#pS").value=s;$("#pE").value=x?x.end:s;$("#pN").value=x?x.note||"":"";$("#pAp").value=x&&x.half||"오전";
  plPick=new Set(x&&x.parts?x.parts:[]);$("#pPartsBox").hidden=k!=="work";if(k==="work")partsDraw();
  $("#pDel").hidden=!x;$("#dlgP").dataset.kind=k;plLv();$("#dlgP").showModal();$("#pTitle").focus();
+}
+async function pubPlan(id){
+ const x=plans.find(p=>p.id===id);if(!x)return;const me=myUid(),tr=(profiles[me]||{}).leave,total=tr!=null&&tr!==""&&!isNaN(+tr)?+tr:null,yr=x.start.slice(0,4);
+ if(lvCnt(x)&&total!=null){const used=plans.filter(z=>z.kind==="vacation"&&z.uid===me&&z.id!==id&&!z.plan&&z.start&&z.start.slice(0,4)===yr&&lvCnt(z)).reduce((a,z)=>a+pdays(z),0),rem=total-used;if(pdays(x)>rem+1e-9){toast(`남은 연차(${fmtD(rem)}일)보다 많아 발행할 수 없습니다`);return}}
+ const {plan,...rest}=x,item={...rest,at:Date.now()};
+ if(await savePlan(item)){plans=plans.map(p=>p.id===id?item:p);render();toast("휴가가 정식 등록되었습니다")}
 }
 async function savePlan(x){
  const {id,...d}=x;d.updatedAt=Date.now();
@@ -1573,6 +1581,8 @@ async function planClick(e){
  if(m=t.closest("[data-pdel]")){delPlan(m.dataset.pdel);return true}
  if(m=t.closest("[data-ptab]")){planTab=m.dataset.ptab;render();return true}
  if(m=t.closest("[data-pm]")){const k=+m.dataset.pm;pmon=k===0?new Date():new Date(pmon.getFullYear(),pmon.getMonth()+k,1);render();return true}
+ if(m=t.closest("[data-ppub]")){pubPlan(m.dataset.ppub);return true}
+ if(t.closest("[data-pplan]")){openPlan(null,null,true);return true}
  if(t.closest("[data-padd]")){openPlan(null);return true}
  if(m=t.closest(".cell")){openPlan(null,m.dataset.d);return true}
  return false;
@@ -1585,8 +1595,8 @@ $("#pYes").onclick=async()=>{
  if(!title||!s||!e){er.textContent="제목과 기간을 입력해 주세요.";return}
  if(e<s){er.textContent="종료일은 시작일 이후여야 합니다.";return}
  if(k==="vacation"){const lv=plLv();if(lv&&lv.over){er.textContent="남은 연차보다 많이 신청할 수 없습니다.";return}}
- const old=plans.find(p=>p.id===planEdit),item={...(old||{}),id:planEdit||newId(),kind:k,title,type,start:s,end:e,note:$("#pN").value.trim(),at:old?old.at:Date.now()};if(k==="vacation"&&type==="반차")item.half=$("#pAp").value;else delete item.half;if(k==="vacation"&&!item.uid&&myUid())item.uid=myUid();if(k==="work")item.parts=[...plPick];else delete item.parts;
- if(await savePlan(item)){plans=plans.some(p=>p.id===item.id)?plans.map(p=>p.id===item.id?item:p):[...plans,item];$("#dlgP").close();pmon=new Date(+s.slice(0,4),+s.slice(5,7)-1,1);render();toast(old?"일정이 수정되었습니다":"일정이 등록되었습니다")}
+ const old=plans.find(p=>p.id===planEdit),item={...(old||{}),id:planEdit||newId(),kind:k,title,type,start:s,end:e,note:$("#pN").value.trim(),at:old?old.at:Date.now()};if(k==="vacation"&&type==="반차")item.half=$("#pAp").value;else delete item.half;if(planDraft)item.plan=true;else delete item.plan;if(k==="vacation"&&!item.uid&&myUid())item.uid=myUid();if(k==="work")item.parts=[...plPick];else delete item.parts;
+ if(await savePlan(item)){plans=plans.some(p=>p.id===item.id)?plans.map(p=>p.id===item.id?item:p):[...plans,item];$("#dlgP").close();pmon=new Date(+s.slice(0,4),+s.slice(5,7)-1,1);render();toast(planDraft?(old?"휴가 계획이 수정되었습니다":"휴가 계획이 저장되었습니다"):old?"일정이 수정되었습니다":"일정이 등록되었습니다")}
 };
 
 /* ===== Note (GoodNotes-style) ===== */
