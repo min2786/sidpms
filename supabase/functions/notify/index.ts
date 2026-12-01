@@ -51,7 +51,7 @@ Deno.serve(async req=>{
     const payload=JSON.stringify({
       title:one?mine[0].title:`${isPlan?"Plans":(rec.data.name||"프로젝트")} · 변경 ${mine.length}건`,
       body:one?mine[0].body:mine.slice(0,4).map(i=>"• "+i.body).join("\n"),
-      url:isPlan?"./#plan":"./#projects",tag:"sid-"+rec.id});
+      url:isPlan?"./#plan":"./#projects",tag:"sid-"+rec.id+"-"+Date.now()});
     try{await webpush.sendNotification(d.sub,payload);sent++}
     catch(e:any){if(e.statusCode===404||e.statusCode===410){gone++;await fetch(`${URL_}/rest/v1/pms_docs?col=eq.push&id=eq.${encodeURIComponent(s.id)}`,{method:"DELETE",headers:H})}}
   }));
