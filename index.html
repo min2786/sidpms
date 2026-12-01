@@ -473,7 +473,7 @@ button.gd,button.thx,button.lbn,button.qx,button.nrx,.nkact button,.nkb,.nkw,.nk
 <dialog id="dlgE"><h2 id="eTitle">일정 추가</h2><div class="fgrid" style="max-width:none"><label>날짜<input class="in" id="eDay" type="date"></label><label>제목<input class="in" id="eText" maxlength="100" placeholder="예: 클라이언트 미팅"></label></div><div class="acts"><button class="btn sec" id="eNo">취소</button><button class="btn" id="eYes">저장</button></div></dialog>
 <dialog id="dlgP"><h2 id="pHead">일정 추가</h2><div class="fgrid" style="max-width:none">
  <div class="lvbox" id="pLv" hidden aria-live="polite"><div class="lvg"><div class="lvc rem"><small>신청 연차</small><b id="lvReq">-</b></div><div class="lvc"><small>사용 연차</small><b id="lvUsed">-</b></div><div class="lvc"><small>남은 연차</small><b id="lvRem">-</b></div></div><p class="lvmsg" id="lvMsg"></p></div>
- <label>제목<input class="in" id="pTitle" maxlength="80"></label>
+ <label id="pTL">제목<input class="in" id="pTitle" maxlength="80"></label>
  <label>유형<select class="in" id="pType"></select></label>
  <div class="two"><label id="pSL">시작일<input class="in" id="pS" type="date"></label><label id="pEL">종료일<input class="in" id="pE" type="date"></label><label id="pAL" hidden>오전/오후<select class="in" id="pAp"><option>오전</option><option>오후</option></select></label></div>
  <label>메모 (선택)<input class="in" id="pN" maxlength="120"></label>
@@ -1507,12 +1507,12 @@ function plLv(){plHalf();const box=$("#pLv");if(!box)return null;const dlg=$("#d
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ppick],#pAll,#pNone");if(!b||!$("#dlgP").open)return;
  if(b.id==="pAll")plPeople().forEach(p=>plPick.add(p.id));else if(b.id==="pNone")plPick.clear();else{const i=b.dataset.ppick;plPick.has(i)?plPick.delete(i):plPick.add(i)}partsDraw()});
 /* plan */
-const PT={work:{"회의":5,"마감":7,"출장":6,"교육":2,"기타":4},vacation:{"연차":0,"반차":1,"기타":4}};
+const PT={work:{"회의":5,"촬영":7,"출장":6,"교육":2,"기타":4},vacation:{"연차":0,"반차":1,"기타":4}};
 const PI={work:`<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>`,vacation:`<svg class="lic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>`};
 const PK={work:"회사 스케줄",vacation:"개인 스케줄"};
 let plRange="month",planTab="work",pmon=new Date(),plans=[],planEdit=null;
 const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"p"+Date.now()+Math.random().toString(36).slice(2,7);
-const pcol=x=>PAL[((PT[x.kind]||{})[x.type])??4];
+const pcol=x=>PAL[((PT[x.kind]||{})[x.type])??(x.type==="마감"?7:4)];
 function workdays(s,e){let n=0;for(let d=pd(s);d<=pd(e);d++){const w=new Date(d*864e5).getUTCDay();if(w!==0&&w!==6)n++}return n}
 const pdays=x=>x.kind==="vacation"?(x.type==="반차"&&x.start===x.end?0.5:workdays(x.start,x.end)):pd(x.end)-pd(x.start)+1;
 const fmtD=n=>String(+n.toFixed(1)).replace(/\.0$/,"");
@@ -1548,7 +1548,7 @@ function fillTypes(k,sel){$("#pType").innerHTML=[...Object.keys(PT[k]),...(sel&&
 function openPlan(id,date){
  const x=id?plans.find(p=>p.id===id):null;planEdit=x?x.id:null;const k=x?x.kind:planTab;
  $("#pHead").textContent=(x?"수정 · ":"추가 · ")+PK[k];$("#pErr").textContent="";fillTypes(k,x&&x.type);
- $("#pTitle").value=x?x.title:"";$("#pTitle").placeholder=k==="vacation"?'비워 두면 "휴가 사용 신청합니다"로 저장됩니다':"예: 분기 결산 회의";
+ $("#pTitle").value=x?x.title:"";$("#pTitle").placeholder=k==="vacation"?'비워 두면 "휴가 사용 신청합니다"로 저장됩니다':"예: ㈜에스아이디";$("#pTL").firstChild.textContent=k==="vacation"?"제목":"회사명";
  const s=x?x.start:date||iso(new Date());$("#pS").value=s;$("#pE").value=x?x.end:s;$("#pN").value=x?x.note||"":"";$("#pAp").value=x&&x.half||"오전";
  plPick=new Set(x&&x.parts?x.parts:[]);$("#pPartsBox").hidden=k!=="work";if(k==="work")partsDraw();
  $("#pDel").hidden=!x;$("#dlgP").dataset.kind=k;plLv();$("#dlgP").showModal();$("#pTitle").focus();
