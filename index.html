@@ -61,7 +61,8 @@ main{padding:22px 28px 28px;min-width:0;display:flex;flex-direction:column;heigh
 .wk{position:relative;flex:1 0 auto;border-top:1px solid var(--line)}
 .cell{border-left:1px solid var(--line);padding:6px 8px;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
 .cal.sq{min-height:0;flex:none;width:100%}.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr) minmax(0,1fr)}@media(max-width:1100px){.pgrid.v3{grid-template-columns:minmax(300px,460px) minmax(0,1fr)}.pgrid.v3 .pside{grid-column:1/-1}}.plsum{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2);background:#f7faf2;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}.plsum b{color:var(--ink)}.cvl{align-self:flex-start;max-width:100%;border-radius:8px;padding:0 6px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.prow .tag.ty1{background:#2e8b3d;color:#fff}.prow .tag.ty2{background:#2563eb;color:#fff}.prow .tag.ty3{background:#f97316;color:#fff}.prow.past .tag.ty1{background:#2e8b3d!important;opacity:.55;color:#fff}.prow.past .tag.ty2{background:#2563eb!important;opacity:.55;color:#fff}.prow.past .tag.ty3{background:#f97316!important;opacity:.55;color:#fff}
-.cvl.ty1{background:#2e8b3d;color:#fff;box-shadow:none}.cvl.ty2{background:#2563eb;color:#fff;box-shadow:none}.cvl.ty3{background:#f97316;color:#fff;box-shadow:none}.cvl.dr{background:#fff;color:#8d9287;font-weight:600}.ppl .prow .dot{background:#d3d6cf!important}.kkh{display:inline;margin:0 8px 0 -2px;font-size:11px;color:#c3c7bd;white-space:nowrap}.kk.kp.sent{background:#e6e8e2;color:#8f948a}.plnote{margin:0 0 8px;font-size:11px;line-height:1.45;color:#9a9f94}.pub{background:var(--gd);color:#fff;border:0;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;flex:none}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
+.cvl.ty1{background:#2e8b3d;color:#fff;box-shadow:none}.cvl.ty2{background:#2563eb;color:#fff;box-shadow:none}.cvl.ty3{background:#f97316;color:#fff;box-shadow:none}.cvl.dr{background:#fff;color:#8d9287;font-weight:600}.ppl .prow .dot{background:#d3d6cf!important}.kfc{margin-bottom:14px}.kfrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.kfrow.on{border-color:var(--g);background:#f7faf2}.kfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.kfh b{flex:1;min-width:0}.kfon{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--g);border-radius:8px;padding:2px 8px}.kfp,.kfpv pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;color:var(--ink2)}.kfed{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:8px;display:grid;gap:10px}.kfv{display:flex;flex-wrap:wrap;gap:6px}.kfpv{background:#fffbe0;border-radius:12px;padding:10px 12px}.kfpv small{color:var(--ink2)}
+.kkh{display:inline;margin:0 8px 0 -2px;font-size:11px;color:#c3c7bd;white-space:nowrap}.kk.kp.sent{background:#e6e8e2;color:#8f948a}.plnote{margin:0 0 8px;font-size:11px;line-height:1.45;color:#9a9f94}.pub{background:var(--gd);color:#fff;border:0;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;flex:none}.cal.sq .wk{flex:none;aspect-ratio:7/1;min-height:0!important}.cell{position:relative}.cvs{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;gap:1px;pointer-events:none}.cvl{pointer-events:auto;font-size:10px;font-weight:700;color:#2f3a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;line-height:13px}
 .cell:hover{background:#fafcf5}
 .cell.o{color:#a4a99d;background:#fcfdfa}
 .cell em{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;padding:0 4px;font-weight:600}
@@ -814,6 +815,37 @@ function kakaoShare(msg){
  try{Kakao.Share.sendDefault({objectType:"text",text:msg,link:{mobileWebUrl:u,webUrl:u}});toast("카카오톡 공유창을 열었습니다. 나와의 채팅을 선택해 보내세요.")}
  catch(x){toast("카카오톡 공유를 열지 못했습니다. 키와 등록한 도메인을 확인해 주세요.")}
 }
+/* KakaoTalk message forms (admin-managed) */
+const KT=[
+ {k:"plan",t:"휴가 일정",s:"Plans › 개인 스케줄 › 휴가 일정의 카톡 전송",v:["구분","이름","유형","제목","기간","일수","메모"],d:"[{구분}]\n{유형} · {제목}\n{기간} ({일수}일)\n{메모}",ex:{구분:"개인 스케줄",이름:"홍길동",유형:"연차",제목:"휴가 사용 신청합니다",기간:"26.12.08 ~ 26.12.10",일수:"3",메모:"가족 여행"}},
+ {k:"version",t:"버전 업데이트",s:"프로젝트 › 버전 업데이트 리스트의 카톡 전송",v:["프로젝트","버전","날짜","내용"],d:"[{프로젝트}]\n{버전} ({날짜})\n{내용}",ex:{프로젝트:"SID 홈페이지",버전:"v1.2.0",날짜:"26.12.01",내용:"메인 배너 교체"}},
+ {k:"journal",t:"일일 진행일지",s:"프로젝트 › 일일 진행일지의 카톡 전송",v:["프로젝트","날짜","내용"],d:"[{프로젝트}]\n{내용}",ex:{프로젝트:"SID 홈페이지",날짜:"26.12.01",내용:"시안 검토\n수정 요청 반영"}}];
+let kf={items:[],active:{}},kfEd=null;
+const kfAct=k=>{const id=kf.active&&kf.active[k];return id?kf.items.find(x=>x.id===id&&x.target===k):null};
+function kfFill(tpl,vars){return String(tpl).replace(/\{([^{}\n]+)\}/g,(m,n)=>n in vars?String(vars[n]??""):m).split("\n").map(l=>l.replace(/\s*·\s*$/,"").replace(/\s+$/,"")).filter(l=>l.replace(/[\s·]/g,"")!=="").join("\n")}
+function kfMsg(k,vars){const T=KT.find(x=>x.k===k),a=kfAct(k);return kfFill(a?a.body:T.d,vars)}
+async function kfPut(next,msg){const prev=kf;kf=next;try{if(!db)throw 0;await db.doc("settings/kakaoforms").set({items:next.items,active:next.active,at:Date.now()});toast(msg)}catch(e){kf=prev;toast("양식을 저장하지 못했습니다. 관리자 권한을 확인해 주세요.")}kfEd=null;render()}
+function admForm(){
+ return KT.map(T=>{const A=kfAct(T.k),L=kf.items.filter(x=>x.target===T.k),ed=kfEd&&kfEd.target===T.k?kfEd:null;
+  const row=(id,name,body,on)=>`<div class="kfrow${on?" on":""}"><div class="kfh"><b>${esc(name)}</b>${on?`<em class="kfon">사용 중</em>`:`<button class="btn sec sm" data-kfuse="${esc(id)}" data-kft="${T.k}" type="button">사용</button>`}${id?`<button class="btn sec sm" data-kfedit="${esc(id)}" type="button">수정</button><button class="btn sec sm" data-kfdel="${esc(id)}" type="button">삭제</button>`:""}</div><pre class="kfp">${esc(body)}</pre></div>`;
+  return `<section class="card kfc"><h3>${T.t}</h3><p class="ikm" style="font-size:13px;margin:0 0 10px">${T.s}</p>
+  ${row("","기본 양식",T.d,!A)}${L.map(x=>row(x.id,x.name,x.body,A&&A.id===x.id)).join("")}
+  ${ed?`<div class="kfed"><label>양식 이름<input class="in" id="kfName" maxlength="40" value="${esc(ed.name)}" placeholder="예: 휴가 신청 알림"></label><label>양식 내용<textarea class="in" id="kfBody" rows="6" maxlength="400" placeholder="전송할 문구를 입력하세요">${esc(ed.body)}</textarea></label>
+   <div class="kfv">${T.v.map(v=>`<button type="button" class="pch sm" data-kfvar="{${v}}">{${v}}</button>`).join("")}</div>
+   <small class="ikm">변수를 누르면 커서 위치에 들어갑니다. 값이 비어 있는 줄은 자동으로 빠지며, 카카오톡 메시지는 200자까지 전송됩니다.</small>
+   <div class="kfpv"><small>미리보기</small><pre id="kfPv">${esc(kfFill(ed.body,T.ex))}</pre></div>
+   <p style="margin:10px 0 0;display:flex;gap:8px"><button class="btn" id="kfSave" type="button">저장</button><button class="btn sec" id="kfCancel" type="button">취소</button></p></div>`:`<p style="margin:10px 0 0"><button class="btn sec" data-kfnew="${T.k}" type="button">+ 양식 추가</button></p>`}</section>`}).join("")
+}
+document.addEventListener("input",e=>{if(!kfEd||!e.target.closest||!e.target.closest("#admwrap"))return;if(e.target.id==="kfName")kfEd.name=e.target.value;else if(e.target.id==="kfBody"){kfEd.body=e.target.value;const T=KT.find(x=>x.k===kfEd.target);$("#kfPv").textContent=kfFill(kfEd.body,T.ex)}});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#admwrap");if(!t)return;let m;
+ if(m=e.target.closest("[data-kfnew]")){kfEd={id:"",target:m.dataset.kfnew,name:"",body:KT.find(x=>x.k===m.dataset.kfnew).d};render();return}
+ if(m=e.target.closest("[data-kfedit]")){const x=kf.items.find(z=>z.id===m.dataset.kfedit);if(x){kfEd={...x};render()}return}
+ if(m=e.target.closest("[data-kfuse]")){const a={...kf.active};if(m.dataset.kfuse)a[m.dataset.kft]=m.dataset.kfuse;else delete a[m.dataset.kft];kfPut({...kf,active:a},m.dataset.kfuse?"선택한 양식을 사용합니다":"기본 양식을 사용합니다");return}
+ if(m=e.target.closest("[data-kfdel]")){const x=kf.items.find(z=>z.id===m.dataset.kfdel);if(!x)return;confirmDel("양식을 삭제할까요?",`“${x.name}” 양식이 삭제됩니다.`,()=>{const a={...kf.active};if(a[x.target]===x.id)delete a[x.target];return kfPut({items:kf.items.filter(z=>z.id!==x.id),active:a},"양식이 삭제되었습니다")});return}
+ if(m=e.target.closest("[data-kfvar]")){const ta=$("#kfBody");if(!ta)return;const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+m.dataset.kfvar+ta.value.slice(b);ta.focus();ta.selectionStart=ta.selectionEnd=a+m.dataset.kfvar.length;ta.dispatchEvent(new Event("input",{bubbles:true}));return}
+ if(e.target.closest("#kfCancel")){kfEd=null;render();return}
+ if(e.target.closest("#kfSave")&&kfEd){const name=kfEd.name.trim(),body=kfEd.body.trim();if(!name){toast("양식 이름을 입력하세요");$("#kfName").focus();return}if(!body){toast("양식 내용을 입력하세요");$("#kfBody").focus();return}
+  const it={id:kfEd.id||newId(),target:kfEd.target,name,body},items=kfEd.id?kf.items.map(z=>z.id===it.id?it:z):[...kf.items,it];kfPut({...kf,items},kfEd.id?"양식이 수정되었습니다":"양식이 저장되었습니다")}});
 async function kakaoLog(id){
  const x=plans.find(z=>z.id===id);if(!x)return;const item={...x,kakaoAt:Date.now(),kakaoN:(x.kakaoN||0)+1};
  plans=plans.map(z=>z.id===id?item:z);render();
@@ -823,9 +855,9 @@ const kakaoTxt=x=>{if(!x.kakaoAt)return"";const d=new Date(x.kakaoAt),f=n=>Strin
 async function sendKakao(btn){
  const p=btn.dataset.kp?null:cur();let msg;
  if(btn.dataset.kp)kakaoLog(btn.dataset.kp);
- if(btn.dataset.kp){const x=plans.find(z=>z.id===btn.dataset.kp);if(!x)return;const d=pdays(x),r=x.start===x.end?fmt(x.start).slice(2):`${fmt(x.start).slice(2)} ~ ${fmt(x.end).slice(2)}`;msg=`[${PK[x.kind]||"휴가"}]\n${x.type}${x.title&&x.title!==x.type?" · "+x.title:""}\n${r} (${fmtD(d)}일)${x.note?"\n"+x.note:""}`}
- else if(btn.dataset.kv){const v=(p.versions||[]).find(x=>x.id===btn.dataset.kv);if(!v)return;msg=`[${p.name}]\n${v.ver} (${fmt(v.day).slice(2)})${v.t?"\n"+v.t:""}`}
- else{const day=btn.dataset.kk,L=(p.journal||[]).filter(x=>x.day===day).sort((a,b)=>a.at-b.at);if(!L.length)return;msg=`[${p.name}]\n`+L.map(x=>x.t).join("\n")}
+ if(btn.dataset.kp){const x=plans.find(z=>z.id===btn.dataset.kp);if(!x)return;const d=pdays(x),r=x.start===x.end?fmt(x.start).slice(2):`${fmt(x.start).slice(2)} ~ ${fmt(x.end).slice(2)}`;msg=kfMsg("plan",{구분:PK[x.kind]||"휴가",이름:x.uid&&profiles[x.uid]?pNm(x.uid):"",유형:x.type+(x.type==="반차"&&x.half?`(${x.half})`:""),제목:x.title&&x.title!==x.type?x.title:"",기간:r,일수:fmtD(d),메모:x.note||""})}
+ else if(btn.dataset.kv){const v=(p.versions||[]).find(x=>x.id===btn.dataset.kv);if(!v)return;msg=kfMsg("version",{프로젝트:p.name,버전:v.ver,날짜:fmt(v.day).slice(2),내용:v.t||""})}
+ else{const day=btn.dataset.kk,L=(p.journal||[]).filter(x=>x.day===day).sort((a,b)=>a.at-b.at);if(!L.length)return;msg=kfMsg("journal",{프로젝트:p.name,날짜:fmt(day).slice(2),내용:L.map(x=>x.t).join("\n")})}
  if(msg.length>200)msg=msg.slice(0,197)+"...";
  if(!window.claude)return kakaoShare(msg);
  const mcp=await window.claude.use("mcp").catch(()=>null);
@@ -1143,10 +1175,10 @@ function admSeries(field){ // 기간별 마지막 값
 const sumSt=s=>Object.values(s||{}).reduce((a,o)=>a+(+o.bytes||0),0);
 const gauge=(v,l,label)=>{const r=Math.round(v/l*100);return `<div class="pbar wide" title="${r}%" style="margin-top:8px"><i style="width:${Math.min(100,r)}%;${r>=90?"background:#d23a40":r>=70?"background:#f5a524":""}"></i></div><small class="ikm">${label} · ${r}% 사용</small>`};
 function adminView(){
- const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["mem","멤버 관리"],["sys","시스템 설정"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}${A.tab==="sys"||A.tab==="mem"?"":`<button class="btn sec sm" data-admreload>새로고침</button>`}</div>`;
+ const A=adm,tabs=`<div class="itabs"><div class="seg">${[["usage","사용량"],["mem","멤버 관리"],["sys","시스템 설정"],["form","양식 설정"]].map(([k,l])=>`<button data-admtab="${k}" aria-pressed="${A.tab===k}">${l}</button>`).join("")}</div><span style="flex:1"></span>${A.tab==="usage"?`<div class="seg">${Object.entries(PN).map(([k,v])=>`<button data-admper="${k}" aria-pressed="${A.per===k}">${v[0]}</button>`).join("")}</div>`:""}${A.tab==="sys"||A.tab==="mem"?"":`<button class="btn sec sm" data-admreload>새로고침</button>`}</div>`;
  if(A.st==="idle"||A.st==="loading")return `<div id="admwrap">${tabs}<div class="empty">불러오는 중…</div></div>`;
  if(A.st==="error")return `<div id="admwrap">${tabs}<section class="card"><h3>관리자 페이지를 열 수 없습니다</h3><p class="ikm" style="font-size:14px;line-height:1.6">${esc(A.err)}</p></section></div>`;
- return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():A.tab==="sys"?admSys():admMem()}</div>`;
+ return `<div id="admwrap">${tabs}${A.tab==="usage"?admUsage():A.tab==="sys"?admSys():A.tab==="form"?admForm():admMem()}</div>`;
 }
 function admUsage(){
  const u=adm.usage,st=sumSt(u.storage),cols=Object.entries(u.cols||{}).sort((a,b)=>b[1].bytes-a[1].bytes),bks=Object.entries(u.storage||{});
@@ -2254,6 +2286,7 @@ async function startCloud(){
  db.collection("notes").onSnapshot(s=>{const incoming=s.docs.map(d=>({id:d.id,...d.data()}));notes=nk.nb?incoming.map(n=>n.id===nk.nb&&nkNb()?nkNb():n):incoming;if(nk.nb&&!incoming.some(n=>n.id===nk.nb)&&!nkNb())nk.nb=null;if(view==="note"&&!nk.nb&&!$("#dlgNb").open&&!(document.activeElement&&document.activeElement.id==="nkQ"))render()},()=>{});
  db.collection("planreads").onSnapshot(s=>{const m=s.docs.find(d=>d.id===rUid());if(m&&!preadBusy){preads={};pdel={};((m.data().ids)||[]).forEach(i=>preads[i]=true);((m.data().del)||[]).forEach(i=>pdel[i]=true)}badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!reqBusy())render()},()=>{});
  db.collection("plans").onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));badgeUpd();if(view==="plan"&&!$("#dlgP").open&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
+ db.doc("settings/kakaoforms").onSnapshot(s=>{if(s.exists)kf={items:[],active:{},...s.data()};if(view==="admin"&&adm.tab==="form"&&!kfEd)render()},()=>{});
  db.doc("settings/notice").onSnapshot(s=>{if(s.exists)notice={on:false,title:"",body:"",hours:24,at:0,...s.data()};noticeLoaded=true;noticeUpd()},()=>{});
  db.doc("settings/main").onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};applyTheme()}settingsLoaded=true;if(view!=="settings")render()},fail);
 }
