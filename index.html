@@ -491,7 +491,7 @@ button.gd,button.thx,button.lbn,button.qx,button.nrx,.nkact button,.nkb,.nkw,.nk
 <dialog id="dlgNbk" aria-label="노트 백업·복구"></dialog>
 <dialog id="dlgKb" aria-label="작업 상세"></dialog>
 <dialog id="dlgM"><h2 id="mTitle">멤버 관리</h2><div id="mBody"></div><div class="acts"><button class="btn sec" id="mClose" type="button">취소</button><button class="btn" id="mSaveBtn" type="button">저장</button></div></dialog>
-<dialog id="dlgC"><h2 id="cTitle">삭제할까요?</h2><p id="cMsg" style="margin:0;color:var(--ink2)"></p><div class="acts"><button class="btn sec" id="cNo">취소</button><button class="btn" id="cYes" style="background:#b3402a">삭제</button></div></dialog>
+<dialog id="dlgC"><h2 id="cTitle">삭제할까요?</h2><p id="cMsg" style="margin:0;color:var(--ink2);white-space:pre-line"></p><div class="acts"><button class="btn sec" id="cNo">취소</button><button class="btn" id="cYes" style="background:#b3402a">삭제</button></div></dialog>
 <div id="toast" role="status"></div>
 <div id="login" hidden></div>
 
@@ -1559,8 +1559,10 @@ function openPlan(id,date,draft){
 async function pubPlan(id){
  const x=plans.find(p=>p.id===id);if(!x)return;const me=myUid(),tr=(profiles[me]||{}).leave,total=tr!=null&&tr!==""&&!isNaN(+tr)?+tr:null,yr=x.start.slice(0,4);
  if(lvCnt(x)&&total!=null){const used=plans.filter(z=>z.kind==="vacation"&&z.uid===me&&z.id!==id&&!z.plan&&z.start&&z.start.slice(0,4)===yr&&lvCnt(z)).reduce((a,z)=>a+pdays(z),0),rem=total-used;if(pdays(x)>rem+1e-9){toast(`남은 연차(${fmtD(rem)}일)보다 많아 발행할 수 없습니다`);return}}
- const {plan,...rest}=x,item={...rest,at:Date.now()};
- if(await savePlan(item)){plans=plans.map(p=>p.id===id?item:p);render();toast("휴가가 정식 등록되었습니다")}
+ confirmDel("발행하시겠습니까?",`${x.type}${x.type==="반차"&&x.half?`(${x.half})`:""} ${fmtD(pdays(x))}일 · ${fmt(x.start)}${x.start!==x.end?" – "+fmt(x.end):""}\n발행하면 정식 휴가로 등록되어 캘린더와 연차에 반영됩니다.`,async()=>{
+  const {plan,...rest}=x,item={...rest,at:Date.now()};
+  if(await savePlan(item)){plans=plans.map(p=>p.id===id?item:p);render();toast("휴가가 정식 등록되었습니다")}
+ },"발행","var(--gd)");
 }
 async function savePlan(x){
  const {id,...d}=x;d.updatedAt=Date.now();
@@ -2058,7 +2060,7 @@ $("#save").onclick=async()=>{
  if(view!=="dashboard")location.hash="dashboard";else render();toast("프로젝트가 생성되었습니다");
 };
 let pendingDel=null;
-function confirmDel(title,msg,fn,yes){pendingDel=fn;$("#cYes").textContent=yes||"삭제";$("#cTitle").textContent=title;$("#cMsg").textContent=msg;$("#dlgC").showModal()}
+function confirmDel(title,msg,fn,yes,col){pendingDel=fn;$("#cYes").style.background=col||"#b3402a";$("#cYes").textContent=yes||"삭제";$("#cTitle").textContent=title;$("#cMsg").textContent=msg;$("#dlgC").showModal()}
 $("#cNo").onclick=()=>{pendingDel=null;$("#dlgC").close()};
 $("#cYes").onclick=async()=>{const f=pendingDel;pendingDel=null;$("#dlgC").close();if(f)await f()};
 $("#del").onclick=()=>{if(editId&&!pEditId(editId)){roBlock();return}const id=editId,p=projects.find(x=>x.id===id);confirmDel("이 프로젝트를 삭제할까요?",`“${p?p.name:""}” 프로젝트가 영구적으로 삭제됩니다.`,async()=>{
