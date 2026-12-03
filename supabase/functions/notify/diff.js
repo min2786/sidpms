@@ -11,13 +11,22 @@ export function diffProject(oldD,newD,isInsert){
   for(const u of newD.updates||[]){
     const o=oldU.get(u.id);
     if(!o)out.push({k:"up",ru:u.ru||"",sub:"up:"+(u.status==="긴급"?"긴급":"일반"),f:"up",v:{프로젝트:nm,구분:u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
-    // (업데이트 상태 변경은 알림에서 제외)
+    else if(o.status!==u.status)out.push({k:"us",f:"us",v:{프로젝트:nm,내용:cut(u.text,40),이전:o.status||"",이후:u.status||""},title:`${nm} · 세부 프로젝트 상태`,body:`${cut(u.text,40)}: ${o.status||"-"} → ${u.status||"-"}`});
   }
   // (새 버전은 알림에서 제외)
   const oe=ids(oldD.events);
   for(const e of newD.events||[])if(!oe.has(e.id))out.push({k:"ev",f:"ev",v:{프로젝트:nm,날짜:e.day||"",내용:cut(e.t)},title:`${nm} · 새 일정 (${e.day||""})`,body:cut(e.t)});
   const oj=ids(oldD.journal);
   for(const x of newD.journal||[])if(x.id&&!oj.has(x.id))out.push({k:"jr",f:"jr",v:{프로젝트:nm,날짜:x.day||"",내용:cut(x.t)},title:`${nm} · 새 진행일지`,body:cut(x.t)});
+  // 작업 보드(칸반): 새 작업 / 상태(열) 이동 / 새 댓글
+  const oT=new Map((oldD.tasks||[]).map(x=>[x.id,x])),SL={todo:"할 일",doing:"진행 중",done:"완료"};
+  for(const k of newD.tasks||[]){
+    const o=oT.get(k.id),tt=cut(k.t,40)||"제목 없음";
+    if(!o){out.push({k:"kt",f:"kt",wu:k.who||"",v:{프로젝트:nm,작업:tt},title:`${nm} · 새 작업`,body:tt});continue}
+    if(o.s!==k.s)out.push({k:"ks",f:"ks",v:{프로젝트:nm,작업:tt,상태:SL[k.s]||k.s},title:`${nm} · 작업 상태`,body:`${tt} → ${SL[k.s]||k.s}`});
+    const oc=new Set((o.cm||[]).map(c=>c.id));
+    for(const c of k.cm||[])if(!oc.has(c.id))out.push({k:"kc",f:"kc",ru:c.u||"",v:{프로젝트:nm,작업:tt,내용:cut(c.m)},title:`${nm} · 새 댓글`,body:`${tt}: ${cut(c.m,50)}`});
+  }
   if(oldD.mstate&&newD.mstate&&oldD.mstate!==newD.mstate)out.push({k:"st",f:"ps",v:{프로젝트:nm,이전:oldD.mstate,이후:newD.mstate},title:`${nm} · 프로젝트 상태`,body:`${oldD.mstate} → ${newD.mstate}`});
   return out;
 }

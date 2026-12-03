@@ -1428,7 +1428,7 @@ function reqView(){let L=reqs.filter(r=>rq.f==="all"||r.type===rq.f);const cnt=r
  ${L.length?L.map(reqCard).join(""):`<div class="empty">등록된 글이 없습니다.</div>`}</div>`}
 /* ===== 알림 센터(종 아이콘) ===== */
 var nfeed=[],nread={},ndel={},nreadBusy=0,bellOpen=false;
-const NG={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"projects",pw:"plan",pv:"plan"},NIC={daily:"☀️",np:"📁",up:"🔄",ev:"📅",jr:"📝",pw:"🗓",pv:"🏖"};
+const NG={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"projects",kt:"projects",ks:"projects",kc:"projects",us:"projects",pw:"plan",pv:"plan"},NIC={daily:"☀️",np:"📁",up:"🔄",ev:"📅",jr:"📝",kt:"📋",ks:"🔀",kc:"💬",us:"🔁",pw:"🗓",pv:"🏖"};
 function nfOn(x){const pf=acctPf||getPrefs();return pf["g:"+NG[x.k]]!==false&&pf[x.k]!==false&&(!x.sub||pf[x.sub]!==false)}
 function nfOwn(x){return !!x.by&&x.by===devId()}
 function nfList(){return nfeed.filter(x=>nfOn(x)&&!ndel[x.id]).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,60)}
@@ -2473,7 +2473,11 @@ const PTREE=[
   {k:"np",l:"새 프로젝트",d:"새 프로젝트(유지관리 포함)가 만들어졌을 때"},
   {k:"up",l:"새 업데이트·컨텐츠",d:"프로젝트에 업데이트가 올라왔을 때",kids:[{k:"up:일반",l:"일반 업데이트"},{k:"up:긴급",l:"🚨 긴급 업데이트"}]},
   {k:"ev",l:"프로젝트 새 일정",d:"프로젝트 캘린더에 일정이 추가되었을 때"},
-  {k:"jr",l:"일일 진행일지",d:"프로젝트에 진행일지가 올라왔을 때"}]},
+  {k:"jr",l:"일일 진행일지",d:"프로젝트에 진행일지가 올라왔을 때"},
+  {k:"us",l:"세부 프로젝트 상태 변경",d:"세부 프로젝트가 진행·대기·취소·완료로 바뀌었을 때"},
+  {k:"kt",l:"새 작업(작업 보드)",d:"작업 보드에 새 작업이 추가되었을 때"},
+  {k:"ks",l:"작업 상태 변경",d:"작업 카드가 할 일·진행 중·완료로 옮겨졌을 때"},
+  {k:"kc",l:"작업 댓글",d:"작업 카드에 새 댓글이 달렸을 때"}]},
  {g:"plan",l:"Plans",d:"회사·개인 스케줄",kids:[
   {k:"pw",l:"새 회사 일정",d:"회사 스케줄에 일정이 등록되었을 때",kids:["회의","촬영","출장","교육","기타"].map(x=>({k:"pw:"+x,l:x}))},
   {k:"pv",l:"새 휴가",d:"휴가가 정식 등록(발행)되었을 때",kids:["연차","반차","기타"].map(x=>({k:"pv:"+x,l:x}))}]},

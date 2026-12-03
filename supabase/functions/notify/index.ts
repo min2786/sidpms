@@ -7,7 +7,7 @@ const URL_=env("SUPABASE_URL"),KEY=env("SUPABASE_SERVICE_ROLE_KEY");
 webpush.setVapidDetails(env("VAPID_SUBJECT")||"mailto:admin@example.com",env("VAPID_PUBLIC"),env("VAPID_PRIVATE"));
 const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
 
-const GRP:any={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"projects",pw:"plan",pv:"plan"};
+const GRP:any={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"projects",kt:"projects",ks:"projects",kc:"projects",us:"projects",pw:"plan",pv:"plan"};
 
 const TGT=env("TELEGRAM_BOT_TOKEN"),SITE="https://min2786.github.io/sidpms/";
 const esc=(x:string)=>String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}as any)[c]);
@@ -25,6 +25,10 @@ function cardOf(mine:any[],head:string){
   if(mine.length>1&&i.k!=="daily"){c.top=cut("변경 "+mine.length+"건",8);c.h=cut(head,17);c.p=cut(i.body,18)+" 외 "+(mine.length-1)+"건";return c}
   if(i.k==="np"){c.top="새 프로젝트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.유지관리?"유지관리 프로젝트":"새로 등록되었습니다",24)}
   else if(i.k==="up"){const ur=i.sub==="up:긴급";if(ur)c.col="red";c.top=cut((ur?"긴급 업데이트":"새 업데이트")+" · "+(v.프로젝트||head),22);c.h=cut(v.내용||i.body,18);c.f="관리자: "+cut(i.mgr||"-",8)+" · 등록자: "+cut(i.reg||"-",8)}
+  else if(i.k==="us"){c.top=cut("상태 변경 · "+(v.프로젝트||head),22);c.h=cut(v.내용||i.body,18);c.f="상태: "+cut(v.이전||"-",6)+" → "+cut(v.이후||"-",6)}
+  else if(i.k==="kt"){c.top=cut("새 작업 · "+(v.프로젝트||head),22);c.h=cut(v.작업||i.body,18);c.f="담당: "+cut(i.wn||"미지정",10)}
+  else if(i.k==="ks"){c.top=cut("작업 상태 · "+(v.프로젝트||head),22);c.h=cut(v.작업||i.body,18);c.f="상태: "+cut(v.상태||"",8)}
+  else if(i.k==="kc"){c.top=cut("새 댓글 · "+(v.프로젝트||head),22);c.h=cut(v.내용||i.body,18);c.f="작업: "+cut(v.작업||"",10)+" · "+cut(i.reg||"-",6)}
   else if(i.k==="ev"){c.top=cut("새 일정 · "+(v.날짜||""),16);c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,24)}
   else if(i.k==="jr"){c.top="새 진행일지";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,24)}
   else if(i.k==="pw"){c.col="teal";c.top=cut("새 일정 · "+(v.유형||""),16);c.h=cut(v.회사명||i.title,17);c.p=cut(v.기간||"",24)}
@@ -68,7 +72,7 @@ async function tgNotify(items:any[],hash:string,head:string,authorUid:string,acc
     const d=c.data||{};if(!d.chat||d.on===false)return;
     if(authorUid&&d.uid===authorUid&&d.own===false)return;          // "내가 올린 것도 받기"를 끈 경우만 본인 글 제외
     const mine=items.filter(i=>enabled(acct[d.uid]||{},i));if(!mine.length)return;
-    const key=mine.map(i=>i.k+i.sub+i.body+(i.mgr||"")+(i.reg||"")).join("|");
+    const key=mine.map(i=>i.k+i.sub+i.body+(i.mgr||"")+(i.reg||"")+(i.wn||"")).join("|");
     if(!memo[key])memo[key]=renderCard(cardOf(mine,head));
     const png=await memo[key];
     const caption=mine.length===1?`<b>${esc(mine[0].title)}</b>\n${esc(mine[0].body)}`:`<b>${esc(head)} · 변경 ${mine.length}건</b>\n`+mine.slice(0,6).map(i=>"• "+esc(i.body)).join("\n");
@@ -128,8 +132,8 @@ Deno.serve(async req=>{
   const acct:any=await acctPrefs();
   const authorUid=(by&&((subs.find((x:any)=>x.data&&x.data.dev===by)||{}).data||{}).uid)||"";
   // 새 업데이트 카드용: 관리자(프로젝트 만든 사람)·등록자(업데이트 올린 사람) 이름. 등록자 기록이 없는 예전 글은 변경한 기기의 계정으로 대신합니다.
-  const pn=await profNames([rec.data.owner,authorUid,...items.map((i:any)=>i.ru)]);
-  for(const i of items)if(i.k==="up"){i.mgr=pn[rec.data.owner]||"";i.reg=pn[i.ru||authorUid]||""}
+  const pn=await profNames([rec.data.owner,authorUid,...items.map((i:any)=>i.ru),...items.map((i:any)=>i.wu)]);
+  for(const i of items){if(i.k==="up"){i.mgr=pn[rec.data.owner]||"";i.reg=pn[i.ru||authorUid]||""}else if(i.k==="kt")i.wn=pn[i.wu]||"";else if(i.k==="kc")i.reg=pn[i.ru]||""}
   const tgSent=await tgNotify(items,isPlan?"#plan":"#projects",isPlan?"Plans":(rec.data.name||"프로젝트"),authorUid,acct,`${at}-${String(rec.id).slice(0,20)}-`);
   let sent=0,gone=0;
   await Promise.all(subs.map(async(s:any)=>{
