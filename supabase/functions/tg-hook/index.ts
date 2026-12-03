@@ -15,12 +15,32 @@ Deno.serve(async req=>{
   const u=new URL(req.url);
   // 최초 1회: 웹훅 등록 (…/tg-hook?setup=<해시 앞 16자>)
   if(req.method==="GET"&&u.searchParams.get("setup")===tsec.slice(0,16)){
-    const r=await tg("setWebhook",{url:`${URL_}/functions/v1/tg-hook`,secret_token:tsec,allowed_updates:["message"],drop_pending_updates:true});
+    const r=await tg("setWebhook",{url:`${URL_}/functions/v1/tg-hook`,secret_token:tsec,allowed_updates:["message","callback_query"],drop_pending_updates:true});
     await tg("setMyCommands",{commands:[{command:"start",description:"계정 연결"},{command:"stop",description:"연결 해제"},{command:"help",description:"도움말"}]});
     return new Response(JSON.stringify(await r.json()),{headers:{"Content-Type":"application/json"}});
   }
   if(req.method!=="POST"||req.headers.get("x-telegram-bot-api-secret-token")!==tsec)return new Response("forbidden",{status:403});
   let up:any;try{up=await req.json()}catch{return new Response("ok")}
+  // "✓ 확인 완료" 버튼: 앱의 알림 읽음 처리(notifreads)와 연결하고, 버튼은 링크 하나만 남깁니다.
+  const cq=up.callback_query;
+  if(cq&&typeof cq.data==="string"&&cq.data.startsWith("ok:")&&cq.message){
+    const prefix=cq.data.slice(3).replace(/[^A-Za-z0-9_\-]/g,""),chat=cq.message.chat.id;
+    try{
+      const tr=await rest(`?col=eq.tg&id=eq.${chat}&select=data`);const tj=tr.ok?await tr.json():[];const uid=tj[0]&&tj[0].data&&tj[0].data.uid;
+      if(uid&&prefix&&prefix!=="test"){
+        const nr=await rest(`?col=eq.notifs&id=like.${encodeURIComponent(prefix)}*&select=id`);const ids=(nr.ok?await nr.json():[]).map((x:any)=>x.id);
+        if(ids.length){
+          const rr=await rest(`?col=eq.notifreads&id=eq.${encodeURIComponent(uid)}&select=data`);const rj=rr.ok?await rr.json():[];const d=(rj[0]&&rj[0].data)||{};
+          const merged=[...new Set([...(d.ids||[]),...ids])];
+          await rest("",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{col:"notifreads",id:uid,data:{...d,ids:merged,at:Date.now()}}])});
+        }
+      }
+      const keep=((cq.message.reply_markup&&cq.message.reply_markup.inline_keyboard||[])[0]||[]).filter((b:any)=>b.url);
+      await tg("editMessageReplyMarkup",{chat_id:chat,message_id:cq.message.message_id,reply_markup:{inline_keyboard:[keep]}});
+    }catch(e){console.error(e)}
+    await tg("answerCallbackQuery",{callback_query_id:cq.id,text:"확인했습니다"});
+    return new Response("ok");
+  }
   const m=up.message;if(!m||!m.chat||m.chat.type!=="private"||typeof m.text!=="string")return new Response("ok");
   const chat=m.chat.id,text=m.text.trim(),name=[m.from&&m.from.first_name,m.from&&m.from.last_name].filter(Boolean).join(" ")||(m.from&&m.from.username)||"텔레그램";
   const cmd=text.split(/\s+/)[0].replace(/@.*$/,"").toLowerCase(),arg=text.split(/\s+/)[1]||"";

@@ -12,19 +12,70 @@ const GRP:any={daily:"dashboard",np:"projects",up:"projects",ev:"projects",jr:"p
 const TGT=env("TELEGRAM_BOT_TOKEN"),SITE="https://min2786.github.io/sidpms/";
 const esc=(x:string)=>String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}as any)[c]);
 const enabled=(pf:any,i:any)=>pf["g:"+GRP[i.k]]!==false&&pf[i.k]!==false&&(!i.sub||pf[i.sub]!==false);
-// 텔레그램: 연결된 채팅(col=tg)으로 발송. 계정 알림 설정(pushprefs)을 그대로 따르고, 실패(차단 등)한 채팅은 연결 목록에서 지웁니다.
-async function tgNotify(items:any[],hash:string,head:string,authorUid:string,acct:any){
+// 텔레그램: 연결된 채팅(col=tg)으로 "카드 이미지 + 버튼" 발송. 계정 알림 설정(pushprefs)을 그대로 따르고, 실패(차단 등)한 채팅은 연결 목록에서 지웁니다.
+// 카드 그림 생성이 실패하면 글 메시지로 대신 보냅니다(알림이 끊기지 않게).
+const ab=async(u:string)=>{const r=await fetch(u);if(!r.ok)throw new Error(u+" "+r.status);return new Uint8Array(await r.arrayBuffer())};
+let _og:any=null,_fonts:any=null,_sym="";
+const clean=(x:any)=>String(x??"").replace(/[^\u0020-\u007e\uAC00-\uD7A3\u3131-\u318E·…•–—→↗✓●]/g,"").replace(/\s+/g," ").trim();
+const cut=(x:any,n:number)=>{const t=clean(x);return t.length>n?t.slice(0,n-1)+"…":t};
+const COLORS:any={lime:["#7cb518","#4a7f0c"],red:["#e5484d","#b3262b"],teal:["#1aa39a","#0d6f69"]};
+function cardOf(mine:any[],head:string){
+  const hhmm=new Date(Date.now()+9*3600e3).toISOString().slice(11,16),i=mine[0],v=i.v||{};
+  let c:any={col:"lime",top:"",h:"",p:"",t:hhmm};
+  if(mine.length>1&&i.k!=="daily"){c.top=cut("변경 "+mine.length+"건",8);c.h=cut(head,17);c.p=cut(i.body,22)+" 외 "+(mine.length-1)+"건";return c}
+  if(i.k==="np"){c.top="새 프로젝트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.유지관리?"유지관리 프로젝트":"새로 등록되었습니다",24)}
+  else if(i.k==="up"){const ur=i.sub==="up:긴급";if(ur)c.col="red";c.top=ur?"긴급 업데이트":"새 업데이트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
+  else if(i.k==="ev"){c.top=cut("새 일정 · "+(v.날짜||""),16);c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
+  else if(i.k==="jr"){c.top="새 진행일지";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
+  else if(i.k==="pw"){c.col="teal";c.top=cut("새 일정 · "+(v.유형||""),16);c.h=cut(v.회사명||i.title,17);c.p=cut(v.기간||"",24)}
+  else if(i.k==="pv"){c.col="teal";c.top="새 휴가";c.h=cut((v.이름?v.이름+" · ":"")+(v.유형||""),17);c.p=cut(v.기간||"",24)}
+  else{const L=String(i.body||"").split("\n").filter((x:string)=>clean(x));c.top="오늘 알림";c.h=cut(L[0]||i.title,17);c.p=L.length>1?cut(L[1],22)+(L.length>2?" 외 "+(L.length-2)+"건":""):""}
+  return c;
+}
+async function renderCard(c:any):Promise<Uint8Array|null>{
+  try{
+    if(!_og)_og=await import("https://deno.land/x/og_edge@0.0.6/mod.ts");
+    if(!_fonts){
+      const [b,r,sy]=await Promise.all([ab(SITE+"tg/sid-Bold.otf"),ab(SITE+"tg/sid-Regular.otf"),ab(SITE+"tg/sym-white.png")]);
+      _fonts=[{name:"SID",data:b.buffer,weight:700,style:"normal"},{name:"SID",data:r.buffer,weight:400,style:"normal"}];
+      let bin="";for(const x of sy)bin+=String.fromCharCode(x);_sym="data:image/png;base64,"+btoa(bin);
+    }
+    const [A,AD]=COLORS[c.col],k=2,px=(n:number)=>n*k+"px";
+    const T=(style:any,children:any)=>({type:"div",props:{style:{display:"flex",...style},children}});
+    const node=T({alignItems:"center",width:"100%",height:"100%",background:"#fff",borderRadius:px(28),border:px(2)+" solid #e3e8da",padding:px(26)+" "+px(30),fontFamily:"SID"},[
+      T({alignItems:"center",justifyContent:"center",width:px(96),height:px(96),borderRadius:px(26),background:A,marginRight:px(24),flexShrink:0},{type:"img",props:{src:_sym,width:50*k,height:Math.round(50*k*1.4)}}),
+      T({flexDirection:"column",flex:1,overflow:"hidden"},[
+        T({justifyContent:"space-between",fontSize:px(22),fontWeight:700,color:AD},[T({},c.top),T({fontWeight:400,color:"#8a94a3",fontSize:px(21),marginLeft:px(12)},c.t)]),
+        T({fontSize:px(34),fontWeight:700,color:"#1f2937",marginTop:px(6)},c.h||" "),
+        T({fontSize:px(23),fontWeight:400,color:"#4b5563",marginTop:px(4)},c.p||" ")])]);
+    const res=new _og.ImageResponse(node,{width:760*k,height:181*k,fonts:_fonts});
+    return new Uint8Array(await res.arrayBuffer());
+  }catch(e){console.error("card render failed",String(e));return null}
+}
+async function tgSend(chat:any,png:Uint8Array|null,caption:string,kb:any){
+  const T="https://api.telegram.org/bot"+TGT+"/";
+  if(png){
+    const fd=new FormData();fd.append("chat_id",String(chat));fd.append("photo",new Blob([png],{type:"image/png"}),"card.png");fd.append("caption",caption.slice(0,1000));fd.append("parse_mode","HTML");fd.append("reply_markup",JSON.stringify(kb));
+    const r=await fetch(T+"sendPhoto",{method:"POST",body:fd});if(r.ok||r.status===403)return r;
+  }
+  return fetch(T+"sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chat,text:caption.slice(0,4000),parse_mode:"HTML",disable_web_page_preview:true,reply_markup:kb})});
+}
+async function tgNotify(items:any[],hash:string,head:string,authorUid:string,acct:any,ref:string){
   if(!TGT||!items.length)return 0;
   let chats:any[]=[];try{const r=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.tg&select=id,data`,{headers:H});chats=r.ok?await r.json():[]}catch{return 0}
-  let n=0;
+  let n=0;const memo:any={};
   await Promise.all(chats.map(async(c:any)=>{
     const d=c.data||{};if(!d.chat||d.on===false)return;
     if(authorUid&&d.uid===authorUid&&d.own===false)return;          // "내가 올린 것도 받기"를 끈 경우만 본인 글 제외
     const mine=items.filter(i=>enabled(acct[d.uid]||{},i));if(!mine.length)return;
-    const body=mine.length===1?`<b>${esc(mine[0].title)}</b>\n${esc(mine[0].body)}`:`<b>${esc(head)} · 변경 ${mine.length}건</b>\n`+mine.slice(0,6).map(i=>"• "+esc(i.body)).join("\n");
-    const text=body+`\n<a href="${SITE}${hash}">앱에서 보기</a>`;
+    const key=mine.map(i=>i.k+i.sub+i.body).join("|");
+    if(!memo[key])memo[key]=renderCard(cardOf(mine,head));
+    const png=await memo[key];
+    const caption=mine.length===1?`<b>${esc(mine[0].title)}</b>\n${esc(mine[0].body)}`:`<b>${esc(head)} · 변경 ${mine.length}건</b>\n`+mine.slice(0,6).map(i=>"• "+esc(i.body)).join("\n");
+    const lbl=hash==="#plan"?"Plans 보기 ↗":hash==="#projects"?"프로젝트 보기 ↗":"앱 열기 ↗";
+    const kb={inline_keyboard:[[{text:lbl,url:SITE+hash},{text:"✓ 확인 완료",callback_data:("ok:"+ref).slice(0,64)}]]};
     try{
-      const r=await fetch(`https://api.telegram.org/bot${TGT}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:d.chat,text,parse_mode:"HTML",disable_web_page_preview:true})});
+      const r=await tgSend(d.chat,png,caption,kb);
       if(r.ok)n++;else if(r.status===403||r.status===400){await fetch(`${URL_}/rest/v1/pms_docs?col=eq.tg&id=eq.${encodeURIComponent(c.id)}`,{method:"DELETE",headers:H})}
     }catch{}
   }));
@@ -36,9 +87,16 @@ Deno.serve(async req=>{
   if(!env("WEBHOOK_SECRET")||req.headers.get("x-webhook-secret")!==env("WEBHOOK_SECRET"))return new Response("forbidden",{status:403});
   let p:any;try{p=await req.json()}catch{return new Response("bad request",{status:400})}
   const rec=p.record;
+  // 카드 시험 발송: {cardtest:true,chat:<채팅 id>}  (웹훅 비밀값이 있어야만 호출됨)
+  if(p.cardtest&&p.chat){
+    const S=[[{k:"up",sub:"up:일반",title:"t",body:"b",v:{프로젝트:"삼성서울병원 영상 제작",내용:"1차 편집본이 전달되었습니다 클라이언트 피드백 대기 중"}}],[{k:"up",sub:"up:긴급",title:"t",body:"b",v:{프로젝트:"브랜드 필름 2차",내용:"촬영 장소가 변경되었습니다"}}],[{k:"pv",sub:"pv:연차",title:"새 휴가",body:"박지은 · 연차 24.12.24 ~ 24.12.26",v:{이름:"박지은",유형:"연차",기간:"24.12.24 ~ 24.12.26"}}]];
+    const out:any[]=[];
+    for(const it of S){const png=await renderCard(cardOf(it,"시험"));const r=await tgSend(p.chat,png,`<b>${esc(it[0].title==="t"?"카드 시험":it[0].title)}</b>\n${esc(it[0].body==="b"?"테스트 알림입니다":it[0].body)}`,{inline_keyboard:[[{text:"프로젝트 보기 ↗",url:SITE+"#projects"},{text:"✓ 확인 완료",callback_data:"ok:test"}]]});out.push({png:!!png,status:r.status})}
+    return new Response(JSON.stringify(out),{headers:{"Content-Type":"application/json"}});
+  }
   // 매일 요약(GitHub Actions가 notifs 문서를 만들면 트리거로 호출됨): 웹푸시는 이미 발송되었으므로 텔레그램만 보냅니다.
   if(p.table==="pms_docs"&&rec&&rec.col==="notifs"&&p.type==="INSERT"&&rec.data&&rec.data.k==="daily"){
-    const n=await tgNotify([{k:"daily",title:rec.data.title,body:rec.data.body}],"#dashboard","SID","",await acctPrefs());
+    const n=await tgNotify([{k:"daily",title:rec.data.title,body:rec.data.body}],"#dashboard","SID","",await acctPrefs(),String(rec.id));
     return new Response(JSON.stringify({tg:n}),{headers:{"Content-Type":"application/json"}});
   }
   if(p.table!=="pms_docs"||!rec||(rec.col!=="projects"&&rec.col!=="plans"))return new Response("skip");
@@ -55,9 +113,8 @@ Deno.serve(async req=>{
   const items=raw.map((i:any)=>{const id=pfm.active&&pfm.active[i.f],t=id&&(pfm.items||[]).find((x:any)=>x.id===id&&x.target===i.f);
     return t?{...i,title:fill(t.title,i.v)||i.title,body:fill(t.body,i.v)||i.body}:i});
   // 앱 안 알림 센터용 기록(notifs): 보낸 알림을 남겨 두면 앱의 종 아이콘에서 다시 볼 수 있고 읽음 처리할 수 있습니다.
-  const by=rec.data&&rec.data.by;
+  const by=rec.data&&rec.data.by,at=Date.now();
   try{
-    const at=Date.now();
     const rows=items.map((i:any,n:number)=>({col:"notifs",id:`${at}-${String(rec.id).slice(0,20)}-${n}`,data:{k:i.k,sub:i.sub||"",title:i.title,body:i.body,url:isPlan?"./#plan":"./#projects",by:by||"",at,src:isPlan?"Plans":(rec.data.name||""),...(isPlan?{plid:rec.id}:{pid:rec.id})}}));
     await fetch(`${URL_}/rest/v1/pms_docs`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});
     const old=new Date(at-30*864e5).toISOString();   // 30일 지난 기록 정리
@@ -68,7 +125,7 @@ Deno.serve(async req=>{
   // 계정별 알림 설정(pushprefs/<uid>): 같은 계정으로 로그인한 모든 기기가 같은 설정을 따릅니다. 없으면 기기 설정(prefs) 사용
   const acct:any=await acctPrefs();
   const authorUid=(by&&((subs.find((x:any)=>x.data&&x.data.dev===by)||{}).data||{}).uid)||"";
-  const tgSent=await tgNotify(items,isPlan?"#plan":"#projects",isPlan?"Plans":(rec.data.name||"프로젝트"),authorUid,acct);
+  const tgSent=await tgNotify(items,isPlan?"#plan":"#projects",isPlan?"Plans":(rec.data.name||"프로젝트"),authorUid,acct,`${at}-${String(rec.id).slice(0,20)}-`);
   let sent=0,gone=0;
   await Promise.all(subs.map(async(s:any)=>{
     const d=s.data||{};if(!d.sub)return;
