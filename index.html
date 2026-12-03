@@ -486,6 +486,7 @@ button.gd,button.thx,button.lbn,button.qx,button.nrx,.nkact button,.nkb,.nkw,.nk
 .pfn{position:relative}.pfu.root>.pfn::before{content:"";position:absolute;left:-14px;top:22px;width:12px;border-top:2px solid var(--line)}
 .pfn:has(>.pfr input:not(:checked))>.pfu,.pfg:has(>.pfh input:not(:checked))>.pfu{opacity:.38;pointer-events:none}
 .pfno{margin:2px 0 4px;font-size:12.5px;color:var(--ink2)}.pfbar{display:flex;gap:8px;margin:12px 0 4px}
+.tgc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--surf,#fff)}.tgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.tgc .pfr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.tgb{margin-top:4px}
 .pfsw{position:relative;display:inline-block;flex:0 0 auto;width:44px;height:26px}.pfsw.big{width:56px;height:32px}
 .pfsw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
 .pfsw i{position:absolute;inset:0;border-radius:99px;background:#cfd4da;transition:.18s}.pfsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.18s}
@@ -843,6 +844,7 @@ function settingsView(){
  <div><button class="btn" id="sSave">변경사항 저장</button></div>
  <hr style="border:0;border-top:1px solid var(--line);width:100%">
  <div id="pushBox"><div class="lbl">알림</div><small style="color:var(--ink2)">확인 중…</small></div>
+ <div id="tgBox"></div>
  <hr style="border:0;border-top:1px solid var(--line);width:100%">
  <div><div class="lbl">바로가기</div><p style="margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec sm" href="#req" style="text-decoration:none">기능추가 요청</a><a class="btn sec sm" href="#help" style="text-decoration:none">사용 안내</a><a class="btn sec sm" href="#admin" style="text-decoration:none">관리자 페이지</a></p></div>
  ${(sbCfg()||{}).builtin?"":` <hr style="border:0;border-top:1px solid var(--line);width:100%">
@@ -2427,6 +2429,7 @@ async function startCloud(){
  const fail=e=>{setCloud("off");if(!settingsLoaded){settingsLoaded=true;if(view!=="settings")render()}if(window.__sb)toast("데이터베이스 연결 오류: "+(e&&e.message||"확인 필요"))};
  db.collection("projects").onSnapshot(s=>{projectsAll=s.docs.map(d=>({id:d.id,...d.data()}));pvApply();setCloud("on");if(!$("#dlg").open&&view!=="settings"&&!(detailId&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))render()},fail);
  db.collection("insight").onSnapshot(s=>{insights=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="projects"&&detailId&&cur()&&isK(cur())&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},fail);
+ db.collection("tg").onSnapshot(sn=>{tgDocs=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.uid&&x.uid===myUid());tgDraw()},()=>{});
  db.collection("notifs").onSnapshot(s=>{nfeed=s.docs.map(d=>({id:d.id,...d.data()}));bellUpd()},()=>{});
  if(myUid()){db.collection("notifreads").onSnapshot(s=>{const m=s.docs.find(d=>d.id===myUid());if(m&&!nreadBusy){nread={};ndel={};((m.data().ids)||[]).forEach(i=>nread[i]=true);((m.data().del)||[]).forEach(i=>ndel[i]=true);bellUpd()}},()=>{});const pr=ppRef();if(pr)pr.onSnapshot(q=>{acctPf=q.exists?((q.data()||{}).prefs||{}):getPrefs();bellUpd()},()=>{})}
  db.collection("requests").onSnapshot(s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()}));reqRender()},()=>{});
@@ -2505,8 +2508,33 @@ async function idInit(){if(!sbCfg()||!$("#idBox"))return;if(idn)idDraw();try{con
 document.addEventListener("click",async e=>{const l=e.target.closest&&e.target.closest("[data-idlink]"),u=e.target.closest&&e.target.closest("[data-idunlink]");
  if(l){l.disabled=true;try{sessionStorage.setItem("pms_link","1");const j=await idCall("user/identities/authorize?provider="+encodeURIComponent(l.dataset.idlink)+"&skip_http_redirect=true&redirect_to="+encodeURIComponent(location.origin+location.pathname));if(!j.url)throw new Error("연결 주소를 받지 못했습니다.");location.href=j.url}catch(x){sessionStorage.removeItem("pms_link");l.disabled=false;idDraw(idMsg(String(x.message||x)))}return}
  if(u){const id=u.dataset.idunlink;confirmDel("Google 연결을 해제할까요?","해제하면 Google로 로그인할 수 없습니다. 이후 같은 Google 계정으로 로그인하면 새 계정으로 간주되어 관리자 승인이 다시 필요할 수 있습니다.",async()=>{try{await idCall("user/identities/"+encodeURIComponent(id),{method:"DELETE"});idn=idn.filter(i=>(i.identity_id||i.id)!==id);idDraw();toast("연결을 해제했습니다.")}catch(x){toast(idMsg(String(x.message||x)))}})}});
+/* 텔레그램 알림: 계정과 텔레그램 채팅을 연결(봇 @sid_AlramBot). 알림 종류 설정은 위 알림 설정(계정 단위)을 그대로 따릅니다. */
+var tgDocs=[],TG_BOT="sid_AlramBot";
+function tgDraw(){const b=$("#tgBox");if(!b)return;if(!tgDocs)tgDocs=[];
+ const sw=(k,id,on)=>`<label class="pfsw"><input type="checkbox" data-tgk="${k}" data-tgid="${esc(id)}" ${on?"checked":""}><i></i></label>`;
+ const rows=tgDocs.map(c=>`<div class="tgc"><div class="tgh"><span class="pft"><b>✈️ ${esc(c.name||"텔레그램")}</b><small>연결됨</small></span><button class="btn sec sm" type="button" data-tgdel="${esc(c.id)}">연결 해제</button></div><div class="pfr"><span class="pft"><b>텔레그램으로 알림 받기</b><small>끄면 연결은 유지하고 알림만 멈춥니다</small></span>${sw("on",c.id,c.on!==false)}</div><div class="pfr"><span class="pft"><b>내가 올린 것도 받기</b><small>내가 작성·등록한 내용도 텔레그램으로 받습니다</small></span>${sw("own",c.id,c.own!==false)}</div></div>`).join("");
+ b.innerHTML=`<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:0 0 14px"><div class="lbl">텔레그램 알림</div><small style="color:var(--ink2);display:block;margin:4px 0 12px;line-height:1.55">웹앱 푸시는 그대로 두고, 텔레그램으로도 같은 알림을 받습니다. 받을 항목은 위 알림 설정을 따릅니다.</small>${rows}<div class="tgb"><button class="btn" type="button" data-tgadd="1">${tgDocs.length?"텔레그램 추가 연결":"텔레그램 연결"}</button></div><small id="tgMsg" style="color:var(--ink2);display:block;margin-top:8px;line-height:1.55"></small>`}
+async function tgConnect(){
+ const u=myUid();if(!u||!db){toast("로그인한 상태에서 연결할 수 있습니다");return}
+ const a=new Uint8Array(8);crypto.getRandomValues(a);const code=[...a].map(x=>(x%36).toString(36)).join("");
+ try{await db.collection("tglink").doc(code).set({uid:u,exp:Date.now()+10*60e3,at:Date.now()})}catch(e){toast("연결 코드를 만들지 못했습니다");return}
+ const url=`https://t.me/${TG_BOT}?start=${code}`,m=$("#tgMsg");
+ if(m)m.innerHTML=`텔레그램이 열리면 <b>시작(START)</b>을 눌러 주세요. 열리지 않으면 <a href="${url}" target="_blank" rel="noopener">여기</a>를 누르거나, 봇 대화창에 <code>/start ${code}</code> 를 보내세요. (10분 안에)`;
+ window.open(url,"_blank","noopener")
+}
+document.addEventListener("click",async e=>{
+ const t=e.target.closest&&e.target.closest("[data-tgadd],[data-tgdel]");if(!t)return;
+ if(t.dataset.tgadd){tgConnect();return}
+ const id=t.dataset.tgdel;confirmDel("텔레그램 연결을 해제할까요?","이 텔레그램 대화로는 더 이상 알림이 오지 않습니다.",async()=>{try{await db.collection("tg").doc(id).delete();toast("연결을 해제했습니다")}catch(_){toast("해제하지 못했습니다")}})
+});
+document.addEventListener("change",async e=>{
+ const c=e.target.matches&&e.target.matches("[data-tgk]")?e.target:null;if(!c)return;
+ const id=c.dataset.tgid,d=tgDocs.find(x=>x.id===id);if(!d)return;
+ const {id:_i,...rest}=d;rest[c.dataset.tgk]=c.checked;
+ try{await db.collection("tg").doc(id).set(rest);toast("저장되었습니다")}catch(_){toast("저장하지 못했습니다")}
+});
 async function pushInit(){
- const box=$("#pushBox");if(!box)return;
+ tgDraw();const box=$("#pushBox");if(!box)return;
  const hd=`<div class="lbl">알림</div>`;
  const draw=(dev,pf)=>{if(!$("#pushBox"))return;$("#pushBox").innerHTML=hd+`<small style="color:var(--ink2);display:block;margin:4px 0 12px;line-height:1.55">${myUid()?"아래 설정은 <b>이 계정</b>에 저장되어, 같은 계정으로 알림을 켠 모든 기기(PC·폰)에 똑같이 적용됩니다.":"로그인하지 않은 상태라 이 기기에만 저장됩니다."}</small><div class="pfdev">${dev}</div>${pfTree(pf)}`};
  const pf=await ppLoad()||getPrefs();acctPf=pf;
