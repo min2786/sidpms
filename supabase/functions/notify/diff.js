@@ -10,7 +10,7 @@ export function diffProject(oldD,newD,isInsert){
   const ids=a=>new Set((a||[]).map(x=>x.id)),oldU=new Map((oldD.updates||[]).map(x=>[x.id,x]));
   for(const u of newD.updates||[]){
     const o=oldU.get(u.id);
-    if(!o)out.push({k:"up",sub:"up:"+(u.status==="긴급"?"긴급":"일반"),f:"up",v:{프로젝트:nm,구분:u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
+    if(!o)out.push({k:"up",ru:u.ru||"",sub:"up:"+(u.status==="긴급"?"긴급":"일반"),f:"up",v:{프로젝트:nm,구분:u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
     // (업데이트 상태 변경은 알림에서 제외)
   }
   // (새 버전은 알림에서 제외)

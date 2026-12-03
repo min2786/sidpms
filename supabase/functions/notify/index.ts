@@ -24,7 +24,7 @@ function cardOf(mine:any[],head:string){
   let c:any={col:"lime",top:"",h:"",p:"",t:hhmm};
   if(mine.length>1&&i.k!=="daily"){c.top=cut("변경 "+mine.length+"건",8);c.h=cut(head,17);c.p=cut(i.body,22)+" 외 "+(mine.length-1)+"건";return c}
   if(i.k==="np"){c.top="새 프로젝트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.유지관리?"유지관리 프로젝트":"새로 등록되었습니다",24)}
-  else if(i.k==="up"){const ur=i.sub==="up:긴급";if(ur)c.col="red";c.top=ur?"긴급 업데이트":"새 업데이트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
+  else if(i.k==="up"){const ur=i.sub==="up:긴급";if(ur)c.col="red";c.top=cut((ur?"긴급 업데이트":"새 업데이트")+" · "+(v.프로젝트||head),22);c.h=cut(v.내용||i.body,18);c.f="관리자: "+cut(i.mgr||"-",8)+" · 등록자: "+cut(i.reg||"-",8)}
   else if(i.k==="ev"){c.top=cut("새 일정 · "+(v.날짜||""),16);c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
   else if(i.k==="jr"){c.top="새 진행일지";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
   else if(i.k==="pw"){c.col="teal";c.top=cut("새 일정 · "+(v.유형||""),16);c.h=cut(v.회사명||i.title,17);c.p=cut(v.기간||"",24)}
@@ -47,7 +47,7 @@ async function renderCard(c:any):Promise<Uint8Array|null>{
       T({flexDirection:"column",flex:1,overflow:"hidden"},[
         T({justifyContent:"space-between",fontSize:px(22),fontWeight:700,color:AD},[T({},c.top),T({fontWeight:400,color:"#8a94a3",fontSize:px(21),marginLeft:px(12)},c.t)]),
         T({fontSize:px(34),fontWeight:700,color:"#1f2937",marginTop:px(6)},c.h||" "),
-        T({fontSize:px(23),fontWeight:400,color:"#4b5563",marginTop:px(4)},c.p||" ")])]);
+        c.f?T({fontSize:px(20),fontWeight:400,color:"#a3acb9",marginTop:px(8)},c.f):T({fontSize:px(23),fontWeight:400,color:"#4b5563",marginTop:px(4)},c.p||" ")])]);
     const res=new _og.ImageResponse(node,{width:760*k,height:181*k,fonts:_fonts});
     return new Uint8Array(await res.arrayBuffer());
   }catch(e){console.error("card render failed",String(e));return null}
@@ -68,7 +68,7 @@ async function tgNotify(items:any[],hash:string,head:string,authorUid:string,acc
     const d=c.data||{};if(!d.chat||d.on===false)return;
     if(authorUid&&d.uid===authorUid&&d.own===false)return;          // "내가 올린 것도 받기"를 끈 경우만 본인 글 제외
     const mine=items.filter(i=>enabled(acct[d.uid]||{},i));if(!mine.length)return;
-    const key=mine.map(i=>i.k+i.sub+i.body).join("|");
+    const key=mine.map(i=>i.k+i.sub+i.body+(i.mgr||"")+(i.reg||"")).join("|");
     if(!memo[key])memo[key]=renderCard(cardOf(mine,head));
     const png=await memo[key];
     const caption=mine.length===1?`<b>${esc(mine[0].title)}</b>\n${esc(mine[0].body)}`:`<b>${esc(head)} · 변경 ${mine.length}건</b>\n`+mine.slice(0,6).map(i=>"• "+esc(i.body)).join("\n");
@@ -81,6 +81,8 @@ async function tgNotify(items:any[],hash:string,head:string,authorUid:string,acc
   }));
   return n;
 }
+// 프로필(profiles/<uid>)에서 이름 조회 — 카드의 "관리자 / 등록자" 표시용
+async function profNames(ids:any[]){const u=[...new Set(ids.filter(Boolean))] as string[],o:any={};if(!u.length)return o;try{const r=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.profiles&id=in.(${u.map(x=>encodeURIComponent(x)).join(",")})&select=id,data`,{headers:H});if(r.ok)for(const x of await r.json()){const d=x.data||{};o[x.id]=d.name||String(d.email||"").split("@")[0]||""}}catch{}return o}
 async function acctPrefs(){const acct:any={};try{const ar=await fetch(`${URL_}/rest/v1/pms_docs?col=eq.pushprefs&select=id,data`,{headers:H});if(ar.ok)for(const a of await ar.json())acct[a.id]=(a.data&&a.data.prefs)||{}}catch{}return acct}
 
 Deno.serve(async req=>{
@@ -89,7 +91,7 @@ Deno.serve(async req=>{
   const rec=p.record;
   // 카드 시험 발송: {cardtest:true,chat:<채팅 id>}  (웹훅 비밀값이 있어야만 호출됨)
   if(p.cardtest&&p.chat){
-    const S=[[{k:"up",sub:"up:일반",title:"t",body:"b",v:{프로젝트:"삼성서울병원 영상 제작",내용:"1차 편집본이 전달되었습니다 클라이언트 피드백 대기 중"}}],[{k:"up",sub:"up:긴급",title:"t",body:"b",v:{프로젝트:"브랜드 필름 2차",내용:"촬영 장소가 변경되었습니다"}}],[{k:"pv",sub:"pv:연차",title:"새 휴가",body:"박지은 · 연차 24.12.24 ~ 24.12.26",v:{이름:"박지은",유형:"연차",기간:"24.12.24 ~ 24.12.26"}}]];
+    const S=[[{k:"up",sub:"up:일반",title:"t",body:"b",mgr:"김관리",reg:"이등록",v:{프로젝트:"삼성서울병원 영상 제작",내용:"1차 편집본이 전달되었습니다 클라이언트 피드백 대기 중"}}],[{k:"up",sub:"up:긴급",title:"t",body:"b",mgr:"김관리",reg:"박지은",v:{프로젝트:"브랜드 필름 2차",내용:"촬영 장소가 변경되었습니다"}}],[{k:"pv",sub:"pv:연차",title:"새 휴가",body:"박지은 · 연차 24.12.24 ~ 24.12.26",v:{이름:"박지은",유형:"연차",기간:"24.12.24 ~ 24.12.26"}}]];
     const out:any[]=[];
     for(const it of S){const png=await renderCard(cardOf(it,"시험"));const r=await tgSend(p.chat,png,`<b>${esc(it[0].title==="t"?"카드 시험":it[0].title)}</b>\n${esc(it[0].body==="b"?"테스트 알림입니다":it[0].body)}`,{inline_keyboard:[[{text:"프로젝트 보기 ↗",url:SITE+"#projects"},{text:"✓ 확인 완료",callback_data:"ok:test"}]]});out.push({png:!!png,status:r.status})}
     return new Response(JSON.stringify(out),{headers:{"Content-Type":"application/json"}});
@@ -125,6 +127,9 @@ Deno.serve(async req=>{
   // 계정별 알림 설정(pushprefs/<uid>): 같은 계정으로 로그인한 모든 기기가 같은 설정을 따릅니다. 없으면 기기 설정(prefs) 사용
   const acct:any=await acctPrefs();
   const authorUid=(by&&((subs.find((x:any)=>x.data&&x.data.dev===by)||{}).data||{}).uid)||"";
+  // 새 업데이트 카드용: 관리자(프로젝트 만든 사람)·등록자(업데이트 올린 사람) 이름. 등록자 기록이 없는 예전 글은 변경한 기기의 계정으로 대신합니다.
+  const pn=await profNames([rec.data.owner,authorUid,...items.map((i:any)=>i.ru)]);
+  for(const i of items)if(i.k==="up"){i.mgr=pn[rec.data.owner]||"";i.reg=pn[i.ru||authorUid]||""}
   const tgSent=await tgNotify(items,isPlan?"#plan":"#projects",isPlan?"Plans":(rec.data.name||"프로젝트"),authorUid,acct,`${at}-${String(rec.id).slice(0,20)}-`);
   let sent=0,gone=0;
   await Promise.all(subs.map(async(s:any)=>{

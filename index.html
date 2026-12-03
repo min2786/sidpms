@@ -753,7 +753,7 @@ async function updSave(fn,rerender){const p=cur();if(!p)return;p.updates=fn([...
 function setDW(i,v){i.value=v;const sp=i.previousElementSibling;if(sp)sp.textContent=fd(v)}
 async function addUpd(){const tx=$("#uNText").value.trim();if(!tx){$("#uNText").focus();return}const p=cur();if(!p)return;const CT=p.sub==="content",st=uNew.status,reg=$("#uNReg").value||dayKey(0),done=$("#uNDone").value||(st==="완료"?dayKey(0):"");const g=uNew.grade,path=CT?($("#uNPath").value.trim()):"",iid="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pend=uPend,nowT=Date.now();
  if(pend.length){try{await Promise.all(pend.map(o=>uploadImg(p.id,iid,o)))}catch(e){toast("이미지 업로드 실패: "+e.message);return}}
- uNew={grade:g,status:"대기"};uPend=[];uPage=1;await updSave(a=>[...a,{id:iid,...(CT?{}:{grade:g}),text:tx,status:st,reg,done,at:nowT,...(path?{path}:{}),...(pend.length?{imgs:pend.map(o=>({id:o.id,at:nowT}))}:{})}],true)}
+ uNew={grade:g,status:"대기"};uPend=[];uPage=1;await updSave(a=>[...a,{id:iid,...(CT?{}:{grade:g}),text:tx,status:st,reg,ru:myUid()||"",done,at:nowT,...(path?{path}:{}),...(pend.length?{imgs:pend.map(o=>({id:o.id,at:nowT}))}:{})}],true)}
 document.addEventListener("click",e=>{
  const g=e.target.closest("[data-ung]");if(g){uNew.grade=g.dataset.ung;document.querySelectorAll("[data-ung]").forEach(b=>b.setAttribute("aria-pressed",String(b===g)));return}
  const gs=e.target.closest("[data-ugs]");if(gs){const[id,k]=gs.dataset.ugs.split("|");updSave(a=>a.map(x=>x.id===id?{...x,grade:k}:x),true);return}
