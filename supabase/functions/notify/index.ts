@@ -22,11 +22,11 @@ const COLORS:any={lime:["#7cb518","#4a7f0c"],red:["#e5484d","#b3262b"],teal:["#1
 function cardOf(mine:any[],head:string){
   const hhmm=new Date(Date.now()+9*3600e3).toISOString().slice(11,16),i=mine[0],v=i.v||{};
   let c:any={col:"lime",top:"",h:"",p:"",t:hhmm};
-  if(mine.length>1&&i.k!=="daily"){c.top=cut("변경 "+mine.length+"건",8);c.h=cut(head,17);c.p=cut(i.body,22)+" 외 "+(mine.length-1)+"건";return c}
+  if(mine.length>1&&i.k!=="daily"){c.top=cut("변경 "+mine.length+"건",8);c.h=cut(head,17);c.p=cut(i.body,18)+" 외 "+(mine.length-1)+"건";return c}
   if(i.k==="np"){c.top="새 프로젝트";c.h=cut(v.프로젝트||head,17);c.p=cut(v.유지관리?"유지관리 프로젝트":"새로 등록되었습니다",24)}
   else if(i.k==="up"){const ur=i.sub==="up:긴급";if(ur)c.col="red";c.top=cut((ur?"긴급 업데이트":"새 업데이트")+" · "+(v.프로젝트||head),22);c.h=cut(v.내용||i.body,18);c.f="관리자: "+cut(i.mgr||"-",8)+" · 등록자: "+cut(i.reg||"-",8)}
-  else if(i.k==="ev"){c.top=cut("새 일정 · "+(v.날짜||""),16);c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
-  else if(i.k==="jr"){c.top="새 진행일지";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,26)}
+  else if(i.k==="ev"){c.top=cut("새 일정 · "+(v.날짜||""),16);c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,24)}
+  else if(i.k==="jr"){c.top="새 진행일지";c.h=cut(v.프로젝트||head,17);c.p=cut(v.내용||i.body,24)}
   else if(i.k==="pw"){c.col="teal";c.top=cut("새 일정 · "+(v.유형||""),16);c.h=cut(v.회사명||i.title,17);c.p=cut(v.기간||"",24)}
   else if(i.k==="pv"){c.col="teal";c.top="새 휴가";c.h=cut((v.이름?v.이름+" · ":"")+(v.유형||""),17);c.p=cut(v.기간||"",24)}
   else{const L=String(i.body||"").split("\n").filter((x:string)=>clean(x));c.top="오늘 알림";c.h=cut(L[0]||i.title,17);c.p=L.length>1?cut(L[1],22)+(L.length>2?" 외 "+(L.length-2)+"건":""):""}
@@ -47,7 +47,7 @@ async function renderCard(c:any):Promise<Uint8Array|null>{
       T({flexDirection:"column",flex:1,overflow:"hidden"},[
         T({justifyContent:"space-between",fontSize:px(22),fontWeight:700,color:AD},[T({},c.top),T({fontWeight:400,color:"#8a94a3",fontSize:px(21),marginLeft:px(12)},c.t)]),
         T({fontSize:px(34),fontWeight:700,color:"#1f2937",marginTop:px(6)},c.h||" "),
-        c.f?T({fontSize:px(20),fontWeight:400,color:"#a3acb9",marginTop:px(8)},c.f):T({fontSize:px(23),fontWeight:400,color:"#4b5563",marginTop:px(4)},c.p||" ")])]);
+        T({fontSize:px(22),fontWeight:700,color:"#6b7280",marginTop:px(7)},c.f||c.p||" ")])]);
     const res=new _og.ImageResponse(node,{width:760*k,height:181*k,fonts:_fonts});
     return new Uint8Array(await res.arrayBuffer());
   }catch(e){console.error("card render failed",String(e));return null}
