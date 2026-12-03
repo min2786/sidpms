@@ -678,8 +678,8 @@ function schedCard(p,extra){
  <div class="half"><div class="mh"><h3>메모</h3></div><textarea class="paper" id="memo" maxlength="5000" placeholder="자유롭게 메모하세요" aria-label="메모" ${hasUrl(p.memo)?"hidden":""}>${esc(p.memo||"")}</textarea><div class="paper mview" id="memoView" tabindex="0" role="textbox" aria-label="메모 (링크는 클릭하면 새 창으로 열립니다. 본문을 누르면 편집)" ${hasUrl(p.memo)?"":"hidden"}>${linkify(p.memo)}</div></div>${extra?`<div class="half jcol">${extra}</div>`:""}</section>`;
 }
 function ddOf(p){if(isO(p))return["","ok"];const l=pd(p.end)-dn(new Date());return l>0?[`D-${l}`,l<=7?"soon":"ok"]:l===0?["D-DAY","soon"]:[`D+${-l}`,"late"]}
-const GR={L:["#e5484d","시간이 가장 오래 걸리는 업데이트"],M:["#f5a524","보통의 업데이트"],S:["#30a46c","간단한 업데이트"]},US=["긴급","진행","대기","취소","완료"],USC=["제작중","대기","완료"],MS=["진행중","일시멈춤","완료"];
-let uNew={grade:"S",status:"대기"};
+const GR={L:["#e5484d","시간이 가장 오래 걸리는 업데이트"],M:["#f5a524","보통의 업데이트"],S:["#30a46c","간단한 업데이트"]},US=["긴급","진행","접수","취소","완료"],USC=["제작중","접수","완료"],MS=["진행중","일시멈춤","완료"];
+let uNew={grade:"S",status:"접수"};
 const rid=()=>Math.random().toString(36).slice(2,10);
 let IMGC={};try{IMGC=JSON.parse(sessionStorage.getItem("pms_imgc")||"{}")}catch(x){}
 const imgSrc=p=>IMGC[p]&&IMGC[p].e>Date.now()?IMGC[p].u:"";
@@ -700,21 +700,21 @@ async function addImgs(target,files){
  await updSave(a=>a.map(x=>x.id===target?{...x,imgs:[...(x.imgs||[]),...out.map(o=>({id:o.id,at:Date.now()}))]}:x),true);toast("이미지 "+out.length+"장이 등록되었습니다");
 }
 const gdot=(k,on,att)=>`<button type="button" class="gd" aria-pressed="${on}" ${att} title="${k} · ${GR[k][1]}" aria-label="등급 ${k}" style="--c:${GR[k][0]}">${k}</button>`;
-const SBAR={"제작중":"#2b7de9","대기":"#e5484d","완료":"#2f9e5a"};
-const SC={"제작중":["#2b7de9","#e6f0fd"],"긴급":["#e5484d","#fde8e8"],"진행":["#2b7de9","#e6f0fd"],"대기":["#8a8f98","#eceef0"],"취소":["#f08a24","#fff0dc"],"완료":["#2f9e5a","#e3f4ea"]};
+const SBAR={"제작중":"#2b7de9","접수":"#e5484d","완료":"#2f9e5a"};
+const SC={"제작중":["#2b7de9","#e6f0fd"],"긴급":["#e5484d","#fde8e8"],"진행":["#2b7de9","#e6f0fd"],"접수":["#8a8f98","#eceef0"],"취소":["#f08a24","#fff0dc"],"완료":["#2f9e5a","#e3f4ea"]};
 const fd=v=>v?v.slice(2).replace(/-/g,"."):"-",dw=(att,v,lab)=>`<label class="dw" title="${lab}"><span>${fd(v)}</span><input type="date" ${att} value="${esc(v||"")}" aria-label="${lab}"></label>`;
 let uSort={k:"reg",d:-1},uFilter="전체";
 const sbtn=(k,on,att)=>`<button type="button" class="sb" aria-pressed="${on}" ${att} style="--c:${SC[k][0]};--sbg:${SC[k][1]}">${k}</button>`;
 let uPage=1;
 function updatesCard(p){
- const CT=p.sub==="content",IM=CT&&!!db&&!!db.storage,LS=CT?USC:US;if(uPendPid!==p.id){uPend=[];uPendPid=p.id;uQ=""}
+ const CT=p.sub==="content",IM=CT&&!!db&&!!db.storage,LS=CT?["긴급",...USC]:US;if(uPendPid!==p.id){uPend=[];uPendPid=p.id;uQ=""}
  if(uFilter!=="전체"&&!LS.includes(uFilter))uFilter="전체";
- const nst=x=>CT?(USC.includes(x.status)?x.status:(x.status==="취소"?"대기":"제작중")):x.status;
- const U=(p.updates||[]).map(x=>({...x,status:nst(x)})),n=U.length,c=k=>U.filter(x=>x.status===k).length,pc=v=>n?Math.round(v/n*100)+"%":"0%";
+ const s0=x=>x.status==="대기"?"접수":x.status,nst=x=>CT?(USC.includes(s0(x))?s0(x):(x.status==="취소"?"접수":"제작중")):(x.status==="긴급"?"진행":s0(x));
+ const U=(p.updates||[]).map(x=>({...x,urg:!!x.urg||x.status==="긴급",status:nst(x)})),n=U.length,c=k=>k==="긴급"?U.filter(x=>x.urg).length:U.filter(x=>x.status===k).length,pc=v=>n?Math.round(v/n*100)+"%":"0%";
  const tile=(l,v,col,pt)=>`<button type="button" class="ut" data-uf="${l}" aria-pressed="${uFilter===l}" style="--c:${col}"><b>${v}</b><small><i></i>${l}</small>${pt?`<em>${pc(v)}</em>`:""}</button>`;
  const t=dayKey(0),GO={L:0,M:1,S:2},SO=Object.fromEntries(LS.map((k,i)=>[k,i])),d=uSort.d,sk=CT&&uSort.k==="grade"?"reg":uSort.k;
  const key=x=>sk==="grade"?GO[x.grade]:sk==="status"?SO[x.status]:(x[sk]||"");
- const q=CT?uQ.trim().toLowerCase():"",F=U.filter(x=>(uFilter==="전체"||x.status===uFilter)&&(!q||((x.text||"")+" "+(x.path||"")).toLowerCase().includes(q)));
+ const q=CT?uQ.trim().toLowerCase():"",F=U.filter(x=>(uFilter==="전체"||(uFilter==="긴급"?x.urg:x.status===uFilter))&&(!q||((x.text||"")+" "+(x.path||"")).toLowerCase().includes(q)));
  const L=[...F].sort((a,b)=>{const A=key(a),B=key(b),r=typeof A==="number"?A-B:String(A).localeCompare(String(B));return (r*d)||(b.reg||"").localeCompare(a.reg||"")||(b.at||0)-(a.at||0)});
  const pages=Math.max(1,Math.ceil(L.length/10));if(uPage>pages)uPage=pages;if(uPage<1)uPage=1;
  const V=L.slice((uPage-1)*10,uPage*10);
@@ -724,9 +724,9 @@ function updatesCard(p){
  const imgRow=(arr,id,wide)=>IM?`<div class="throw">${arr}<button type="button" class="imgadd ${wide?"wide":""}" data-uimgadd="${id}">${wide?"＋ 이미지를 끌어다 놓거나 Ctrl+V 로 붙여넣으세요":"＋ 이미지"}</button></div>`:"";
  const pend=uPend.map(o=>`<span class="th sm"><img src="${o.url}" alt=""><button type="button" class="thx" data-upx="${o.id}" aria-label="이미지 제거">×</button></span>`).join("");
  const pathIn=(att,v)=>`<div class="pathrow"><input class="in" ${att} maxlength="300" value="${esc(v||"")}" placeholder="로컬 저장 경로 (예: D:\\컨텐츠\\2026\\파일명)" aria-label="로컬 저장 경로"><button type="button" class="cpb" data-ucp title="경로 복사">복사</button></div>`;
- const addRow=`<div class="uadd" id="uAdd" ${IM?'data-udrop="new"':""}><div class="ugrid ${gc}">${CT?"":`<div class="tl3">${["L","M","S"].map(k=>gdot(k,uNew.grade===k,'data-ung="'+k+'"')).join("")}</div>`}<div class="ucell">${imgRow(pend,"new",1)}<div class="agw"><textarea class="in ag" rows="1" id="uNText" maxlength="200" placeholder="${CT?"컨텐츠 내용을 입력하세요":"업데이트 내용을 입력하세요"}">${esc(uNew.text||"")}</textarea><div class="agv" aria-hidden="true">${esc(uNew.text||"")}</div></div>${CT?pathIn('id="uNPath"',uNew.path):""}</div><div class="sc4" id="uNSt">${LS.map(k=>sbtn(k,uNew.status===k,'data-uns="'+k+'"')).join("")}</div>${dw('id="uNReg"',uNew.reg||t,"등록일")}${dw('id="uNDone"',uNew.done!=null?uNew.done:(uNew.status==="완료"?t:""),"완료일")}<button class="btn sm" id="uAddB" aria-label="추가" title="추가">+</button></div></div>`;
+ const addRow=`<div class="uadd" id="uAdd" ${IM?'data-udrop="new"':""}><div class="ugrid ${gc}">${CT?"":`<div class="tl3">${["L","M","S"].map(k=>gdot(k,uNew.grade===k,'data-ung="'+k+'"')).join("")}</div>`}<div class="ucell">${imgRow(pend,"new",1)}<div class="agw"><textarea class="in ag" rows="1" id="uNText" maxlength="200" placeholder="${CT?"컨텐츠 내용을 입력하세요":"업데이트 내용을 입력하세요"}">${esc(uNew.text||"")}</textarea><div class="agv" aria-hidden="true">${esc(uNew.text||"")}</div></div>${CT?pathIn('id="uNPath"',uNew.path):""}</div><div class="sc4" id="uNSt">${LS.map(k=>sbtn(k,k==="긴급"?!!uNew.urg:uNew.status===k,'data-uns="'+k+'"')).join("")}</div>${dw('id="uNReg"',uNew.reg||t,"등록일")}${dw('id="uNDone"',uNew.done!=null?uNew.done:(uNew.status==="완료"?t:""),"완료일")}<button class="btn sm" id="uAddB" aria-label="추가" title="추가">+</button></div></div>`;
  const rowH=x=>{const thumbs=(x.imgs||[]).map(m=>{const tp=`${p.id}/${x.id}/${m.id}_t.jpg`;return `<span class="th"><img data-ip="${tp}" ${imgSrc(tp)?`src="${imgSrc(tp)}"`:""} alt="" loading="lazy"><button type="button" class="thx" data-uimgdel="${esc(x.id)}|${esc(m.id)}" aria-label="이미지 삭제">×</button></span>`}).join("");
-  return `<div class="ugrid ur ${gc} ${!CT&&x.status==="긴급"?"urg":""} ${!CT&&x.status==="완료"?"fin":""}" ${IM?`data-udrop="${esc(x.id)}"`:""}>${CT?"":`<div class="tl3">${["L","M","S"].map(k=>gdot(k,x.grade===k,'data-ugs="'+esc(x.id)+'|'+k+'"')).join("")}</div>`}<div class="ucell${CT?" sbar":""}"${CT?` style="--sb:${SBAR[x.status]||"#c9ced6"}"`:""}>${imgRow(thumbs,esc(x.id))}<div class="agw"><textarea class="in ag" rows="1" data-ut="${esc(x.id)}" maxlength="200" aria-label="프로젝트 내용">${esc(x.text)}</textarea><div class="agv" aria-hidden="true">${esc(x.text)}</div></div>${CT?pathIn('data-up="'+esc(x.id)+'"',x.path):""}</div><div class="sc4">${LS.map(k=>sbtn(k,x.status===k,'data-uss="'+esc(x.id)+'|'+k+'"')).join("")}</div>${dw('data-ur="'+esc(x.id)+'"',x.reg,"등록일")}${dw('data-ud="'+esc(x.id)+'"',x.done,"완료일")}<button class="ux" data-udel="${esc(x.id)}" aria-label="삭제" title="삭제">×</button></div>`};
+  return `<div class="ugrid ur ${gc} ${x.urg?"urg":""} ${!CT&&x.status==="완료"?"fin":""}" ${IM?`data-udrop="${esc(x.id)}"`:""}>${CT?"":`<div class="tl3">${["L","M","S"].map(k=>gdot(k,x.grade===k,'data-ugs="'+esc(x.id)+'|'+k+'"')).join("")}</div>`}<div class="ucell${CT?" sbar":""}"${CT?` style="--sb:${SBAR[x.status]||"#c9ced6"}"`:""}>${imgRow(thumbs,esc(x.id))}<div class="agw"><textarea class="in ag" rows="1" data-ut="${esc(x.id)}" maxlength="200" aria-label="프로젝트 내용">${esc(x.text)}</textarea><div class="agv" aria-hidden="true">${esc(x.text)}</div></div>${CT?pathIn('data-up="'+esc(x.id)+'"',x.path):""}</div><div class="sc4">${LS.map(k=>sbtn(k,k==="긴급"?!!x.urg:x.status===k,'data-uss="'+esc(x.id)+'|'+k+'"')).join("")}</div>${dw('data-ur="'+esc(x.id)+'"',x.reg,"등록일")}${dw('data-ud="'+esc(x.id)+'"',x.done,"완료일")}<button class="ux" data-udel="${esc(x.id)}" aria-label="삭제" title="삭제">×</button></div>`};
  return `<section class="card ucard"><div class="uhead"><h3>${CT?"컨텐츠 현황":"업데이트 현황"}</h3></div>
  <div class="utiles">${tiles}</div>
  ${CT?`<div class="usearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="in" id="uQ" type="search" value="${esc(uQ)}" placeholder="세부 프로젝트 검색 (내용 · 저장 경로)" aria-label="세부 프로젝트 검색" autocomplete="off">${q?`<small>검색 결과 ${L.length}건</small>`:""}</div>`:""}
@@ -749,16 +749,17 @@ function imgStatBlock(p){
  <div class="ibars">${B.map(b=>{const v=cnt[b.k]||0;return `<div title="${b.t}: ${v}장"><b>${v||""}</b><i style="height:${v?Math.max(3,Math.round(v/mx*56)):0}px"></i><span>${b.l}</span></div>`}).join("")}</div>
  <div class="isum"><div><b>${cnow("day")}</b><small>오늘</small></div><div><b>${cnow("week")}</b><small>이번 주</small></div><div><b>${cnow("month")}</b><small>이번 달</small></div></div></div>`;
 }
-async function updSave(fn,rerender){const p=cur();if(!p)return;p.updates=fn([...(p.updates||[])].map(x=>({...x})));if(rerender)render();await persist(p)}
+const unrm=(x,ct)=>{if(x.status==="대기")x.status="접수";if(x.status==="긴급"){x.status=ct?"제작중":"진행";x.urg=true}return x};
+async function updSave(fn,rerender){const p=cur();if(!p)return;p.updates=fn([...(p.updates||[])].map(x=>unrm({...x},p.sub==="content")));if(rerender)render();await persist(p)}
 function setDW(i,v){i.value=v;const sp=i.previousElementSibling;if(sp)sp.textContent=fd(v)}
-async function addUpd(){const tx=$("#uNText").value.trim();if(!tx){$("#uNText").focus();return}const p=cur();if(!p)return;const CT=p.sub==="content",st=uNew.status,reg=$("#uNReg").value||dayKey(0),done=$("#uNDone").value||(st==="완료"?dayKey(0):"");const g=uNew.grade,path=CT?($("#uNPath").value.trim()):"",iid="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pend=uPend,nowT=Date.now();
+async function addUpd(){const tx=$("#uNText").value.trim();if(!tx){$("#uNText").focus();return}const p=cur();if(!p)return;const CT=p.sub==="content",st=uNew.status,ur=!!uNew.urg,reg=$("#uNReg").value||dayKey(0),done=$("#uNDone").value||(st==="완료"?dayKey(0):"");const g=uNew.grade,path=CT?($("#uNPath").value.trim()):"",iid="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pend=uPend,nowT=Date.now();
  if(pend.length){try{await Promise.all(pend.map(o=>uploadImg(p.id,iid,o)))}catch(e){toast("이미지 업로드 실패: "+e.message);return}}
- uNew={grade:g,status:"대기"};uPend=[];uPage=1;await updSave(a=>[...a,{id:iid,...(CT?{}:{grade:g}),text:tx,status:st,reg,ru:myUid()||"",done,at:nowT,...(path?{path}:{}),...(pend.length?{imgs:pend.map(o=>({id:o.id,at:nowT}))}:{})}],true)}
+ uNew={grade:g,status:"접수"};uPend=[];uPage=1;await updSave(a=>[...a,{id:iid,...(CT?{}:{grade:g}),text:tx,status:st,...(ur?{urg:true}:{}),reg,ru:myUid()||"",done,at:nowT,...(path?{path}:{}),...(pend.length?{imgs:pend.map(o=>({id:o.id,at:nowT}))}:{})}],true)}
 document.addEventListener("click",e=>{
  const g=e.target.closest("[data-ung]");if(g){uNew.grade=g.dataset.ung;document.querySelectorAll("[data-ung]").forEach(b=>b.setAttribute("aria-pressed",String(b===g)));return}
  const gs=e.target.closest("[data-ugs]");if(gs){const[id,k]=gs.dataset.ugs.split("|");updSave(a=>a.map(x=>x.id===id?{...x,grade:k}:x),true);return}
- const sn=e.target.closest("[data-uns]");if(sn){uNew.status=sn.dataset.uns;document.querySelectorAll("[data-uns]").forEach(b=>b.setAttribute("aria-pressed",String(b===sn)));uNew.done=uNew.status==="완료"?dayKey(0):"";setDW($("#uNDone"),uNew.done);return}
- const ss=e.target.closest("[data-uss]");if(ss){const[id,k]=ss.dataset.uss.split("|");updSave(a=>a.map(x=>x.id===id?{...x,status:k,done:k==="완료"?dayKey(0):""}:x),true);return}
+ const sn=e.target.closest("[data-uns]");if(sn){if(sn.dataset.uns==="긴급"){uNew.urg=!uNew.urg;sn.setAttribute("aria-pressed",String(!!uNew.urg));return}uNew.status=sn.dataset.uns;document.querySelectorAll("[data-uns]:not([data-uns=\"긴급\"])").forEach(b=>b.setAttribute("aria-pressed",String(b===sn)));uNew.done=uNew.status==="완료"?dayKey(0):"";setDW($("#uNDone"),uNew.done);return}
+ const ss=e.target.closest("[data-uss]");if(ss){const[id,k]=ss.dataset.uss.split("|");updSave(a=>a.map(x=>x.id===id?(k==="긴급"?{...x,urg:!x.urg}:{...x,status:k,done:k==="완료"?dayKey(0):""}):x),true);return}
  const uf=e.target.closest("[data-uf]");if(uf){uFilter=uFilter===uf.dataset.uf?"전체":uf.dataset.uf;uPage=1;render();return}
  const us=e.target.closest("[data-usort]");if(us){const k=us.dataset.usort;uSort=uSort.k===k?{k,d:-uSort.d}:{k,d:k==='reg'||k==='done'?-1:1};uPage=1;render();return}
  const dwl=e.target.closest(".dw");if(dwl){const i=dwl.querySelector("input");if(e.target===i){try{i.showPicker()}catch(x){}}return}
@@ -1506,7 +1507,7 @@ const KB=[
 ["작업 보드(칸반)는 어떻게 쓰나요?","작업 보드 칸반 태스크 할일 댓글 파일 첨부 담당자 마감일 우선순위 끌어서","일반 프로젝트의 상세 화면(일일 진행일지 위)에 **작업 보드**가 있습니다. **+ 작업 추가**로 입력창을 열어 제목·담당자 등을 쓰고 **저장**을 누르면 카드가 만들어지며, 카드를 끌어서 할 일 / 진행 중 / 완료로 옮깁니다. 카드를 누르면 오른쪽에 상세 패널이 열려 담당자·마감일·우선순위·설명을 수정하고, 파일을 끌어놓아 첨부하고(파일당 10MB, 작업당 10개, 이미지는 자동 압축), 댓글을 남길 수 있습니다. **내 작업만**을 누르면 내게 지정된 카드만 보입니다. 프로젝트 멤버가 아닌 회원은 읽기 전용으로 볼 수만 있습니다.","#projects"],
 ["프로젝트에 멤버를 공유하려면?","멤버 멤버추가 공유 열람 권한 초대 관리 아바타 프로필 사람","프로젝트 페이지 **프로젝트 상태** 카드의 '멤버' 줄에서 **관리** 버튼을 누르면 전체 회원이 이름 칩으로 나열되고, 눌러서 선택·해제하거나 전체 선택/전체 취소 후 저장할 수 있습니다. 멤버는 동그란 아이콘(이름 첫 글자)으로 보이고, 회원이 한 번 로그인해야 목록에 나타납니다. 모든 회원은 모든 프로젝트를 읽기 전용으로 볼 수 있고, 선택한 멤버(와 만든 사람, 관리자)만 글을 추가·수정·삭제할 수 있습니다. 선택되지 않은 회원에게는 '읽기 전용' 안내가 표시됩니다. 프로젝트 관리자(만든 사람)와 사이트 관리자는 **관리자 위임** 버튼으로 다른 회원에게 프로젝트 관리자를 넘길 수 있고, 넘긴 사람은 편집 멤버로 남습니다.","#projects"],
 ["섹션을 접고 펴려면?","접기 펴기 접고 + - 플러스 마이너스 섹션 숨기기 토글","프로젝트 페이지의 각 섹션 제목 앞 **+ / −** 아이콘을 누르면 접고 펼 수 있고, 상태는 기억됩니다. 프로젝트 상태 섹션은 해당되지 않습니다.","#projects"],
-["세부 프로젝트(게시판) 사용법","세부 프로젝트 게시판 행 항목 완료 회색 컨텐츠 셀 내용","세부 프로젝트 행에서 진행/대기/취소/완료 버튼으로 상태를 바꿉니다. 완료된 행은 연한 회색으로 바뀌어 남은 항목이 더 잘 보입니다(컨텐츠형 프로젝트는 회색이 되지 않습니다). 긴 내용은 줄임표(...)로 보이고, 누르면 전체가 펼쳐집니다.","#projects"],
+["세부 프로젝트(게시판) 사용법","세부 프로젝트 게시판 행 항목 완료 회색 컨텐츠 셀 내용","세부 프로젝트 행에서 진행/접수/취소/완료 버튼으로 상태를 바꿉니다(긴급은 다른 상태와 함께 켤 수 있어요). 완료된 행은 연한 회색으로 바뀌어 남은 항목이 더 잘 보입니다(컨텐츠형 프로젝트는 회색이 되지 않습니다). 긴 내용은 줄임표(...)로 보이고, 누르면 전체가 펼쳐집니다.","#projects"],
 ["이미지를 크게 보려면?","이미지 사진 확대 크게 라이트박스 다음 이전 화살표 첨부","게시판의 이미지를 누르면 흰 프레임 가운데에 크게 열립니다. 사진이 여러 장이면 ‹ › 버튼(또는 키보드 방향키, 모바일은 밀기)으로 다음 사진을 볼 수 있습니다.","#projects"],
 ["노드(마인드맵)는 어떻게 쓰나요?","노드 마인드맵 맵 생각 정리 노드섹션 사용법","관리형 프로젝트의 **노드** 섹션에서 사용합니다. 노드를 **더블클릭**해 글을 입력하고, Enter는 같은 단계, Tab은 하위 노드를 추가합니다. 자세한 설명은 노드 섹션의 **사용 설명서** 버튼에서 볼 수 있어요.","#projects"],
 ["노드를 연결하거나 이동하려면?","노드 연결 이동 드래그 네모 포트 선 연결선 해제 끌어","노드 양쪽의 작은 네모를 다른 노드의 앞/끝으로 끌면 연결됩니다(하위 노드는 여러 상위에 연결 가능). 뒤쪽 네모를 빈 곳에 놓으면 새 하위 노드가 생기고, 연결선을 누르면 해제됩니다. 노드 몸통을 끌면 위치가 이동합니다.","#projects"],
@@ -2474,7 +2475,7 @@ const PTREE=[
   {k:"up",l:"새 업데이트·컨텐츠",d:"프로젝트에 업데이트가 올라왔을 때",kids:[{k:"up:일반",l:"일반 업데이트"},{k:"up:긴급",l:"🚨 긴급 업데이트"}]},
   {k:"ev",l:"프로젝트 새 일정",d:"프로젝트 캘린더에 일정이 추가되었을 때"},
   {k:"jr",l:"일일 진행일지",d:"프로젝트에 진행일지가 올라왔을 때"},
-  {k:"us",l:"세부 프로젝트 상태 변경",d:"세부 프로젝트가 진행·대기·취소·완료로 바뀌었을 때"},
+  {k:"us",l:"세부 프로젝트 상태 변경",d:"세부 프로젝트가 진행·접수·취소·완료로 바뀌었을 때(긴급 표시는 제외)"},
   {k:"kt",l:"새 작업(작업 보드)",d:"작업 보드에 새 작업이 추가되었을 때"},
   {k:"ks",l:"작업 상태 변경",d:"작업 카드가 할 일·진행 중·완료로 옮겨졌을 때"},
   {k:"kc",l:"작업 댓글",d:"작업 카드에 새 댓글이 달렸을 때"}]},

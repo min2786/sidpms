@@ -10,8 +10,11 @@ export function diffProject(oldD,newD,isInsert){
   const ids=a=>new Set((a||[]).map(x=>x.id)),oldU=new Map((oldD.updates||[]).map(x=>[x.id,x]));
   for(const u of newD.updates||[]){
     const o=oldU.get(u.id);
-    if(!o)out.push({k:"up",ru:u.ru||"",sub:"up:"+(u.status==="긴급"?"긴급":"일반"),f:"up",v:{프로젝트:nm,구분:u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${u.status==="긴급"?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
-    else if(o.status!==u.status)out.push({k:"us",f:"us",v:{프로젝트:nm,내용:cut(u.text,40),이전:o.status||"",이후:u.status||""},title:`${nm} · 세부 프로젝트 상태`,body:`${cut(u.text,40)}: ${o.status||"-"} → ${u.status||"-"}`});
+    if(!o)out.push({k:"up",ru:u.ru||"",sub:"up:"+(u.urg||u.status==="긴급"?"긴급":"일반"),f:"up",v:{프로젝트:nm,구분:(u.urg||u.status==="긴급")?"🚨 긴급 업데이트":"새 업데이트",내용:cut(u.text)},title:`${nm} · ${(u.urg||u.status==="긴급")?"🚨 긴급 업데이트":"새 업데이트"}`,body:cut(u.text)});
+    else if(o.status!==u.status&&o.status!=="긴급"&&u.status!=="긴급"){   // 긴급 표시는 상태 변화 알림에서 제외 / 대기→접수 이름 변경은 변화로 보지 않음
+      const nz=s=>s==="대기"?"접수":s||"-",a=nz(o.status),b=nz(u.status);
+      if(a!==b)out.push({k:"us",f:"us",v:{프로젝트:nm,내용:cut(u.text,40),이전:a,이후:b},title:`${nm} · 세부 프로젝트 상태`,body:`${cut(u.text,40)}: ${a} → ${b}`});
+    }
   }
   // (새 버전은 알림에서 제외)
   const oe=ids(oldD.events);
